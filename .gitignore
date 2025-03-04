@@ -2,5 +2,6 @@
 .Rhistory
 .RData
 .Ruserdata
-/spatial_data
+/spatial_data/mammals
+/spatial_data/birds
 *.Rproj
