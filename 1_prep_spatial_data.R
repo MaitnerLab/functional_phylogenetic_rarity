@@ -15,6 +15,7 @@ output_raster <- rast("spatial_data/template/template.tif")
 
 # Do mammals
 
+  source("R/iucn_to_sparse.R")
 
   iucn_to_sparse(input_directory = "spatial_data/mammals/",
                  output_raster = output_raster ,
@@ -28,3 +29,38 @@ output_raster <- rast("spatial_data/template/template.tif")
                                       "ODOBENIDAE"), #toss the seals
                  genera_to_omit = c("Enhydra") #toss the sea otter
                 )
+# Do birds
+
+  library(readxl)
+
+  birdlife_taxonomy_table <- read_xlsx(path = "spatial_data/birds/excel_file.xlsx",
+                                      skip = 2) # Don't blame me, this is what birdlife intl calls it
+                                                # Also, the file formatting is a great example for my students in what NOT to do.
+
+  birdlife_taxonomy_table <-
+    birdlife_taxonomy_table %>%
+    filter(`Subsp. Seq.` == 0)
+
+  # gadm <- st_read("spatial_data/countries/gadm_land.gpkg") %>%
+  #   st_transform(crs = st_crs(output_raster))
+  #
+  #simplify then buffer to shrink the object size a bit
+
+  # gadm <- gadm %>%
+  #   st_simplify(dTolerance = 100)%>%
+  #   st_buffer(dist = 1000)
+  #
+  # gadm %>%
+  #   st_write(dsn = "spatial_data/countries/gadm_land_1km_buffer.gpkg",append=FALSE)
+
+  continent_polygons <- st_read("spatial_data/countries/gadm_land_1km_buffer.gpkg")
+
+  sf::sf_use_s2(use_s2 = FALSE)
+
+  plot(continent_polygons)
+
+  if(st_crs(continent_polygons)!=st_crs(output_raster)){
+    stop("Check projections")
+  }
+
+  source("R/birdlife_to_sparse.R")
