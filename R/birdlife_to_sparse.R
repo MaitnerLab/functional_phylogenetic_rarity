@@ -137,6 +137,14 @@ birdlife_to_sparse(input_directory = "spatial_data/birds/",
           map_i_cropped <- st_intersection(x = map_i,
                                            y = continent_polygons)
 
+          if(nrow(map_i_cropped)==0){
+
+            message(spp_i," range was cropped out of existence")
+            rm(map_i,spp_i,map_i_cropped)
+
+
+            next}
+
             if(any(st_area(map_i) != st_area(map_i_cropped))){
 
               message(spp_i, " range was cropped")
@@ -145,7 +153,7 @@ birdlife_to_sparse(input_directory = "spatial_data/birds/",
 
           map_i <- map_i_cropped
 
-
+            rm(map_i_cropped)
 
         } #end continent cropping
 
