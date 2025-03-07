@@ -13,20 +13,193 @@ library(tidyverse)
 
 output_raster <- rast("spatial_data/template/template.tif")
 
+input_md <- input_maps %>% st_drop_geometry()
+
 
 birdlife_to_sparse(input_directory = "spatial_data/birds/",
-               output_raster ,
-               output_directory = "spatial_data/birds/bird_tidy",
-               presence_to_keep = c(1),
-               origin_to_keep = c(1,2,3,5,6),
-               seasonal_to_keep = c(1:5),
-               terrestrial_only = TRUE, #note that this leaves out partially terrestrial stuff like seals
-               families_to_omit = c("OTARIIDAE",
-                                    "PHOCIDAE",
-                                    "ODOBENIDAE"), #toss the seals
-               genera_to_omit = c("Enhydra") #toss the sea otter
-){
+                   output_raster ,
+                   output_directory = "spatial_data/birds/bird_tidy",
+                   continent_polygons = NULL,
+                   presence_to_keep = c(1),
+                   origin_to_keep = c(1,2,3,5,6),
+                   seasonal_to_keep = c(1,2,3),
+                   birdlife_taxonomy_table,
+                   orders_to_omit = c("SPHENISCIFORMES",
+                                      "PHAETHONTIFORMES",
+                                      "PROCELLARIIFORMES"),
+                   families_to_omit = c("Sulidae",
+                                        "Fregatidae",
+                                        "Phalacrocoracidae",
+                                        "Pelecanidae",
+                                        "Laridae",
+                                        "Stercorariidae",
+                                        "Alcidae"),
+                   tribes_to_omit = c("Phalaropodini"),
+                   overwrite = FALSE
+                   ){
+
+
+  # Create output dir if needed
+
+    if(!dir.exists(output_directory)){
+      dir.create(output_directory,recursive = TRUE)
+    }
+
+  # Get input maps
+
+    input_maps <- list.files(path = input_directory,
+                             pattern = ".gpkg$",
+                             full.names = TRUE) |>
+      st_read()
+
+  # Filter maps
+
+    input_maps <-
+      input_maps %>%
+      filter(presence %in% presence_to_keep) %>%
+      filter(origin %in% origin_to_keep) %>%
+      filter(seasonal %in% seasonal_to_keep)
+
+  # Append taxonomy
+
+  input_maps <-
+  input_maps %>%
+    left_join(y = birdlife_taxonomy_table %>%
+                select(Order,`Family name`,Subfamily,Tribe,
+                       `Scientific name`,SISRecID),
+              by = c("sisid" = "SISRecID"))
+
+  # Filter families or genera
+
+    input_maps <-
+      input_maps %>%
+      filter(!Order %in% orders_to_omit)%>%
+      filter(!`Family name` %in% families_to_omit)%>%
+      filter(!Tribe %in% tribes_to_omit)
+
+  # Convert to raster CRS
+
+    input_maps <-
+      input_maps %>%
+      st_transform(crs = st_crs(output_raster))
+
+  # Get list of species to map
+
+    map_spp <- input_maps %>%
+      select(sci_name) %>%
+      st_drop_geometry() %>%
+      unique() %>%
+      pull(sci_name)
+
+  # skip any species that are already done (optionally)
+
+    if(!overwrite){
+
+      output_datasets <- arrow::open_dataset(output_directory)
+
+      done_spp <- output_datasets %>%
+        select(species) %>%
+        unique()%>%
+        collect()%>%
+        pull(species)
+
+      map_spp <- setdiff(map_spp,done_spp)
+
+      rm(output_datasets,done_spp)
+
+
+    }
+
+  # Iterate through species and make parquet files
+
+    for(i in 1:length(map_spp)){
+
+
+      spp_i <- map_spp[i]
+
+      message("Processing species ",i," of ",length(map_spp),": ",spp_i)
+
+      # pull the relevant polygons
+
+        map_i <- input_maps %>%
+          filter(sci_name %in% spp_i)
+
+      # crop out any water if a land polygon is supplied
+
+        if(!is.null(continent_polygons)){
+
+          if(any(!st_is_valid(map_i))){
+
+            map_i <- st_make_valid(map_i)
+
+          }
+
+          map_i_cropped <- st_intersection(x = map_i,
+                                           y = continent_polygons)
+
+            if(any(st_area(map_i) != st_area(map_i_cropped))){
+
+              message(spp_i, " range was cropped")
+
+            }
+
+          map_i <- map_i_cropped
 
 
 
-}
+        } #end continent cropping
+
+
+        # Remove lines from the polygons.
+
+          map_i <- svc(x = map_i)
+
+          geom_types <- sapply(1:length(map_i),
+                               function(i){ geomtype(map_i[i, ])})
+
+          map_i <- map_i[which(geom_types != "lines")]
+
+
+      # rasterize
+
+        raster_i <- rasterize(x = map_i,
+                              y = output_raster,
+                              cover=TRUE,
+                              touches = TRUE)
+
+
+      # convert to tidyformat df
+
+
+      occupied_cells_i <- which(values(!is.na(raster_i)))
+
+      out_df_i <- data.frame(species = spp_i,
+                             cell = occupied_cells_i,
+                             pct_cover = raster_i[occupied_cells_i])
+
+
+      # write output at parquet
+
+      write_parquet(x = out_df_i,
+                    sink = file.path(output_directory,
+                                     paste(gsub(pattern = " ",
+                                                replacement = "_",
+                                                x = spp_i),".gz.parquet",sep = "")),
+                    compression = "gzip")
+
+
+      # cleanup
+
+      rm(raster_i,map_i,out_df_i,spp_i,occupied_cells_i, geom_types)
+
+    }
+
+
+  return(invisible(NULL))
+
+
+
+
+}#end BirdLife to sparse fx
+
+
