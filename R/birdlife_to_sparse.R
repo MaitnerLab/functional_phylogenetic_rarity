@@ -114,7 +114,6 @@ birdlife_to_sparse(input_directory = "spatial_data/birds/",
 
     for(i in 1:length(map_spp)){
 
-
       spp_i <- map_spp[i]
 
       message("Processing species ",i," of ",length(map_spp),": ",spp_i)
@@ -123,6 +122,12 @@ birdlife_to_sparse(input_directory = "spatial_data/birds/",
 
         map_i <- input_maps %>%
           filter(sci_name %in% spp_i)
+
+      # filter out the rare MULTISURFACE class, which breaks things.
+
+        map_i <- map_i %>%
+          filter(!is.na(st_is_valid(geom)))
+
 
       # crop out any water if a land polygon is supplied
 
