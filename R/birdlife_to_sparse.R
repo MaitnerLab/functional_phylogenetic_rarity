@@ -11,11 +11,6 @@ library(terra)
 library(arrow)
 library(tidyverse)
 
-output_raster <- rast("spatial_data/template/template.tif")
-
-input_md <- input_maps %>% st_drop_geometry()
-
-
 birdlife_to_sparse(input_directory = "spatial_data/birds/",
                    output_raster ,
                    output_directory = "spatial_data/birds/bird_tidy",

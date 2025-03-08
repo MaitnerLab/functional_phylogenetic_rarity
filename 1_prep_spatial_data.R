@@ -64,3 +64,25 @@ output_raster <- rast("spatial_data/template/template.tif")
   }
 
   source("R/birdlife_to_sparse.R")
+
+
+  birdlife_to_sparse(input_directory = "spatial_data/birds/",
+                     output_raster = output_raster,
+                     output_directory = "spatial_data/birds/bird_tidy",
+                     continent_polygons = continent_polygons,
+                     presence_to_keep = c(1),
+                     origin_to_keep = c(1,2,3,5,6),
+                     seasonal_to_keep = c(1,2,3),
+                     birdlife_taxonomy_table = birdlife_taxonomy_table,
+                     orders_to_omit = c("SPHENISCIFORMES",
+                                        "PHAETHONTIFORMES",
+                                        "PROCELLARIIFORMES"),
+                     families_to_omit = c("Sulidae",
+                                          "Fregatidae",
+                                          "Phalacrocoracidae",
+                                          "Pelecanidae",
+                                          "Laridae",
+                                          "Stercorariidae",
+                                          "Alcidae"),
+                     tribes_to_omit = c("Phalaropodini"),
+                     overwrite = FALSE)
