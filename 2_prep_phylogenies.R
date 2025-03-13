@@ -1,5 +1,5 @@
 #' @note
-#' This portion of the code preps the needed phylogenies and trait data
+#' This portion of the code preps the needed phylogenies
 #' Input data are species x cell
 
 # Feature request for rtrees: would be nice to be able to supply an independent taxonomy.
