@@ -6,3 +6,7 @@
 /spatial_data/birds
 /spatial_data/countries
 *.Rproj
+trait_data/Amniote_trait_db
+trait_data/Avonet
+trait_data/Pantheria
+trait_data/Phylacine
