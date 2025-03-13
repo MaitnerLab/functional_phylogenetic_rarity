@@ -38,3 +38,27 @@ library(traittree)
 
 
 # Part 2: Different traits
+
+  # mammals
+
+    mammal_traits <- readRDS("trait_data/unique_traits/mammals.rds") %>%
+      mutate(adult_body_mass_g = log10(adult_body_mass_g),
+             litter_or_clutch_size_n = log10(litter_or_clutch_size_n),
+             adult_svl_cm  = log10(adult_svl_cm),
+             female_maturity_d = log10(female_maturity_d),
+             gestation_d = log10(gestation_d),
+             litters_or_clutches_per_y = log10(litters_or_clutches_per_y),
+             longevity_y = log10(longevity_y),
+             weaning_d = log10(weaning_d))
+
+    rescale_multiphylo(multiphylo = mammal_trees,
+                       traits = mammal_traits,
+                       output_folder = "phylogenies/output/unique_traits/mammals",
+                       base_name = "mammals_unique_traits",
+                       rescale_traits = TRUE)
+
+  # birds
+
+    # log-scale traits where needed
+
+      bird_traits <- readRDS("trait_data/unique_traits/birds.rds")
