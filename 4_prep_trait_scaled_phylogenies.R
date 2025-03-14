@@ -61,4 +61,21 @@ library(traittree)
 
     # log-scale traits where needed
 
-      bird_traits <- readRDS("trait_data/unique_traits/birds.rds")
+      bird_traits <- readRDS("trait_data/unique_traits/birds.rds") %>%
+        mutate(Beak.Depth = log10(Beak.Depth),
+               Beak.Length_Culmen = log10(Beak.Length_Culmen),
+               Hand.Wing.Index = log10(Hand.Wing.Index),
+               Mass = log10(Mass),
+               Tail.Length = log10(Tail.Length),
+               Tarsus.Length = log10(Tarsus.Length),
+               Wing.Length = log10(Wing.Length))
+
+      rescale_multiphylo(multiphylo = bird_trees,
+                         traits = bird_traits,
+                         output_folder = "phylogenies/output/unique_traits/birds",
+                         base_name = "birds_unique_traits",
+                         rescale_traits = TRUE)
+
+
+
+
