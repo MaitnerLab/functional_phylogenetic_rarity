@@ -6,6 +6,7 @@
 
 library(ape)
 library(traittree)
+library(tidyverse)
 
 # Part 1: Identical traits
 
@@ -25,7 +26,9 @@ library(traittree)
                      traits = shared_traits,
                      output_folder = "phylogenies/output/shared_traits/mammals",
                      base_name = "mammals_shared_traits",
-                     rescale_traits = TRUE)
+                     rescale_traits = TRUE,
+                     output_traits_folder = "trait_data/output/shared_traits/mammals",
+                     traits_base_name = "mammals_shared_traits")
 
   # rescale bird tree
 
@@ -33,7 +36,10 @@ library(traittree)
                      traits = shared_traits,
                      output_folder = "phylogenies/output/shared_traits/birds",
                      base_name = "birds_shared_traits",
-                     rescale_traits = TRUE)
+                     rescale_traits = TRUE,
+                     output_traits_folder = "trait_data/output/shared_traits/birds",
+                     traits_base_name = "birds_shared_traits"
+                     )
 
 
 
@@ -55,7 +61,9 @@ library(traittree)
                        traits = mammal_traits,
                        output_folder = "phylogenies/output/unique_traits/mammals",
                        base_name = "mammals_unique_traits",
-                       rescale_traits = TRUE)
+                       rescale_traits = TRUE,
+                       output_traits_folder = "trait_data/output/unique_traits/mammals",
+                       traits_base_name = "mammals_unique_traits")
 
   # birds
 
@@ -74,7 +82,9 @@ library(traittree)
                          traits = bird_traits,
                          output_folder = "phylogenies/output/unique_traits/birds",
                          base_name = "birds_unique_traits",
-                         rescale_traits = TRUE)
+                         rescale_traits = TRUE,
+                         output_traits_folder = "trait_data/output/unique_traits/birds",
+                         traits_base_name = "birds_unique_traits")
 
 
 
