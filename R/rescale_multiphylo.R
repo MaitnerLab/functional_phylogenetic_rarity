@@ -2,7 +2,9 @@ rescale_multiphylo <- function(multiphylo,
                                traits,
                                output_folder,
                                base_name,
-                               rescale_traits = TRUE){
+                               rescale_traits = TRUE,
+                               output_traits_folder,
+                               traits_base_name){
 
   # make output if needed
 
@@ -10,6 +12,13 @@ rescale_multiphylo <- function(multiphylo,
       dir.create(output_folder,
                  recursive = TRUE)
     }
+
+    if(!dir.exists(output_traits_folder)){
+      dir.create(output_traits_folder,
+                 recursive = TRUE)
+    }
+
+
 
   # iterate through phylos
 
@@ -37,11 +46,20 @@ rescale_multiphylo <- function(multiphylo,
 
     scaled_tree_i <- traittree::scale_branches_multidimensional(tree = phy_i,
                                                                 traits = traits_i,
-                                                                rate = FALSE)
+                                                                rate = FALSE,
+                                                                return_traits = TRUE)
 
-    write.tree(phy = scaled_tree_i,
-               file =file.path(output_folder,paste(base_name,i,".tre",sep = ""))
-               )
+      # save tree
+
+        write.tree(phy = scaled_tree_i$tree,
+                   file =file.path(output_folder,paste(base_name,i,".tre",sep = ""))
+                   )
+
+      # save traits
+
+        saveRDS(object = scaled_tree_i$traits,
+                file = file.path(output_traits_folder,paste(traits_base_name,i,".rds",sep = ""))
+                )
 
 
   } # i loop
