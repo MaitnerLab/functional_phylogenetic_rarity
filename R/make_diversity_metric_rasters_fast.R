@@ -4,18 +4,8 @@ library(arrow)
 library(tidyverse)
 library(ape)
 library(PhyloMeasures)
-
-phylo_folder <- "phylogenies/output/shared_traits/mammals/"
-trait_folder <- "trait_data/output/shared_traits/mammals/"
-occurrence_folder <- "spatial_data/mammals/mammal_tidy/"
-template_raster <- rast("spatial_data/template/template.tif")
-output_parquet_folder = "spatial_data/output/pd_and_fd_tidy/shared_traits/mammals"
-output_file_basename = "mammal_shared_traits_pd_fd"
-
 #' @param min_coverage Any cells with coverage greater than this will be included
 #note: can calculate fdi post-hoc
-
-options(future.globals.maxSize= 4000*1024^2)
 
 
 make_diversity_metric_rasters_fast <- function(phylo_folder,
