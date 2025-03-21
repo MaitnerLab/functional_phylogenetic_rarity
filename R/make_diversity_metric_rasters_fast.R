@@ -5,8 +5,12 @@ library(tidyverse)
 library(ape)
 library(PhyloMeasures)
 #' @param min_coverage Any cells with coverage greater than this will be included
-#note: can calculate fdi post-hoc
+#' @param pca_axes number of PCA axes to keep. If left null, PCA won't be done and analyses will use traits themselves
+#' @param pca_log_file A csv filename which will be used to store information if PCA reduction was carried out
+#' @param mean_noise mean noise (from a random normal dist) to add to each trait to prevent errors with FD
+#' @param sd_noise sd noise (from a random normal dist) to add to each trait to prevent errors with FD
 
+#note: can calculate fdi post-hoc
 
 make_diversity_metric_rasters_fast <- function(phylo_folder,
                                           trait_folder,
@@ -17,12 +21,21 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
                                           min_coverage = .01,
                                           overwrite = FALSE,
                                           mean_noise = NULL,
-                                          sd_noise = NULL){
+                                          sd_noise = NULL,
+                                          pca_axes = NULL,
+                                          pca_log_file = NULL){
 
   # create output folders if needed
 
   if(!dir.exists(output_parquet_folder)){
     dir.create(output_parquet_folder,recursive = TRUE)}
+
+  if(!is.null(pca_log_file)){
+
+    if(!dir.exists(dirname(pca_log_file))){dir.create(dirname(pca_log_file))}
+
+  }
+
 
   # Get md from phylos
 
@@ -109,6 +122,48 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
     phy_i <- read.tree(phylos[i])
 
     traits_i <- readRDS(traits[i])
+
+    # Convert to PCA if needed
+
+    if(!is.null(pca_axes)){
+
+      pca_i <- prcomp(x = traits_i)
+      sum_pca_i <- summary(pca_i)
+
+      message("Cumulative Proportion of variance explained by ",
+              pca_axes," PCA axes: ",
+              sum_pca_i$importance[3,pca_axes])
+
+        #log pca metadata
+
+          if(!is.null(pca_log_file)){
+
+            pca_notes <- data.frame(traits = traits[i],
+                                   n_axes = pca_axes,
+                                   prop_var_exp=sum_pca_i$importance[3,pca_axes])
+
+            if(!file.exists(pca_log_file)){
+              csv_colnames = TRUE
+            }else{
+                csv_colnames = FALSE
+                }
+
+            write.table(x = pca_notes,
+                      file = pca_log_file,
+                      append = TRUE,
+                      col.names = csv_colnames,
+                      sep = ",",
+                      row.names = FALSE)
+
+
+
+          }
+
+      traits_i <- pca_i$x[,1:pca_axes]
+
+
+    }#end pca bit
+
 
     # Add noise if needed (can help prevent rare errors in fd calc)
 

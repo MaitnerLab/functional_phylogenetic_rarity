@@ -5,6 +5,7 @@
 
 
 source("R/make_diversity_metric_rasters_fast.R")
+library(terra)
 
 
 # Shared traits
@@ -58,10 +59,15 @@ source("R/make_diversity_metric_rasters_fast.R")
 
     # Set options needed for FD calculation
 
-      #options(future.globals.maxSize= 4000*1024^2)
+      options(future.globals.maxSize= 4000*1024^2)
 
     #To toggle off parallelization
       options(fundiversity.memoise = FALSE)
+
+    # To toggle on parallelization
+      # options(fundiversity.memoise = TRUE)
+      # future::plan(future::multisession, workers = 2)  # Only 2 cores are used
+
 
     make_diversity_metric_rasters_fast(  phylo_folder = "phylogenies/output/unique_traits/mammals/",
                                          trait_folder = "trait_data/output/unique_traits/mammals/",
@@ -71,8 +77,11 @@ source("R/make_diversity_metric_rasters_fast.R")
                                          output_file_basename = "mammal_unique_traits_pd_fd",
                                          min_coverage = 0.01,
                                          overwrite = FALSE,
-                                         mean_noise = NULL,
-                                         sd_noise = NULL)
+                                         mean_noise = 1e-9,
+                                         sd_noise = 1e-9,
+                                         pca_axes = 2,
+                                         pca_log_file = "trait_data/output/unique_traits/pca_stats/mammals_unique.csv"
+    )
 
   # Birds
     options(future.globals.maxSize= 6000*1024^2) #~6gb
