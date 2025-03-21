@@ -1,5 +1,5 @@
 #' @note
-#' This portion of the code generates PD/PDi/FD(/FDI?) rasters
+#' This portion of the code generates time and trait scaled PD/PDi and FD(/FDI?) rasters
 
 ########################################################################
 
@@ -85,7 +85,7 @@ library(terra)
                                          output_parquet_folder = "spatial_data/output/pd_and_fd_tidy/unique_traits/mammals",
                                          output_file_basename = "mammal_unique_traits_pd_fd",
                                          min_coverage = 0.01,
-                                         overwrite = FALSE,
+                                         overwrite = TRUE,
                                          mean_noise = 1e-9,
                                          sd_noise = 1e-9,
                                          pca_axes = 2,
@@ -103,7 +103,7 @@ library(terra)
                                          output_parquet_folder = "spatial_data/output/pd_and_fd_tidy/unique_traits/birds",
                                          output_file_basename = "bird_unique_traits_pd_fd",
                                          min_coverage = 0.01,
-                                         overwrite = FALSE,
+                                         overwrite = TRUE,
                                          mean_noise = NULL,
                                          sd_noise = NULL,
                                          pca_axes = 2,
