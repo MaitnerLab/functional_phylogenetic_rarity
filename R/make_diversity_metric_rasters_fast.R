@@ -15,13 +15,28 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
                                           output_parquet_folder,
                                           output_file_basename,
                                           min_coverage = .01,
-                                          overwrite = FALSE){
+                                          overwrite = FALSE,
+                                          mean_noise = NULL,
+                                          sd_noise = NULL){
 
   # create output folders if needed
 
   if(!dir.exists(output_parquet_folder)){
     dir.create(output_parquet_folder,recursive = TRUE)}
 
+  # Get md from phylos
+
+  phylos <- list.files(phylo_folder,
+                       pattern = ".tre",
+                       full.names = TRUE)
+
+  # get md from traits
+
+  traits <- list.files(trait_folder,
+                       pattern = ".rds",
+                       full.names = TRUE)
+
+  spp_in_phylo <- read.tree(phylos[1])$tip.label
 
   # Get md from occurrences
 
@@ -32,11 +47,14 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
     select(species) %>%
     unique() %>%
     mutate(species = gsub(pattern = " ",replacement = "_",x = species))%>%
+    filter(species %in% spp_in_phylo)%>%
     collect() %>%
     pull(species)
 
   occ_sites <- occ_data %>%
     filter(layer >= min_coverage)%>%
+    mutate(species = gsub(pattern = " ",replacement = "_",x = species))%>%
+    filter(species %in% spp_in_phylo)%>%
     select(cell)%>%
     unique() %>%
     arrange(cell) %>%
@@ -57,23 +75,11 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
     arrange(cell) %>%
     mutate(presence = 1) %>%
     mutate(species = gsub(pattern = " ",replacement = "_",x = species))%>%
+    filter(species %in% spp_in_phylo)%>%
     pivot_wider(values_from = presence,
                 names_from = species,
                 values_fill = 0) %>%
     column_to_rownames(var = "cell")
-
-
-  # Get md from phylos
-
-  phylos <- list.files(phylo_folder,
-                       pattern = ".tre",
-                       full.names = TRUE)
-
-  # get md from traits
-
-  traits <- list.files(trait_folder,
-                       pattern = ".rds",
-                       full.names = TRUE)
 
 
   for( i in 1:length(phylos)){
@@ -103,6 +109,17 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
     phy_i <- read.tree(phylos[i])
 
     traits_i <- readRDS(traits[i])
+
+    # Add noise if needed (can help prevent rare errors in fd calc)
+
+      if(!is.null(mean_noise) & !is.null(sd_noise)){
+
+        traits_i <- traits_i + rnorm(n = length(traits_i),
+                                     mean = mean_noise,
+                                     sd = sd_noise)
+
+      }
+
 
     if(tools::file_path_sans_ext(basename(phylos[i])) !=
        tools::file_path_sans_ext(basename(traits[i])) ){
@@ -169,9 +186,9 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
                                                 ".gz.parquet",sep = "")))
 
     # cleanup
-      message("Cleaning up")
-      rm(out_i, fd_out, traits_i, phy_i)
-      gc()
+      #message("Cleaning up")
+      #rm(out_i, fd_out, traits_i, phy_i)
+      #gc()
 
   }#end phylos loop
 
