@@ -12,18 +12,19 @@ library(PhyloMeasures)
 
 #note: can calculate fdi post-hoc
 
-make_diversity_metric_rasters_fast <- function(phylo_folder,
-                                          trait_folder,
-                                          occurrence_folder,
-                                          template_raster,
-                                          output_parquet_folder,
-                                          output_file_basename,
-                                          min_coverage = .01,
-                                          overwrite = FALSE,
-                                          mean_noise = NULL,
-                                          sd_noise = NULL,
-                                          pca_axes = NULL,
-                                          pca_log_file = NULL){
+make_diversity_metric_rasters_fast <- function(time_multiphylo,
+                                               trait_phylo_folder,
+                                               trait_folder,
+                                               occurrence_folder,
+                                               template_raster,
+                                               output_parquet_folder,
+                                               output_file_basename,
+                                               min_coverage = .01,
+                                               overwrite = FALSE,
+                                               mean_noise = NULL,
+                                               sd_noise = NULL,
+                                               pca_axes = NULL,
+                                               pca_log_file = NULL){
 
   # create output folders if needed
 
@@ -39,9 +40,10 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
 
   # Get md from phylos
 
-  phylos <- list.files(phylo_folder,
+  phylos <- list.files(trait_phylo_folder,
                        pattern = ".tre",
                        full.names = TRUE)
+
 
   # get md from traits
 
@@ -99,7 +101,6 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
 
     message("Processing phy/traits ",i, " of ",length(phylos))
 
-
     # skip if done
 
     if(!overwrite){
@@ -122,6 +123,8 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
     phy_i <- read.tree(phylos[i])
 
     traits_i <- readRDS(traits[i])
+
+    time_phy_i <- time_multiphylo[[readr::parse_number(tools::file_path_sans_ext(basename(phylos[i])))]]
 
     # Convert to PCA if needed
 
@@ -190,6 +193,10 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
                tip = base::setdiff(x = phy_i$tip.label,
                                    y = occ_spp))
 
+      time_phy_i <- drop.tip(phy = time_phy_i,
+                        tip = base::setdiff(x = time_phy_i$tip.label,
+                                            y = occ_spp))
+
     # prune traits to only include species with spatial data
 
       traits_i <- traits_i[which(rownames(traits_i) %in% occ_spp),]
@@ -197,20 +204,31 @@ make_diversity_metric_rasters_fast <- function(phylo_folder,
     # generate output rasters
 
     out_i <- data.frame(cell = occ_sites,
-                        pd = NA,
-                        pdi = NA,
+                        pd_trait = NA,
+                        pdi_trait = NA,
+                        pd_time = NA,
+                        pdi_time = NA,
                         fd = NA)
 
     # PD stuff
 
-      out_i$pd <- PhyloMeasures::pd.query(tree = phy_i,
+      out_i$pd_trait <- PhyloMeasures::pd.query(tree = phy_i,
                               matrix = cbs,
                               standardize = FALSE)
 
 
-      out_i$pdi <- PhyloMeasures::pd.query(tree = phy_i,
+      out_i$pdi_trait <- PhyloMeasures::pd.query(tree = phy_i,
                                           matrix = cbs,
                                           standardize = TRUE)
+
+      out_i$pd_time <- PhyloMeasures::pd.query(tree = time_phy_i,
+                                                matrix = cbs,
+                                                standardize = FALSE)
+
+
+      out_i$pdi_time <- PhyloMeasures::pd.query(tree = time_phy_i,
+                                                 matrix = cbs,
+                                                 standardize = TRUE)
 
     # FD stuff
 

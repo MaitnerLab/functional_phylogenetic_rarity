@@ -25,14 +25,19 @@ library(terra)
           # future::plan(future::multisession, workers = 2)  # Only 2 cores are used
 
 
-    make_diversity_metric_rasters_fast(  phylo_folder = "phylogenies/output/shared_traits/mammals/",
+    make_diversity_metric_rasters_fast(  time_multiphylo = readRDS("phylogenies/mammal_trees.rds"),
+                                         trait_phylo_folder = "phylogenies/output/shared_traits/mammals/",
                                          trait_folder = "trait_data/output/shared_traits/mammals/",
                                          occurrence_folder = "spatial_data/mammals/mammal_tidy/",
                                          template_raster = rast("spatial_data/template/template.tif"),
                                          output_parquet_folder = "spatial_data/output/pd_and_fd_tidy/shared_traits/mammals",
                                          output_file_basename = "mammal_shared_traits_pd_fd",
                                          min_coverage = 0.01,
-                                         overwrite = FALSE)
+                                         overwrite = FALSE,
+                                         mean_noise = NULL,
+                                         sd_noise = NULL,
+                                         pca_axes = NULL,
+                                         pca_log_file = NULL)
 
 
 
@@ -40,7 +45,8 @@ library(terra)
   # Birds
     options(future.globals.maxSize= 6000*1024^2) #~6gb
 
-    make_diversity_metric_rasters_fast(  phylo_folder = "phylogenies/output/shared_traits/birds/",
+    make_diversity_metric_rasters_fast(  time_multiphylo = readRDS("phylogenies/bird_trees.rds"),
+                                         trait_phylo_folder = "phylogenies/output/shared_traits/birds/",
                                          trait_folder = "trait_data/output/shared_traits/birds/",
                                          occurrence_folder = "spatial_data/birds/bird_tidy/",
                                          template_raster = rast("spatial_data/template/template.tif"),
@@ -49,7 +55,9 @@ library(terra)
                                          min_coverage = 0.01,
                                          overwrite = FALSE,
                                          mean_noise = 1e-9,
-                                         sd_noise = 1e-9) # adding a tiny amount of variation to each trait to prevent errors with calculating FD
+                                         sd_noise = 1e-9,
+                                         pca_axes = NULL,
+                                         pca_log_file = NULL) # adding a tiny amount of variation to each trait to prevent errors with calculating FD
 
 
 # Unique traits
@@ -69,7 +77,8 @@ library(terra)
       # future::plan(future::multisession, workers = 2)  # Only 2 cores are used
 
 
-    make_diversity_metric_rasters_fast(  phylo_folder = "phylogenies/output/unique_traits/mammals/",
+    make_diversity_metric_rasters_fast(  time_multiphylo = readRDS("phylogenies/mammal_trees.rds"),
+                                         trait_phylo_folder = "phylogenies/output/unique_traits/mammals/",
                                          trait_folder = "trait_data/output/unique_traits/mammals/",
                                          occurrence_folder = "spatial_data/mammals/mammal_tidy/",
                                          template_raster = rast("spatial_data/template/template.tif"),
@@ -81,12 +90,13 @@ library(terra)
                                          sd_noise = 1e-9,
                                          pca_axes = 2,
                                          pca_log_file = "trait_data/output/unique_traits/pca_stats/mammals_unique.csv"
-    )
+                                         )
 
   # Birds
     options(future.globals.maxSize= 6000*1024^2) #~6gb
 
-    make_diversity_metric_rasters_fast(  phylo_folder = "phylogenies/output/unique_traits/birds/",
+    make_diversity_metric_rasters_fast(  time_multiphylo = readRDS("phylogenies/bird_trees.rds"),
+                                         trait_phylo_folder = "phylogenies/output/unique_traits/birds/",
                                          trait_folder = "trait_data/output/unique_traits/birds/",
                                          occurrence_folder = "spatial_data/birds/bird_tidy/",
                                          template_raster = rast("spatial_data/template/template.tif"),
@@ -95,5 +105,12 @@ library(terra)
                                          min_coverage = 0.01,
                                          overwrite = FALSE,
                                          mean_noise = NULL,
-                                         sd_noise = NULL)
+                                         sd_noise = NULL,
+                                         pca_axes = 2,
+                                         pca_log_file = "trait_data/output/unique_traits/pca_stats/birds_unique.csv"
+                                         )
+
+##############
+
+  # Make time-scaled rasters as well
 
