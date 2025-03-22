@@ -11,26 +11,497 @@
 # Load template raster
 
   template <- rast("spatial_data/template/template.tif")
-  values(template)<- NA
+  values(template) <- NA
 
 # shared traits  - mammals
 
   mammals_shared <- open_dataset("spatial_data/output/pd_and_fd_tidy/shared_traits/mammals/") %>%
     group_by(cell) %>%
-    summarise(mean_pd=mean(pd),
-              mean_pdi=mean(pdi),
+    summarise(mean_pd_time = mean(pd_time),
+              mean_pdi_time = mean(pdi_time),
+              mean_pd_trait = mean(pd_trait),
+              mean_pdi_trait = mean(pdi_trait),
               mean_fd = mean(fd),
-              sd_pd = sd(pd),
-              sd_pdi = sd(pdi),
+              sd_pd_time = sd(pd_time),
+              sd_pdi_time = sd(pdi_time),
+              sd_pd_trait = sd(pd_trait),
+              sd_pdi_trait = sd(pdi_trait),
               sd_fd = sd(fd)) %>%
     collect()
 
-  mammals_shared_pd_mean <- template
-  mammals_shared_pd_mean[mammals_shared$cell] <- mammals_shared$mean_pd
+  # Time
 
-  mammals_shared_pdi_mean <- template
-  mammals_shared_pdi_mean[mammals_shared$cell] <- mammals_shared$mean_pdi
+      mammals_pd_time_mean <- template
+      mammals_pd_time_mean[mammals_shared$cell] <- mammals_shared$mean_pd_time
+
+      mammals_pdi_time_mean <- template
+      mammals_pdi_time_mean[mammals_shared$cell] <- mammals_shared$mean_pdi_time
+
+  # FD
+      mammals_fd_shared_traits_mean <- template
+      mammals_fd_shared_traits_mean[mammals_shared$cell] <- mammals_shared$mean_fd
+
+      plot(mammals_pd_time_mean)
+      plot(mammals_pdi_time_mean)
+      plot(mammals_shared_fd_mean)
+
+  # Trait
+
+      mammals_pd_shared_trait_mean <- template
+      mammals_pd_shared_trait_mean[mammals_shared$cell] <- mammals_shared$mean_pd_trait
+
+      mammals_pdi_shared_trait_mean <- template
+      mammals_pdi_shared_trait_mean[mammals_shared$cell] <- mammals_shared$mean_pdi_trait
 
 
-  plot(mammals_shared_pd_mean)
-  plot(mammals_shared_pdi_mean)
+      plot(mammals_pd_shared_trait_mean)
+      plot(mammals_pdi_shared_trait_mean)
+
+    # shared traits  - birds
+
+      birds_shared <- open_dataset("spatial_data/output/pd_and_fd_tidy/shared_traits/birds/") %>%
+        group_by(cell) %>%
+        summarise(mean_pd_time = mean(pd_time),
+                  mean_pdi_time = mean(pdi_time),
+                  mean_pd_trait = mean(pd_trait),
+                  mean_pdi_trait = mean(pdi_trait),
+                  mean_fd = mean(fd),
+                  sd_pd_time = sd(pd_time),
+                  sd_pdi_time = sd(pdi_time),
+                  sd_pd_trait = sd(pd_trait),
+                  sd_pdi_trait = sd(pdi_trait),
+                  sd_fd = sd(fd)) %>%
+        collect()
+
+      # Time
+
+      birds_pd_time_mean <- template
+      birds_pd_time_mean[birds_shared$cell] <- birds_shared$mean_pd_time
+
+      birds_pdi_time_mean <- template
+      birds_pdi_time_mean[birds_shared$cell] <- birds_shared$mean_pdi_time
+
+
+    # FD
+      birds_fd_shared_traits_mean <- template
+      birds_fd_shared_traits_mean[birds_shared$cell] <- birds_shared$mean_fd
+
+
+      plot(birds_pdi_time_mean)
+      plot(birds_pd_time_mean)
+      plot(birds_fd_shared_traits_mean)
+
+
+
+      # Trait
+
+      birds_pd_shared_trait_mean <- template
+      birds_pd_shared_trait_mean[birds_shared$cell] <- birds_shared$mean_pd_trait
+
+      birds_pdi_shared_trait_mean <- template
+      birds_pdi_shared_trait_mean[birds_shared$cell] <- birds_shared$mean_pdi_trait
+
+
+      plot(birds_pd_shared_trait_mean)
+      plot(birds_pdi_shared_trait_mean)
+
+
+#############
+
+      # unique traits  - mammals
+
+      mammals_unique <- open_dataset("spatial_data/output/pd_and_fd_tidy/unique_traits/mammals/") %>%
+        group_by(cell) %>%
+        summarise(mean_pd_time = mean(pd_time),
+                  mean_pdi_time = mean(pdi_time),
+                  mean_pd_trait = mean(pd_trait),
+                  mean_pdi_trait = mean(pdi_trait),
+                  mean_fd = mean(fd),
+                  sd_pd_time = sd(pd_time),
+                  sd_pdi_time = sd(pdi_time),
+                  sd_pd_trait = sd(pd_trait),
+                  sd_pdi_trait = sd(pdi_trait),
+                  sd_fd = sd(fd)) %>%
+        collect()
+
+
+      # Trait
+
+      mammals_pd_unique_trait_mean <- template
+      mammals_pd_unique_trait_mean[mammals_unique$cell] <- mammals_unique$mean_pd_trait
+
+      mammals_pdi_unique_trait_mean <- template
+      mammals_pdi_unique_trait_mean[mammals_unique$cell] <- mammals_unique$mean_pdi_trait
+
+      # FD
+      mammals_fd_unique_traits_mean <- template
+      mammals_fd_unique_traits_mean[mammals_unique$cell] <- mammals_unique$mean_fd
+
+
+
+      plot(mammals_pd_unique_trait_mean)
+      plot(mammals_pdi_unique_trait_mean)
+      plot(mammals_fd_unique_traits_mean)
+
+      # unique traits  - birds
+
+      birds_unique <- open_dataset("spatial_data/output/pd_and_fd_tidy/unique_traits/birds/") %>%
+        group_by(cell) %>%
+        summarise(mean_pd_time = mean(pd_time),
+                  mean_pdi_time = mean(pdi_time),
+                  mean_pd_trait = mean(pd_trait),
+                  mean_pdi_trait = mean(pdi_trait),
+                  mean_fd = mean(fd),
+                  sd_pd_time = sd(pd_time),
+                  sd_pdi_time = sd(pdi_time),
+                  sd_pd_trait = sd(pd_trait),
+                  sd_pdi_trait = sd(pdi_trait),
+                  sd_fd = sd(fd)) %>%
+        collect()
+
+      # Trait
+
+        birds_pd_unique_trait_mean <- template
+        birds_pd_unique_trait_mean[birds_unique$cell] <- birds_unique$mean_pd_trait
+
+        birds_pdi_unique_trait_mean <- template
+        birds_pdi_unique_trait_mean[birds_unique$cell] <- birds_unique$mean_pdi_trait
+
+      # FD
+
+        birds_fd_unique_traits_mean <- template
+        birds_fd_unique_traits_mean[birds_unique$cell] <- birds_unique$mean_fd
+
+
+
+      plot(birds_pd_unique_trait_mean)
+      plot(birds_pdi_unique_trait_mean)
+      plot(birds_fd_unique_traits_mean)
+
+###########################################################
+
+library(ggplot2)
+library(tidyterra)
+library(ggpubr)
+library(colorspace)
+
+
+  # Shared trait figures
+
+# mammals - time vs trait vs function rasters
+
+    mammal_fd_plot <-
+      ggplot()+
+      geom_spatraster(data = mammals_fd_shared_traits_mean %>%
+                        scale(center = FALSE),na.rm = TRUE)+
+      scale_fill_viridis_c(na.value = "transparent")+
+      geom_sf()+
+      theme_bw()+ggtitle("Mammal FD")+
+      scale_fill_continuous_sequential(
+        #palette="AgSunset",
+        #palette="PurpleBlue",
+        palette="RdPu",
+        na.value = "transparent")
+
+    mammal_pd_time_plot <- ggplot()+
+      geom_spatraster(data = mammals_pd_time_mean %>%
+                        scale(center = FALSE),na.rm = TRUE)+
+      scale_fill_viridis_c(na.value = "transparent")+
+      geom_sf()+
+      theme_bw()+
+      ggtitle("Mammal PD time")+
+      scale_fill_continuous_sequential(
+        #palette="AgSunset",
+        #palette="PurpleBlue",
+        palette="RdPu",
+        na.value = "transparent")
+
+    mammal_pdi_time_plot <- ggplot()+
+      geom_spatraster(data = mammals_pdi_time_mean,na.rm = TRUE)+
+      scale_fill_viridis_c(na.value = "transparent")+
+      geom_sf()+
+      theme_bw()+
+      ggtitle("Mammal PDi time")+
+      scale_fill_continuous_diverging(na.value = "transparent",
+                                      palette="Blue-Red")
+
+    mammal_pd_shared_trait_mean_plot <- ggplot()+
+      geom_spatraster(data = mammals_pd_shared_trait_mean %>%
+                        scale(center = FALSE),na.rm = TRUE)+
+      scale_fill_viridis_c(na.value = "transparent")+
+      geom_sf()+
+      theme_bw()+
+      ggtitle("Mammal PD trait")+
+      scale_fill_continuous_sequential(
+        #palette="AgSunset",
+        #palette="PurpleBlue",
+        palette="RdPu",
+        na.value = "transparent")
+
+    mammal_pdi_shared_trait_mean_plot <- ggplot()+
+      geom_spatraster(data = mammals_pdi_shared_trait_mean,na.rm = TRUE)+
+      scale_fill_viridis_c(na.value = "transparent")+
+      geom_sf()+
+      theme_bw()+
+      ggtitle("Mammal PDi trait")+
+      scale_fill_continuous_diverging(na.value = "transparent",
+                                      palette="Blue-Red")
+
+ggarrange(mammal_pd_time_plot,mammal_pdi_time_plot,
+          mammal_pd_shared_trait_mean_plot,mammal_pdi_shared_trait_mean_plot,
+          common.legend = FALSE)
+
+
+
+mammal_pd_diff_plot <- ggplot()+
+  geom_spatraster(data = mammals_pd_time_mean %>%
+                    scale(center = FALSE)-mammals_pd_shared_trait_mean %>%
+                    scale(center = FALSE),na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  geom_sf()+
+  theme_bw()+
+  ggtitle("Mammal PD time - PD trait")+
+  scale_fill_continuous_diverging(na.value = "transparent",
+                                  palette="tropic")
+
+mammal_pdi_diff_plot <- ggplot()+
+  geom_spatraster(data = mammals_pdi_time_mean %>%
+                    scale()-mammals_pdi_shared_trait_mean %>%
+                    scale(),na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  geom_sf()+
+  theme_bw()+
+  ggtitle("Mammal PDi time - Mammal PDi trait")+
+  scale_fill_continuous_diverging(na.value = "transparent",
+                                  palette="tropic")
+
+
+# birds - time vs trait vs function rasters
+
+bird_fd_plot <- ggplot()+
+  geom_spatraster(data = birds_fd_shared_traits_mean %>%
+                    scale(center = FALSE),na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  geom_sf()+
+  theme_bw()+ggtitle("bird FD")+
+  scale_fill_continuous_sequential(
+    #palette="AgSunset",
+    #palette="PurpleBlue",
+    palette="RdPu",
+    na.value = "transparent")
+
+bird_pd_time_plot <- ggplot()+
+  geom_spatraster(data = birds_pd_time_mean %>%
+                    scale(center = FALSE),na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  geom_sf()+
+  theme_bw()+
+  ggtitle("Bird PD time")+
+  scale_fill_continuous_sequential(
+    #palette="AgSunset",
+    #palette="PurpleBlue",
+    palette="RdPu",
+    na.value = "transparent")
+
+bird_pdi_time_plot <- ggplot()+
+  geom_spatraster(data = birds_pdi_time_mean,
+                  na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  geom_sf()+
+  theme_bw()+
+  ggtitle("Bird PDi time")+
+  scale_fill_continuous_diverging(na.value = "transparent",
+                                  palette="Blue-Red")
+
+bird_pd_shared_trait_mean_plot <- ggplot()+
+  geom_spatraster(data = birds_pd_shared_trait_mean %>%
+                    scale(center=FALSE),na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  geom_sf()+
+  theme_bw()+
+  ggtitle("Bird PD trait")+
+  scale_fill_continuous_sequential(
+    #palette="AgSunset",
+    #palette="PurpleBlue",
+    palette="RdPu",
+    na.value = "transparent")
+
+bird_pdi_shared_trait_mean_plot <- ggplot()+
+  geom_spatraster(data = birds_pdi_shared_trait_mean,
+                  na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  geom_sf()+
+  theme_bw()+
+  ggtitle("Bird PDi trait")+
+  scale_fill_continuous_diverging(na.value = "transparent",
+                                  palette="Blue-Red")
+
+ggarrange(bird_pd_time_plot,bird_pdi_time_plot,
+          bird_pd_shared_trait_mean_plot,bird_pdi_shared_trait_mean_plot)
+
+
+bird_pd_diff_plot <- ggplot()+
+  geom_spatraster(data = birds_pd_time_mean %>%
+                    scale(center = FALSE)-birds_pd_shared_trait_mean %>%
+                    scale(center = FALSE),na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  geom_sf()+
+  theme_bw()+
+  ggtitle("Bird PD time - PD trait")+
+  scale_fill_continuous_diverging(na.value = "transparent",
+                                  palette="tropic")
+
+bird_pdi_diff_plot <- ggplot()+
+  geom_spatraster(data = birds_pdi_time_mean-birds_pdi_shared_trait_mean,
+                  na.rm = TRUE)+
+  scale_fill_viridis_c(na.value = "transparent")+
+  geom_sf()+
+  theme_bw()+
+  ggtitle("Bird PDi time - Bird PDi trait")+
+  scale_fill_continuous_diverging(na.value = "transparent",
+                                  palette="tropic")
+
+
+# Birds and mammals
+
+diff_time_pd <- ggarrange(mammal_pd_diff_plot,bird_pd_diff_plot,
+          common.legend = TRUE,
+          legend = "right")
+
+
+bm_pd_time<- ggarrange(mammal_pd_time_plot,bird_pd_time_plot,
+          common.legend = TRUE,
+          legend = "right",
+          nrow = 1,
+          ncol = 2)
+
+bm_pd_trait <-ggarrange(mammal_pd_shared_trait_mean_plot,bird_pd_shared_trait_mean_plot,
+          common.legend = TRUE,
+          legend = "right",
+          nrow = 1,
+          ncol = 2)
+
+
+pd_difference_figure <- ggarrange(bm_pd_time,
+                                  bm_pd_trait,
+                                  diff_time_pd,
+                                  nrow = 3,
+                                  ncol = 1)
+
+ggsave(plot = pd_difference_figure,
+       filename = "figures/pd_trait_vs_time_spatialv.jpg",
+       width = 10,
+       height = 8,
+       dpi = 600,
+       units = "in")
+
+ggsave(plot = pd_difference_figure,
+       filename = "figures/pd_trait_vs_time_spatialv.svg",
+       width = 10,
+       height = 8,
+       dpi = 600,
+       units = "in")
+
+
+# Does it change the location of hotspots?
+
+
+  mammals_shared_pd_time_top_5 <- template
+  mammals_shared_pd_time_top_5[  mammals_shared%>%
+                                    filter(mean_pd_time>=quantile(mammals_shared$mean_pd_time,.95))%>%
+                                    pull(cell)] <- 1
+
+  mammals_shared_pd_trait_top_5 <- template
+  mammals_shared_pd_trait_top_5[  mammals_shared%>%
+                                    filter(mean_pd_trait>=quantile(mammals_shared$mean_pd_trait,.95))%>%
+                                    pull(cell)] <- 1
+
+  plot(mammals_shared_pd_time_top_5)
+  plot(mammals_shared_pd_trait_top_5)
+
+  birds_shared_pd_time_top_5 <- template
+  birds_shared_pd_time_top_5[  birds_shared%>%
+                                   filter(mean_pd_time>=quantile(birds_shared$mean_pd_time,.95))%>%
+                                   pull(cell)] <- 1
+
+  birds_shared_pd_trait_top_5 <- template
+  birds_shared_pd_trait_top_5[  birds_shared%>%
+                                    filter(mean_pd_trait>=quantile(birds_shared$mean_pd_trait,.95))%>%
+                                    pull(cell)] <- 1
+
+  plot(birds_shared_pd_time_top_5)
+  plot(birds_shared_pd_trait_top_5)
+
+
+
+
+library(sf)
+  continent_polygons <- st_read("spatial_data/countries/gadm_land_1km_buffer.gpkg")
+
+
+mammal_pd_hotspots <- ggplot()+
+  geom_sf(data = continent_polygons,
+          fill="transparent",
+          color="black")+
+  geom_sf(data =
+            mammals_shared_pd_time_top_5 %>%
+            terra::as.polygons() %>%
+            st_as_sf()%>%
+            mutate(`PD Type` = 'Time')%>%
+            bind_rows(mammals_shared_pd_trait_top_5 %>%
+                        terra::as.polygons() %>%
+                        st_as_sf()%>%
+                        mutate(`PD Type` = 'Trait')),
+          mapping = aes(fill=`PD Type`),
+          alpha=0.5,
+          color="transparent")
+
+
+
+
+ggsave(plot = mammal_pd_hotspots,
+       filename = "figures/mammal_pd_hotspots.jpg",
+       width = 6,
+       height = 3,
+       dpi = 600,
+       units = "in")
+
+ggsave(plot = mammal_pd_hotspots,
+       filename = "figures/mammal_pd_hotspots.png",
+       width = 6,
+       height = 3,
+       dpi = 600,
+       units = "in")
+
+
+bird_pd_hotspots <- ggplot()+
+  geom_sf(data = continent_polygons,
+          fill="transparent",
+          color="black")+
+  geom_sf(data =
+            birds_shared_pd_time_top_5 %>%
+            terra::as.polygons() %>%
+            st_as_sf()%>%
+            mutate(`PD Type` = 'Time')%>%
+            bind_rows(birds_shared_pd_trait_top_5 %>%
+                        terra::as.polygons() %>%
+                        st_as_sf()%>%
+                        mutate(`PD Type` = 'Trait')),
+          mapping = aes(fill=`PD Type`),
+          alpha=0.5,
+          color="transparent")
+
+ggsave(plot = bird_pd_hotspots,
+       filename = "figures/bird_pd_hotspots.jpg",
+       width = 6,
+       height = 3,
+       dpi = 600,
+       units = "in")
+
+ggsave(plot = bird_pd_hotspots,
+       filename = "figures/bird_pd_hotspots.png",
+       width = 6,
+       height = 3,
+       dpi = 600,
+       units = "in")
+
