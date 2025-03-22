@@ -85,7 +85,7 @@ library(terra)
                                          output_parquet_folder = "spatial_data/output/pd_and_fd_tidy/unique_traits/mammals",
                                          output_file_basename = "mammal_unique_traits_pd_fd",
                                          min_coverage = 0.01,
-                                         overwrite = TRUE,
+                                         overwrite = FALSE,
                                          mean_noise = 1e-9,
                                          sd_noise = 1e-9,
                                          pca_axes = 2,
@@ -103,7 +103,7 @@ library(terra)
                                          output_parquet_folder = "spatial_data/output/pd_and_fd_tidy/unique_traits/birds",
                                          output_file_basename = "bird_unique_traits_pd_fd",
                                          min_coverage = 0.01,
-                                         overwrite = TRUE,
+                                         overwrite = FALSE,
                                          mean_noise = NULL,
                                          sd_noise = NULL,
                                          pca_axes = 2,
@@ -112,5 +112,4 @@ library(terra)
 
 ##############
 
-  # Make time-scaled rasters as well
 
