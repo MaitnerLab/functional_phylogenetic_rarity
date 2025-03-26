@@ -454,7 +454,24 @@ mammal_pd_hotspots <- ggplot()+
                         mutate(`PD Type` = 'Trait')),
           mapping = aes(fill=`PD Type`),
           alpha=0.5,
-          color="transparent")
+          color="transparent")+
+  theme_bw()+
+  ggtitle("Mammals")
+
+mammal_pd_time_hotspots <- ggplot()+
+  geom_sf(data = continent_polygons,
+          fill="transparent",
+          color="black")+
+  geom_sf(data =
+            mammals_shared_pd_time_top_5 %>%
+            terra::as.polygons() %>%
+            st_as_sf()%>%
+            mutate(`PD Type` = 'Time'),
+          mapping = aes(fill=`PD Type`),
+          alpha=0.5,
+          color="transparent")+
+  theme_bw()+
+  ggtitle("Mammals")
 
 
 
@@ -489,7 +506,27 @@ bird_pd_hotspots <- ggplot()+
                         mutate(`PD Type` = 'Trait')),
           mapping = aes(fill=`PD Type`),
           alpha=0.5,
-          color="transparent")
+          color="transparent")+
+  theme_bw()+
+  ggtitle("Birds")
+
+
+bird_pd_time_hotspots <- ggplot()+
+  geom_sf(data = continent_polygons,
+          fill="transparent",
+          color="black")+
+  geom_sf(data =
+            birds_shared_pd_time_top_5 %>%
+            terra::as.polygons() %>%
+            st_as_sf()%>%
+            mutate(`PD Type` = 'Time'),
+          mapping = aes(fill=`PD Type`),
+          alpha=0.5,
+          color="transparent")+
+  theme_bw()+
+  ggtitle("Birds")
+
+
 
 ggsave(plot = bird_pd_hotspots,
        filename = "figures/bird_pd_hotspots.jpg",
@@ -504,4 +541,28 @@ ggsave(plot = bird_pd_hotspots,
        height = 3,
        dpi = 600,
        units = "in")
+
+
+ggarrange(mammal_pd_time_hotspots,
+          bird_pd_time_hotspots,
+          ncol = 2,nrow = 1,
+          common.legend = TRUE,
+          legend = "bottom")%>%
+  ggsave(plot = .,
+         filename = "figures/hotspots_pd_time.jpg",
+         width = 10,height = 3.5,
+         units = "in",
+         dpi = 600)
+
+
+ggarrange(mammal_pd_hotspots,
+          bird_pd_hotspots,
+          ncol = 2,nrow = 1,
+          common.legend = TRUE,
+          legend = "bottom")%>%
+  ggsave(plot = .,
+         filename = "figures/hotspots_pd.jpg",
+         width = 10,height = 3.5,
+         units = "in",
+         dpi = 600)
 
