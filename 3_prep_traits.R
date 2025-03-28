@@ -161,6 +161,9 @@ library(readxl)
 
   mammal_25pct <- mammal_25pct[!mammal_25pct %in% c("birth_or_hatching_weight_g","maximum_longevity_y")]
 
+  mammal_summary %>%
+    filter(trait %in% mammal_25pct)
+
 
   if(!dir.exists("trait_data/unique_traits")){
     dir.create("trait_data/unique_traits",
@@ -213,6 +216,9 @@ library(readxl)
                                                        "Beak.Length_Nares",
                                                        "Kipps.Distance",
                                                        "Secondary1")]
+
+  avonet_summary %>%
+    filter(trait %in% avonet_traits)
 
 
   avonet %>%
