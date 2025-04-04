@@ -86,9 +86,9 @@ library(readxl)
 
   amniote_coverage <-
   mammal_summary %>%
-    select(trait,mammal_pct_complete=pct_complete)%>%
+    dplyr::select(trait,mammal_pct_complete=pct_complete)%>%
     left_join(y =   bird_summary %>%
-                select(trait, bird_pct_complete=pct_complete)
+                dplyr::select(trait, bird_pct_complete=pct_complete)
               )
 
 # only two traits have more than 40% coverage for both taxa
@@ -96,7 +96,7 @@ library(readxl)
       filter(mammal_pct_complete >= 40 & bird_pct_complete >= 40) %>%
       pull(trait)
 
-    shared_traits
+    shared_traits #"adult_body_mass_g"       "litter_or_clutch_size_n"
 
     # check correlation on those
 
@@ -153,13 +153,16 @@ library(readxl)
   mammal_trait_cors <-  traits %>%
     filter(class %in% c("Mammalia")) %>%
     mutate(scientific_name = paste(genus," ",species,sep = "")) %>%
-    select(all_of(mammal_25pct)) %>%
+    dplyr::select(all_of(mammal_25pct)) %>%
       cor(use = "pairwise.complete.obs")
 
   # body mass correlated with birth weight (0.87), but body mass has better coverage
   # longevity and max longevity (.94) are correlated, long (37%), max long (37%), so tossing max longevity
 
   mammal_25pct <- mammal_25pct[!mammal_25pct %in% c("birth_or_hatching_weight_g","maximum_longevity_y")]
+
+      # "adult_body_mass_g"         "adult_svl_cm"              "female_maturity_d"         "gestation_d"
+      # "litter_or_clutch_size_n"   "litters_or_clutches_per_y" "longevity_y"               "weaning_d"
 
   mammal_summary %>%
     filter(trait %in% mammal_25pct)

@@ -7,6 +7,8 @@ library(caper)
 library(funrar)
 library(tidyverse)
 
+if(!file.exists("novelty_data/output/molecular_v_time_v_traits/mammal_novelty_comparisons.RDS")){
+
 
 mammal_tree_molecular <- read.tree("phylogenies/mammal_molecular_tree.newick")
 mammal_tree_time <- readRDS("phylogenies/mammal_trees.rds")
@@ -241,3 +243,78 @@ for(i in 1:length(list.files(mammal_tree_shared_traits_folder))){
 
 
 }
+
+if(!file.exists("novelty_data/output/molecular_v_time_v_traits/mammal_novelty_comparisons.RDS")){
+
+  saveRDS(object = out,
+          file = "novelty_data/output/molecular_v_time_v_traits/mammal_novelty_comparisons.RDS")
+
+
+}#end if
+
+
+}# end if statement
+
+###############
+
+head(out)
+cor(out %>% dplyr::select(-species))
+# fu shared ~ trait .35, time = 0.12, ~ molecular = 0.12
+# fu unique ~ trait .72, , time = 0.36, ~ molecular = 0.32
+
+traits <- read.csv(file = "trait_data/Amniote_trait_db/Data_Files/Amniote_Database_Aug_2015.csv",
+                   na.strings = "-999") %>%
+  filter(class %in% c("Aves","Mammalia")) %>%
+  mutate(scientific_name = paste(genus," ",species,sep = ""))
+
+# do these hold if we only include species where we have complete data?
+
+traits <- read.csv(file = "trait_data/Amniote_trait_db/Data_Files/Amniote_Database_Aug_2015.csv",
+                   na.strings = "-999") %>%
+  filter(class %in% c("Mammalia")) %>%
+  mutate(scientific_name = paste(genus," ",species,sep = ""))
+
+
+shared_traits <- c("adult_body_mass_g","litter_or_clutch_size_n")
+
+unique_traits <- c("adult_body_mass_g","adult_svl_cm","female_maturity_d",
+                   "gestation_d","litter_or_clutch_size_n",
+                   "litters_or_clutches_per_y","longevity_y","weaning_d")
+
+
+# complete shared coverage
+
+shared_species <- traits %>%
+  dplyr::select(scientific_name,all_of(shared_traits))%>%
+  na.omit()%>%
+  dplyr::select(scientific_name)%>%
+  mutate(scientific_name = gsub(pattern = " ",replacement = "_",x = scientific_name)) %>%
+  pull(scientific_name)
+
+out %>%
+  filter(species %in% shared_species)%>%
+  dplyr::select(-species) %>%
+  cor()%>%
+  .["fu_shared",]
+
+# fu shared ~ trait .36, time = 0.11, ~ molecular = 0.12
+
+
+unique_species <- traits %>%
+  dplyr::select(scientific_name,all_of(unique_traits))%>%
+  na.omit()%>%
+  dplyr::select(scientific_name)%>%
+  mutate(scientific_name = gsub(pattern = " ",replacement = "_",x = scientific_name)) %>%
+  pull(scientific_name)
+
+out %>%
+  filter(species %in% unique_species)%>%
+  dplyr::select(-species) %>%
+  cor()%>%
+  .["fu_unique",]
+
+# fu unique ~ trait .69, , time = 0.41, ~ molecular = 0.39
+
+
+# So, it looks like molecular is comparable to time, even when we exclude inferred traits.
+# Note also that the correspondence for all 3 improves with the number of traits considered!
