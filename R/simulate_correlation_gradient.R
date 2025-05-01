@@ -14,6 +14,7 @@ simulate_correlation_gradient <- function(max_measured = 10,
   out_raw <- NULL
   out_cor <- NULL
 
+  set.seed(seed)
 
   for(i in 1:length(sigma_vector)){
 

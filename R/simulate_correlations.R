@@ -18,7 +18,7 @@ simulate_correlations <- function(max_measured = 10,
   output_corr <- NULL
   output_raw <- NULL
 
-  set.seed(seed)
+  if(!is.null(seed)){set.seed(seed)}
 
   # loop over trees
 

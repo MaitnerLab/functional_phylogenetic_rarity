@@ -10,10 +10,8 @@
   source("R/simulate_correlation_gradient.R")
 
 
-
-
   output <- simulate_correlation_gradient(max_measured = 20,
-                        n_trees = 3,
+                        n_trees = 20,
                         n_tips = 1000,
                         n_years = 100,
                         seed = 2005,
@@ -215,3 +213,75 @@ output$out_cor %>%
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
 
+########################################
+
+source("R/simulate_correlation_gradient_phy_scale.R")
+
+phy_scale_output <- simulate_correlation_gradient_phy_scale(n_traits_measured = 10,
+                                                            n_trees = 20,
+                                                            n_tips = 100,
+                                                            n_years = 1000,
+                                                            seed = 2005,
+                                                            sigma_vector = c(0, .0001, .001, .01, .1))
+
+
+phy_scale_output$out_cor %>%
+  filter(var1 == "fd_all",
+         var2 %in% c("mpd_time","mpd_trait")) %>%
+  mutate(pct_spp_measured = clade_size/max(clade_size)*100)%>%
+  mutate(var2 = case_when(var2 == "fd_all" ~ "Func.Dist.",
+                          var2 == "mpd_time" ~ "MPD(time)",
+                          var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "MPD(trait)","MPD(time)"))%>%
+  group_by(pct_spp_measured,sigma,var2) %>%
+  summarize(mean_value = mean(value),
+            sd_value = sd(value)) %>%
+  ggplot(mapping = aes(x = pct_spp_measured,
+                       y = mean_value,
+                       color = var2))+
+  geom_point()+
+  geom_smooth(method = "lm",
+              se = FALSE)+
+  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
+  #               width = 1)+
+  facet_wrap(~sigma,nrow=1)+
+  xlab("Clade Size (%)")+
+  ylab("Correlation with Total Functional Distinctiveness")+
+  scale_color_manual(values = c("Func.Dist."="hotpink",
+                                "MPD(trait)"= "skyblue",
+                                "MPD(time)" = "purple"))+
+  theme_bw()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.title = element_blank())
+
+
+phy_scale_output$out_cor %>%
+  filter(var1 == "fu_all",
+         var2 %in% c("ed_time","ed_trait")) %>%
+  mutate(pct_spp_measured = clade_size/max(clade_size)*100)%>%
+  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Uniq.",
+                          var2 == "ed_time" ~ "ED(time)",
+                          var2 == "ed_trait" ~ "ED(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "ED(trait)","ED(time)"))%>%
+  group_by(pct_spp_measured,sigma,var2) %>%
+  summarize(mean_value = mean(value),
+            sd_value = sd(value)) %>%
+  ggplot(mapping = aes(x = pct_spp_measured,
+                       y = mean_value,
+                       color = var2))+
+  geom_point()+
+  geom_smooth(method = "lm",
+              se = FALSE)+
+  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
+  #               width = 1)+
+  facet_wrap(~sigma,nrow=1)+
+  xlab("Clade Size (%)")+
+  ylab("Correlation with Total Functional Uniqueness")+
+  scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "ED(trait)"= "skyblue",
+                                "ED(time)" = "purple"))+
+  theme_bw()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.title = element_blank())
