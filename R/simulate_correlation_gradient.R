@@ -37,4 +37,8 @@ simulate_correlation_gradient <- function(max_measured = 10,
 
   }#i loop
 
+  output <- list(out_cor = out_cor,
+                 out_raw = out_raw)
+
+  return(output)
 }#end fx
