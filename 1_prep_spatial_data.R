@@ -2,11 +2,14 @@
 #' This portion of the code is designed to rasterize range maps and convert them to tidy format
 
 
+
 # Load required packages
+#devtools::install_github("eliotmiller/clootl")
 library(sf)
 library(terra)
 library(arrow)
 library(tidyverse)
+library(clootl)
 
 
 # Get the designated output raster
@@ -66,6 +69,13 @@ output_raster <- rast("spatial_data/template/template.tif")
   source("R/birdlife_to_sparse.R")
 
 
+  mct_taxonomy_table <- clootl::taxonomyGet(taxonomy_year = 2023)
+
+  # fix error in synonymy
+  mct_taxonomy_table$Birdlife_name[which(mct_taxonomy_table$SCI_NAME=="Strigops habroptila")] <- "Strigops habroptilus"
+
+
+
   birdlife_to_sparse(input_directory = "spatial_data/birds/",
                      output_raster = output_raster,
                      output_directory = "spatial_data/birds/bird_tidy",
@@ -74,6 +84,7 @@ output_raster <- rast("spatial_data/template/template.tif")
                      origin_to_keep = c(1,2,3,5,6),
                      seasonal_to_keep = c(1,2,3),
                      birdlife_taxonomy_table = birdlife_taxonomy_table,
+                     mct_taxonomy_table = mct_taxonomy_table,
                      orders_to_omit = c("SPHENISCIFORMES",
                                         "PHAETHONTIFORMES",
                                         "PROCELLARIIFORMES"),

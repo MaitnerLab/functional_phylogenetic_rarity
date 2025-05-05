@@ -19,6 +19,7 @@ birdlife_to_sparse(input_directory = "spatial_data/birds/",
                    origin_to_keep = c(1,2,3,5,6),
                    seasonal_to_keep = c(1,2,3),
                    birdlife_taxonomy_table,
+                   mct_taxonomy_table,
                    orders_to_omit = c("SPHENISCIFORMES",
                                       "PHAETHONTIFORMES",
                                       "PROCELLARIIFORMES"),
@@ -55,6 +56,8 @@ birdlife_to_sparse(input_directory = "spatial_data/birds/",
       filter(origin %in% origin_to_keep) %>%
       filter(seasonal %in% seasonal_to_keep)
 
+    gc()
+
   # Append taxonomy
 
   input_maps <-
@@ -64,13 +67,48 @@ birdlife_to_sparse(input_directory = "spatial_data/birds/",
                        `Scientific name`,SISRecID),
               by = c("sisid" = "SISRecID"))
 
-  # Filter families or genera
+  # Update to match McTavish names
+
+  mct_taxonomy_lookup <- mct_taxonomy_table %>%
+      select(SCI_NAME,Birdlife_name) %>%
+    filter(SCI_NAME != Birdlife_name)
+
+
+  max_syns <- mct_taxonomy_lookup %>%
+    mutate(n_names = str_count(string = Birdlife_name,pattern = ";")+1)%>%
+    arrange(-n_names)%>%
+    slice_head(n = 1)%>%
+    pull(n_names)
+
+  mct_taxonomy_lookup <- mct_taxonomy_lookup %>%
+    separate_wider_delim(cols = Birdlife_name,
+                         delim = ";",
+                         names = as.character(1:max_syns),
+                         too_few = "align_start")%>%
+    pivot_longer(cols = 2:(max_syns+1),
+                 values_to = "bl_name")%>%
+    select(-name)%>%
+    na.omit()%>%
+    unique()%>%
+    rename(mct_name = SCI_NAME)
+
+
+  for(i in 1:nrow(input_maps)){
+
+    input_maps$sci_name[which(input_maps$sci_name == mct_taxonomy_lookup$bl_name[i])] <- mct_taxonomy_lookup$mct_name[i]
+    input_maps$`Scientific name`[which(input_maps$`Scientific name` == mct_taxonomy_lookup$bl_name[i])] <- mct_taxonomy_lookup$mct_name[i]
+
+  }
+
+  # Filter by higher taxonomy
 
     input_maps <-
       input_maps %>%
       filter(!Order %in% orders_to_omit)%>%
       filter(!`Family name` %in% families_to_omit)%>%
       filter(!Tribe %in% tribes_to_omit)
+
+    gc()
 
   # Convert to raster CRS
 
@@ -92,15 +130,22 @@ birdlife_to_sparse(input_directory = "spatial_data/birds/",
 
       output_datasets <- arrow::open_dataset(output_directory)
 
-      done_spp <- output_datasets %>%
-        select(species) %>%
-        unique()%>%
-        collect()%>%
-        pull(species)
+      if(nrow(output_datasets)>0){
 
-      map_spp <- setdiff(map_spp,done_spp)
+        done_spp <- output_datasets %>%
+          select(species) %>%
+          unique()%>%
+          collect()%>%
+          pull(species)
 
-      rm(output_datasets,done_spp)
+        map_spp <- setdiff(map_spp,done_spp)
+
+        rm(done_spp)
+
+
+      }
+
+      rm(output_datasets)
 
 
     }
