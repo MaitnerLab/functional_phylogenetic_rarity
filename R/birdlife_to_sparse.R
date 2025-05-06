@@ -11,7 +11,7 @@ library(terra)
 library(arrow)
 library(tidyverse)
 
-birdlife_to_sparse(input_directory = "spatial_data/birds/",
+birdlife_to_sparse <- function(input_directory = "spatial_data/birds/",
                    output_raster ,
                    output_directory = "spatial_data/birds/bird_tidy",
                    continent_polygons = NULL,
@@ -31,8 +31,7 @@ birdlife_to_sparse(input_directory = "spatial_data/birds/",
                                         "Stercorariidae",
                                         "Alcidae"),
                    tribes_to_omit = c("Phalaropodini"),
-                   overwrite = FALSE
-                   ){
+                   overwrite = FALSE){
 
 
   # Create output dir if needed
