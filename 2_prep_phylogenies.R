@@ -10,11 +10,15 @@
     rtrees = 'https://daijiang.r-universe.dev',
     CRAN = 'https://cloud.r-project.org'))
 
+  devtools::install_github("eliotmiller/clootl")
+
+
 library(rtrees)
 library(arrow)
 library(tidyverse)
 library(sf)
-
+library(clootl)
+library(readxl)
 
 # Prep mammal phylogenies
 
@@ -62,9 +66,9 @@ library(sf)
   saveRDS(object = mammal_trees,
           file = "phylogenies/mammal_trees.rds")
 
+  mammal_trees <- readRDS("phylogenies/mammal_trees.rds")
+
 # Prep bird phylogenies
-
-
 
   bird_tidy <- open_dataset("spatial_data/birds/bird_tidy/")
 
@@ -76,44 +80,17 @@ library(sf)
 
   rm(bird_tidy)
 
+  set_avesdata_repo_path("phylogenies/mctavish_bird_trees")
 
-  birdlife_taxonomy_table <- read_xlsx(path = "spatial_data/birds/excel_file.xlsx",
-                                       skip = 2) %>%
-    filter(`Subsp. Seq.` == 0)
+  clootl::get_avesdata_repo(path = "phylogenies/mctavish_bird_trees",
+                            overwrite = TRUE) #throws an error when unzipping, need to manually unzip and run the code bits in this function for now
 
+  bird_trees <- clootl::sampleTrees(count = 100)
 
-  bird_sp_list <- birdlife_taxonomy_table %>%
-    filter(`Scientific name` %in% bird_species) %>%
-    rowwise()%>%
-    mutate(genus = strsplit(x = `Scientific name`,split = " ")[[1]][1])%>%
-    select(species = `Scientific name`,
-           genus,
-           family = `Family name`) %>%
-    unique()
+  mct_spp <- bird_trees[[1]]$tip.label
 
-# Manually reassign a few families to match the taxonomy used by rtrees
-  # I used sp_list_df() to figure out what genus to assign these species to
-
-  bird_sp_list <-
-    bird_sp_list %>%
-    mutate(family = case_when(genus %in% "Lamprolia" ~ "Rhipiduridae",
-                              genus %in% "Moupinia" ~ "Sylviidae",
-                              genus %in% "Lioparus" ~ "Sylviidae",
-                              genus %in% "Rhopophilus" ~ "Sylviidae",
-                              genus %in% "Fulvetta" ~ "Sylviidae",
-                              genus %in% "Paradoxornis" ~ "Sylviidae",
-                              genus %in% "Suthora" ~ "Sylviidae",
-                              genus %in% "Ptiliogonys" ~ "Ptiliogonatidae",
-                              genus %in% "Elachura" ~ "Elachuridae",
-                              .default = family))
-
-  bird_trees <- rtrees::get_tree(sp_list = bird_sp_list,
-                                 taxon = "bird",
-                                 scenario = "random_below_basal",
-                                 show_grafted = FALSE,
-                                 mc_cores = 2)
+  length(which(!bird_species %in% gsub(pattern = "_",replacement = " ",x = mct_spp)))# only 2 species not in tree.  Current taxonomy crosswalk table doesn't include these, so leaving them out
 
   saveRDS(object = bird_trees,
           file = "phylogenies/bird_trees.rds")
-
 
