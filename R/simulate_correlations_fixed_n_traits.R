@@ -3,7 +3,7 @@ library(dplyr)
 library(funrar)
 library(traittree)
 #' @param sigma Adds variation to branch evolutionary rates by treating evolutionary rate as a trait that is simulated with ancestral state 0 and sigma.
-
+#' @param n_traits_measured Total number of traits to use. This simulation assumes complete sampling (n_traits_measured = total number of traits)
 simulate_correlations_fixed_n_traits <- function(n_traits_measured = 10,
                                                  n_trees = 10,
                                                  n_tips = 100,
