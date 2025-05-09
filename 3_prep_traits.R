@@ -40,7 +40,7 @@ library(readxl)
 
   bird_tree<- readRDS("phylogenies/bird_trees.rds")
 
-  bird_spp <- bird_tree$EricsonStage2_0001_1000.zip1$tip.label
+  bird_spp <- bird_tree[[1]]$tip.label
 
   bird_spp <- gsub(pattern = "_",
                    replacement = " ",
@@ -186,6 +186,17 @@ library(readxl)
 
   avonet  <- read.csv("trait_data/Avonet/ELEData/TraitData/AVONET1_BirdLife.csv")
 
+  mct_taxonomy_table <- clootl::taxonomyGet(taxonomy_year = 2023)
+
+  # fix error in synonymy
+  mct_taxonomy_table$Birdlife_name[which(mct_taxonomy_table$SCI_NAME=="Strigops habroptila")] <- "Strigops habroptilus"
+
+  source("R/update_avonet_names.R")
+
+  avonet <- update_avonet_names(avonet = avonet,
+                      mct_taxonomy_table = mct_taxonomy_table)
+
+
   avonet_summary <-
     avonet %>%
     filter(Species1 %in% bird_spp)%>%
@@ -194,11 +205,11 @@ library(readxl)
                  names_to = "trait",
                  values_to = "value") %>%
     group_by(trait)%>%
-    summarise(n_records = length(which(!is.na(value)))) %>%
+    summarise(n_records = length(unique(Species1))) %>%
     mutate(pct_complete = round((n_records/length(bird_spp)*100),digits = 2))
 
 
-  # nearly complete coverage for everything I need.
+  # great complete coverage for everything I need. 93.2%, 10,271 spp
 
   avonet_traits <-
     avonet_summary %>% filter(pct_complete > 40) %>%
@@ -221,7 +232,7 @@ library(readxl)
                                                        "Secondary1")]
 
   avonet_summary %>%
-    filter(trait %in% avonet_traits)
+    filter(trait %in% avonet_traits) #
 
 
   avonet %>%
