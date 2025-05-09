@@ -84,7 +84,8 @@ library(tidyverse)
                          base_name = "birds_unique_traits",
                          rescale_traits = TRUE,
                          output_traits_folder = "trait_data/output/unique_traits/birds",
-                         traits_base_name = "birds_unique_traits")
+                         traits_base_name = "birds_unique_traits",
+                         overwrite = FALSE)
 
 
 

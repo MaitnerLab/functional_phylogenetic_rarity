@@ -4,7 +4,8 @@ rescale_multiphylo <- function(multiphylo,
                                base_name,
                                rescale_traits = TRUE,
                                output_traits_folder,
-                               traits_base_name){
+                               traits_base_name,
+                               overwrite = FALSE){
 
   # make output if needed
 
@@ -25,6 +26,19 @@ rescale_multiphylo <- function(multiphylo,
   for(i in 1:length(multiphylo)){
 
     message("Handling tree ",i," of ",length(multiphylo))
+
+    # skip done trees/traits if overwrite == FALSE
+    if(!overwrite){
+
+      if(file.exists(file.path(output_folder,paste(base_name,i,".tre",sep = ""))) &
+         file.exists(file.path(output_traits_folder,paste(traits_base_name,i,".rds",sep = "")))){
+
+        message("Already processed, skipping")
+        next
+      }
+
+
+    }
 
     phy_i <- multiphylo[[i]]
 
