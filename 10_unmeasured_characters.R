@@ -12,8 +12,8 @@
 
   output <- simulate_correlation_gradient(max_measured = 20,
                         n_trees = 20,
-                        n_tips = 1000,
-                        n_years = 100,
+                        n_tips = 100,
+                        n_years = 1000,
                         seed = 2005,
                         sigma_vector = c(0, .001, .005, .01, .1, 1))
 
@@ -22,72 +22,6 @@
 
 library(ggplot2)
 library(colorspace)
-
-output$out_cor %>%
-  filter(var1 == "fd_sampled",
-         var2 %in% c("mpd_time","mpd_trait"))%>%
-  pivot_wider(names_from = var2)%>%
-  mutate(delta_mpd = mpd_trait-mpd_time)%>%
-  group_by(n_traits_measured,sigma) %>%
-  summarize(delta_mpd = mean(delta_mpd)) %>%
-  ggplot(mapping = aes(x = n_traits_measured,
-                       y = sigma,
-                       color = delta_mpd))+
-  geom_point()+
-  scale_color_viridis_c()+
-  scale_y_log10()
-
-output$out_cor %>%
-  filter(var1 == "fu_sampled",
-         var2 %in% c("ed_time","ed_trait"))%>%
-  pivot_wider(names_from = var2)%>%
-  mutate(delta_ed = ed_trait-ed_time)%>%
-  group_by(n_traits_measured,sigma) %>%
-  summarize(delta_ed = mean(delta_ed)) %>%
-  ggplot(mapping = aes(x = n_traits_measured,
-                       y = sigma,
-                       color = delta_ed))+
-  geom_point()+
-  scale_color_viridis_c()+
-  scale_y_log10()
-
-
-unique(output$out_cor$var1)
-
-
-# Show how correlation with "true" fd is with functional-phylo metric at lower sampling
-
-output$out_cor %>%
-  filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_trait")) %>%
-  pivot_wider(names_from = var2) %>%
-  mutate(delta_corr = ed_trait-fu_sampled)%>%
-  group_by(n_traits_measured,sigma) %>%
-  summarize(delta_corr = mean(delta_corr)) %>%
-  ggplot(mapping = aes(x = n_traits_measured,
-                       y = sigma,
-                       color = delta_corr))+
-  geom_point()+
-  scale_color_continuous_diverging()+
-  #scale_color_viridis_c()+
-  scale_y_log10()
-
-
-
-output$out_cor %>%
-  filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time")) %>%
-  pivot_wider(names_from = var2) %>%
-  mutate(delta_corr = ed_time-fu_sampled)%>%
-  group_by(n_traits_measured,sigma) %>%
-  summarize(delta_corr = mean(delta_corr)) %>%
-  ggplot(mapping = aes(x = n_traits_measured,
-                       y = sigma,
-                       color = delta_corr))+
-  geom_point()+
-  scale_color_continuous_diverging()+
-  #scale_color_viridis_c()+
-  scale_y_log10()
 
 
 output$out_cor %>%
@@ -285,3 +219,30 @@ phy_scale_output$out_cor %>%
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
+
+################################################################
+
+  # Simulate sampling trait observation density (eg. sampling among trait x species, not just by traits)
+
+source("R/simulate_correlation_gradient_sampling_density.R")
+
+# Test
+sampling_density_output <-
+  simulate_correlation_gradient_sampling_density(n_traits_measured = 10,
+                                               n_trees = 2,
+                                               n_tips = 100,
+                                               n_years = 1000,
+                                               seed = 2005,
+                                               sigma_vector = c(0, .001, .005, .01, .1, 1),
+                                               coverage_vector = c(25,75), #remember, this is in PERCENT
+                                               max_attempts = 20)
+# Fer real
+sampling_density_output <-
+  simulate_correlation_gradient_sampling_density(n_traits_measured = 10,
+                                                 n_trees = 20,
+                                                 n_tips = 100,
+                                                 n_years = 1000,
+                                                 seed = 2005,
+                                                 sigma_vector = c(0, .001, .005, .01, .1, 1),
+                                                 coverage_vector = seq(from = 10,to=100,by=10),
+                                                 max_attempts = 20)
