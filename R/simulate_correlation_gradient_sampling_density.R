@@ -5,8 +5,9 @@ library(traittree)
 #' @param sigma Adds variation to branch evolutionary rates by treating evolutionary rate as a trait that is simulated with ancestral state 0 and sigma.
 #' @param coverage_vector numeric (1 to 100). Vector of percentages to sample (Across all traits and species)
 #' @param max_attempts integer.  Maximum number of attempts to try fitting a phyolpars model.
+#' @param n_traits_total Total number of traits to simulate
 source("R/simulate_correlations_varying_trait_coverage.R")
-simulate_correlation_gradient_sampling_density <- function(n_traits_measured = 20,
+simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
                                                            n_trees = 10,
                                                            n_tips = 1000,
                                                            n_years = 1000,
@@ -28,49 +29,97 @@ simulate_correlation_gradient_sampling_density <- function(n_traits_measured = 2
 
     }
 
-  for(i in 1:length(sigma_vector)){
+  # Generate trees
 
-    sigma_i <- sigma_vector[i]
+    trees <- list()
 
-    message("Starting sigma ", i," of ",length(sigma_vector)," : ",sigma_i)
+    for(i in 1:n_trees){
 
-    #note: the while loop here is to handle rare bugs that pop up in phylopars, seem related to the c++ code in it
+      tree_i <- pbtree(n = n_tips)
 
-    attempts <- 1
+      #rescale the tree so the total amount of time represented is n_years
 
-    out_i <- NA
-    class(out_i) <- "error"
+      tree_i$edge.length <- tree_i$edge.length*(n_years/mean(diag(vcv.phylo(tree_i))))
 
-    while(inherits(out_i,"error")){
-
-      message("Attempt ",attempts," out of ",max_attempts)
-
-      if(attempts > max_attempts){stop("Error keeps popping up")}
-
-      out_i <-
-        tryCatch(simulate_correlations_varying_trait_coverage(n_traits_measured = n_traits_measured,
-                                                              n_trees = n_trees,
-                                                              n_tips = n_tips,
-                                                              n_years = n_years,
-                                                              seed = seed,
-                                                              sigma = sigma_i,
-                                                              coverage_vector = coverage_vector),
-                 error = function(e){e})
-
-      attempts <- attempts+1
+      trees[[i]] <- tree_i
 
     }
 
-    out_cor <- bind_rows(out_cor,out_i$correlations)
-    out_raw <- bind_rows(out_raw,out_i$raw)
 
-    rm(out_i,sigma_i)
+  # iterate over trees
+
+      for(i in 1:n_trees){
+
+        message("Starting tree ", i," of ",n_trees)
+
+        tree_i <- trees[[i]]
+
+        #iterate over sigmas
+
+        for(s in 1:length(sigma_vector)){
+
+          set.seed(seed)
+
+            message("Starting sigma ", s," of ",length(sigma_vector)," : ",sigma_vector[s])
+
+          # get rate heterogeneity
 
 
-  }#i loop
+          node_rates_i <- rTraitCont(phy = tree_i,
+                                     model = "BM",
+                                     sigma = sigma_vector[s],
+                                     root.value = .1,
+                                     ancestor = TRUE)
+
+          edges_i <- tree_i$edge
+
+          rates_i <- apply(X = edges_i,
+                           MARGIN = 1,
+                           FUN = function(x){
+
+                             mean(node_rates_i[x[1]],node_rates_i[x[2]])
+
+                           })
+
+          rm(edges_i,node_rates_i)
+
+          # make measured traits
+
+          traits_complete <- NULL
+
+          for(j in 1:n_traits_total){
+
+            trait_j <- rTraitCont(phy = tree_i,
+                                  model = "BM",
+                                  sigma = rates_i)
+
+            traits_complete <- cbind(traits_complete,trait_j)
+
+          }
+
+
+          traits_complete <- as.data.frame(traits_complete)
+          colnames(traits_complete) <- paste("m",1:n_traits_total,sep = "")
+          species <- as.character(tree_i$tip.label)
+          rownames(traits_measured) <- species
+          rm(trait_j,j,species)
+
+          out_is <- simulate_correlations_varying_trait_coverage(coverage_vector = coverage_vector,
+                                                       tree = tree_i,
+                                                       traits_complete = traits_complete,
+                                                       seed = seed)
+
+          out_cor <- bind_rows(out_cor,out_is$correlations)
+          out_raw <- bind_rows(out_raw,out_is$raw)
+
+        }# s loop
+
+      }# i loop
+
 
   output <- list(out_cor = out_cor,
                  out_raw = out_raw)
 
   return(output)
+
 }#end fx

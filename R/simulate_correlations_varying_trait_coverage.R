@@ -8,12 +8,9 @@ library(tidyverse)
 simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(from = 0,
                                                                                to = 100,
                                                                                by = 10),
-                                                         n_traits_measured = 10,
-                                  n_trees = 10,
-                                  n_tips = 100,
-                                  n_years = 1000,
-                                  seed = 2005,
-                                  sigma = .001){
+                                                         tree,
+                                                         traits_complete,
+                                                         seed = NULL){
 
 
 
@@ -22,114 +19,33 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
   output_corr <- NULL
   output_raw <- NULL
 
-  if(!is.null(seed)){set.seed(seed)}
-
-  # loop over trees
-
-  for(i in 1:n_trees){
-
-    message("Starting tree ",i," of ",n_trees)
-
-    # simulate a tree
-
-    tree_i <- pbtree(n = n_tips)
-
-    #rescale the tree so the total amount of time represented is n_years
-
-    tree_i$edge.length <- tree_i$edge.length*(n_years/mean(diag(vcv.phylo(tree_i))))
-
-
-    # get rate heterogeneity
-
-
-    node_rates_i <- rTraitCont(phy = tree_i,
-                               model = "BM",
-                               sigma = sigma,
-                               root.value = .1,
-                               ancestor = TRUE)
-
-    edges_i <- tree_i$edge
-
-    rates_i <- apply(X = edges_i,
-                     MARGIN = 1,
-                     FUN = function(x){
-
-                       mean(node_rates_i[x[1]],node_rates_i[x[2]])
-
-                     })
-
-    rm(edges_i,node_rates_i)
-
-    # make measured traits
-
-    traits_measured <- NULL
-
-    for(j in 1:n_traits_measured){
-
-      trait_j <- rTraitCont(phy = tree_i,
-                            model = "BM",
-                            sigma = rates_i)
-
-      traits_measured <- cbind(traits_measured,trait_j)
-
-    }
-
-    traits_measured <- as.data.frame(traits_measured)
-    colnames(traits_measured) <- paste("m",1:n_traits_measured,sep = "")
-    species <- as.character(tree_i$tip.label)
-    rownames(traits_measured) <- species
-
-    # Combine the trait files
-
-    combined_data_i <- bind_cols(traits_measured)
-
-
-    # iterate output
-
     for(m in coverage_vector){
 
-      #m <- coverage_vector[2]
+      if(!is.null(seed)){set.seed(seed)}
+
+      #m <- coverage_vector[1]
 
       message(m, "% measured")
 
       #sample traits
 
-        traits_m <- traits_measured %>% as.matrix()
+        traits_m <- traits_complete %>% as.matrix()
 
 
         traits_m[sample(x = 1:length(traits_m),
                         size = (1-(m/100))*length(traits_m),
                         replace = FALSE)] <- NA
 
-        traits_m[1] <- as.matrix(traits_measured)[1]
         traits_m <- as.data.frame(traits_m)
-
-
-
-      # To calc:
-      # full fu (cont and categorical)
-      # sampled fu (continuous)
-      # full
-      # sampled fd
-      #
-      # ed
-      # ed
-      # phy dist time
-      # phy dist trait
-
-
-
-
-      # full_fu
 
       # make dummy distance matrix for funrar
 
-      com_i <- data.frame(species=rownames(combined_data_i),
-                          community = replicate(n = n_tips,1))
+      com_i <- data.frame(species=rownames(traits_m),
+                          community = replicate(n = length(tree$tip.label),1))
 
 
 
-      trait_dist_full <- compute_dist_matrix(traits_table = combined_data_i,
+      trait_dist_full <- compute_dist_matrix(traits_table = traits_complete,
                                              metric = "euclidean",
                                              center = FALSE,
                                              scale = FALSE)
@@ -148,13 +64,12 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
 
       fu_sampled <- uniqueness_tidy(dist_matrix = trait_dist_sampled,
                                     com_df = com_i,
-                                    sp_col = "species")
-
+                                    sp_col = "species") %>%
+        suppressWarnings() #suppressing messages in funrar due to incomplete data
 
       # full_fd
 
       fd_all <- distinctiveness_global(dist_obj = trait_dist_full)
-
 
 
       # fd_sampled <- distinctiveness_global(dist_obj = trait_dist_sampled)
@@ -169,16 +84,13 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
 
       }
 
-
-
       # phy dist time
 
       ed_time <- caper::ed.calc(cm = tree_i,
-                                polytomy.cf = "none")
-
+                                polytomy.cf = "none") %>%
+        suppressWarnings() #yes caper, I know you're converting it. that's the idea
 
       # phy dist trait
-
 
         trait_tree_i  <- traittree::scale_branches_multidimensional(tree = tree_i,
                                                                     traits = traits_m %>%
@@ -187,9 +99,9 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
                                                                     )
 
 
-
       ed_trait <- caper::ed.calc(cm = trait_tree_i,
-                                 polytomy.cf = "none")
+                                 polytomy.cf = "none") %>%
+        suppressWarnings()
 
       # get mpd
 
@@ -245,9 +157,6 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
 
     }#mloop
 
-
-
-  }# end tree loop
 
   output <- list(correlations = output_corr,
                  raw = output_raw)
