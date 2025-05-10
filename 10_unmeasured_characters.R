@@ -229,20 +229,41 @@ source("R/simulate_correlation_gradient_sampling_density.R")
 # Test
 sampling_density_output <-
   simulate_correlation_gradient_sampling_density(n_traits_total = 10,
-                                               n_trees = 1,
+                                               n_trees = 20,
                                                n_tips = 100,
                                                n_years = 1000,
                                                seed = 2005,
                                                sigma_vector = c(0, .001, .005, .01, .1, 1),
-                                               coverage_vector = c(10,50,75), #remember, this is in PERCENT
+                                               coverage_vector = seq(from = 10,to=100,by=10), #remember, this is in PERCENT
                                                max_attempts = 50)
-# Fer real
-sampling_density_output <-
-  simulate_correlation_gradient_sampling_density(n_traits_measured = 10,
-                                                 n_trees = 20,
-                                                 n_tips = 100,
-                                                 n_years = 1000,
-                                                 seed = 2005,
-                                                 sigma_vector = c(0, .001, .005, .01, .1, 1),
-                                                 coverage_vector = seq(from = 10,to=100,by=10),
-                                                 max_attempts = 20)
+
+sampling_density_output$out_cor %>%
+  filter(var1 == "fu_all",
+         var2 %in% c("ed_time","ed_trait")) %>%
+  mutate(pct_coverage = trait_coverage_pct)%>%
+  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Uniq.",
+                          var2 == "ed_time" ~ "ED(time)",
+                          var2 == "ed_trait" ~ "ED(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "ED(trait)","ED(time)"))%>%
+  mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
+  group_by(pct_coverage,Relative_Sigma,var2) %>%
+  summarize(mean_value = mean(value),
+            sd_value = sd(value)) %>%
+  ggplot(mapping = aes(x = pct_coverage,
+                       y = mean_value,
+                       color = var2))+
+  geom_point()+
+  geom_smooth(method = "lm",
+              se = FALSE)+
+  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
+  #               width = 1)+
+  facet_wrap(~Relative_Sigma,nrow=1)+
+  xlab("Overall Trait Coverage (%)")+
+  ylab("Correlation with Total Functional Uniqueness")+
+  scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "ED(trait)"= "skyblue",
+                                "ED(time)" = "purple"))+
+  theme_bw()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.title = element_blank())
