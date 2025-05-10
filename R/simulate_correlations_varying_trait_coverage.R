@@ -142,14 +142,12 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
         pivot_longer(2:9,names_to = "var2")
 
       cor_im <- cor_im %>%
-        mutate(tree = i,
-               trait_coverage_pct = m)
+        mutate(trait_coverage_pct = m)
 
       output_corr <- bind_rows(output_corr,cor_im)
 
       corr_data_im <- corr_data_im %>%
-        mutate(tree = i,
-               trait_coverage_pct = m)
+        mutate(trait_coverage_pct = m)
 
       output_raw <- bind_rows(output_raw,corr_data_im)
 

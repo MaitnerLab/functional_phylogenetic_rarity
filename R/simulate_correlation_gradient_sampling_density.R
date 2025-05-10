@@ -135,9 +135,10 @@ simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
           }
 
           out_is$correlations$sigma <- sigma_vector[s]
+          out_is$correlations$tree <- i
           out_is$raw$sigma <- sigma_vector[s]
+          out_is$raw$tree <- i
           rownames(out_is$raw) <- NULL
-
 
           out_cor <- bind_rows(out_cor,out_is$correlations)
           out_raw <- bind_rows(out_raw,out_is$raw)
