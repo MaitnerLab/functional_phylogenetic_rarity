@@ -104,10 +104,32 @@ simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
           rownames(traits_measured) <- species
           rm(trait_j,j,species)
 
-          out_is <- simulate_correlations_varying_trait_coverage(coverage_vector = coverage_vector,
-                                                       tree = tree_i,
-                                                       traits_complete = traits_complete,
-                                                       seed = seed)
+          # code here
+
+          out_is <- NA
+          class(out_is) <- "error"
+          attempts <- 1
+
+
+          while(inherits(out_is,"error")){
+
+            if(attempts > max_attempts){stop("Reached max attempts")}
+
+
+            out_is <- tryCatch(simulate_correlations_varying_trait_coverage(coverage_vector = coverage_vector,
+                                                                   tree = tree_i,
+                                                                   traits_complete = traits_complete,
+                                                                   seed = seed+attempts),
+                               error=function(e){e})
+
+            if(inherits(out_is,"error")){message("Issue with phylopars, re-tryings")}
+
+            attempts <- attempts+1
+
+
+          }
+
+
 
           out_cor <- bind_rows(out_cor,out_is$correlations)
           out_raw <- bind_rows(out_raw,out_is$raw)
