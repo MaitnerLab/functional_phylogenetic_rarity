@@ -43,6 +43,8 @@ simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
 
       trees[[i]] <- tree_i
 
+      rm(tree_i)
+
     }
 
 
@@ -101,7 +103,7 @@ simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
           traits_complete <- as.data.frame(traits_complete)
           colnames(traits_complete) <- paste("m",1:n_traits_total,sep = "")
           species <- as.character(tree_i$tip.label)
-          rownames(traits_measured) <- species
+          rownames(traits_complete) <- species
           rm(trait_j,j,species)
 
           # code here
@@ -110,6 +112,7 @@ simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
           class(out_is) <- "error"
           attempts <- 1
 
+          # This while loop is here to deal with a persistent bug in phylopars
 
           while(inherits(out_is,"error")){
 
@@ -122,13 +125,18 @@ simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
                                                                    seed = seed+attempts),
                                error=function(e){e})
 
-            if(inherits(out_is,"error")){message("Issue with phylopars, re-tryings")}
+            if(inherits(out_is,"error")){message("Issue with phylopars, re-trying.\nAttempt ",
+                                                 attempts," of ",max_attempts,
+                                                 "\nError Message: ",out_is)}
 
             attempts <- attempts+1
 
 
           }
 
+          out_is$correlations$sigma <- sigma_vector[s]
+          out_is$raw$sigma <- sigma_vector[s]
+          rownames(out_is$raw) <- NULL
 
 
           out_cor <- bind_rows(out_cor,out_is$correlations)

@@ -86,13 +86,13 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
 
       # phy dist time
 
-      ed_time <- caper::ed.calc(cm = tree_i,
+      ed_time <- caper::ed.calc(cm = tree,
                                 polytomy.cf = "none") %>%
         suppressWarnings() #yes caper, I know you're converting it. that's the idea
 
       # phy dist trait
 
-        trait_tree_i  <- traittree::scale_branches_multidimensional(tree = tree_i,
+        trait_tree_i  <- traittree::scale_branches_multidimensional(tree = tree,
                                                                     traits = traits_m %>%
                                                                       #round(digits = digits_to_round) %>% #needed to prevent issues with scientific notation being converted to character and causing an error
                                                                       rownames_to_column("species")
@@ -106,7 +106,7 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
       # get mpd
 
       trait_tree_dist_i <- cophenetic.phylo(trait_tree_i)
-      time_tree_dist_i <- cophenetic.phylo(tree_i)
+      time_tree_dist_i <- cophenetic.phylo(tree)
 
       trait_mpd <- apply(X = trait_tree_dist_i,
                          MARGIN = 1,
@@ -143,15 +143,13 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
 
       cor_im <- cor_im %>%
         mutate(tree = i,
-               n_traits_measured = m,
-               sigma = sigma)
+               trait_coverage_pct = m)
 
       output_corr <- bind_rows(output_corr,cor_im)
 
       corr_data_im <- corr_data_im %>%
         mutate(tree = i,
-               n_traits_measured = m,
-               sigma = sigma)
+               trait_coverage_pct = m)
 
       output_raw <- bind_rows(output_raw,corr_data_im)
 

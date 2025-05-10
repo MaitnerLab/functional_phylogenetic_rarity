@@ -228,14 +228,14 @@ source("R/simulate_correlation_gradient_sampling_density.R")
 
 # Test
 sampling_density_output <-
-  simulate_correlation_gradient_sampling_density(n_traits_measured = 10,
-                                               n_trees = 2,
+  simulate_correlation_gradient_sampling_density(n_traits_total = 10,
+                                               n_trees = 1,
                                                n_tips = 100,
                                                n_years = 1000,
                                                seed = 2005,
                                                sigma_vector = c(0, .001, .005, .01, .1, 1),
-                                               coverage_vector = c(25,75), #remember, this is in PERCENT
-                                               max_attempts = 20)
+                                               coverage_vector = c(10,50,75), #remember, this is in PERCENT
+                                               max_attempts = 50)
 # Fer real
 sampling_density_output <-
   simulate_correlation_gradient_sampling_density(n_traits_measured = 10,
