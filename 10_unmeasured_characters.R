@@ -10,7 +10,21 @@
   source("R/simulate_correlation_gradient.R")
 
 
-  output <- simulate_correlation_gradient(max_measured = 20,
+  #
+
+  #note: assumed root sigma is 0.1
+
+  root_sigma <- 0.1
+
+  output_.1k <- simulate_correlation_gradient(max_measured = 20,
+                                             n_trees = 20,
+                                             n_tips = 100,
+                                             n_years = 100,
+                                             seed = 2005,
+                                             sigma_vector = c(0, .001, .005, .01, .1, 1))
+
+
+  output_1k <- simulate_correlation_gradient(max_measured = 20,
                         n_trees = 20,
                         n_tips = 100,
                         n_years = 1000,
@@ -18,13 +32,57 @@
                         sigma_vector = c(0, .001, .005, .01, .1, 1))
 
 
+  output_100k <- simulate_correlation_gradient(max_measured = 20,
+                                             n_trees = 20,
+                                             n_tips = 100,
+                                             n_years = 100000,
+                                             seed = 2005,
+                                             sigma_vector = c(0, .001, .005, .01, .1, 1))
+
+
 # correlation should change as a function of measured characters considered
 
 library(ggplot2)
 library(colorspace)
 
+  sigma_prime_labeller <- function(variable, value) {
+    sapply(value, function(x) bquote(sigma*"\u2032" == .(x)))
+  }
 
-output$out_cor %>%
+# FU
+
+  output_.1k$out_cor %>%
+    filter(var1 == "fu_all",
+           var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+    mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+    mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                            var2 == "ed_time" ~ "ED(time)",
+                            var2 == "ed_trait" ~ "ED(trait)"))%>%
+    mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+    mutate(relative_sigma = (sigma^2*output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+    group_by(pct_traits_measured,sigma,var2) %>%
+    summarize(mean_value = mean(value),
+              sd_value = sd(value)) %>%
+    ggplot(mapping = aes(x = pct_traits_measured,
+                         y = mean_value,
+                         color = var2))+
+    geom_point()+
+    geom_smooth(se = FALSE)+
+    # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
+    #               width = 1)+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    xlab("Traits Measured (%)")+
+    ylab("Correlation with Total Functional Uniqueness")+
+    scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                  "ED(trait)"= "skyblue",
+                                  "ED(time)" = "purple"))+
+    theme_bw()+
+    scale_x_continuous(expand = c(0,0))+
+    scale_y_continuous(expand = c(0,0))+
+    theme(legend.title = element_blank())
+
+
+output_1k$out_cor %>%
   filter(var1 == "fu_all",
          var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
@@ -32,6 +90,7 @@ output$out_cor %>%
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+  mutate(relative_sigma = (sigma^2*output_1k$sampling_md$n_years)/root_sigma) %>%
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -42,7 +101,37 @@ output$out_cor %>%
   geom_smooth(se = FALSE)+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-  facet_wrap(~sigma,nrow=1)+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  xlab("Traits Measured (%)")+
+  ylab("Correlation with Total Functional Uniqueness")+
+  scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "ED(trait)"= "skyblue",
+                                "ED(time)" = "purple"))+
+  theme_bw()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.title = element_blank())
+
+output_100k$out_cor %>%
+  filter(var1 == "fu_all",
+         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                          var2 == "ed_time" ~ "ED(time)",
+                          var2 == "ed_trait" ~ "ED(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+  mutate(relative_sigma = (sigma^2*output_100k$sampling_md$n_years)/root_sigma) %>%
+  group_by(pct_traits_measured,sigma,var2) %>%
+  summarize(mean_value = mean(value),
+            sd_value = sd(value)) %>%
+  ggplot(mapping = aes(x = pct_traits_measured,
+                       y = mean_value,
+                       color = var2))+
+  geom_point()+
+  geom_smooth(se = FALSE)+
+  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
+  #               width = 1)+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
@@ -54,8 +143,9 @@ output$out_cor %>%
   theme(legend.title = element_blank())
 
 
+#FD
 
-output$out_cor %>%
+output_1k$out_cor %>%
   filter(var1 == "fd_all",
          var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
   mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
@@ -73,7 +163,7 @@ output$out_cor %>%
   geom_smooth(se = FALSE)+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-  facet_wrap(~sigma,nrow=1)+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
@@ -106,7 +196,7 @@ output$out_cor %>%
   geom_smooth(se = FALSE)+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-  facet_wrap(~sigma,nrow=1)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Traits Measured (%)")+
   ylab("Correlation with Sampled Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
@@ -136,7 +226,7 @@ output$out_cor %>%
   geom_smooth(se = FALSE)+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-  facet_wrap(~sigma,nrow=1)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Traits Measured (%)")+
   ylab("Correlation with Sampled Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
@@ -178,7 +268,7 @@ phy_scale_output$out_cor %>%
               se = FALSE)+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-  facet_wrap(~sigma,nrow=1)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Clade Size (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
@@ -209,7 +299,7 @@ phy_scale_output$out_cor %>%
               se = FALSE)+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-  facet_wrap(~sigma,nrow=1)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Clade Size (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
