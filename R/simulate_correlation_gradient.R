@@ -38,8 +38,15 @@ simulate_correlation_gradient <- function(max_measured = 10,
 
   }#i loop
 
+  sampling_md <- data.frame(max_measured = max_measured,
+                            n_trees = n_trees,
+                            n_tips = n_tips,
+                            n_years = n_years,
+                            seed = seed)
+
   output <- list(out_cor = out_cor,
-                 out_raw = out_raw)
+                 out_raw = out_raw,
+                 sampling_md = sampling_md)
 
   return(output)
 }#end fx
