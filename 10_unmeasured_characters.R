@@ -310,6 +310,40 @@ phy_scale_output$out_cor %>%
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
 
+
+#clade age
+
+phy_scale_output$out_cor %>%
+  filter(var1 == "fd_all",
+         var2 %in% c("mpd_time","mpd_trait")) %>%
+  mutate(pct_time_measured = clade_age/max(clade_age)*100)%>%
+  mutate(var2 = case_when(var2 == "fd_all" ~ "Func.Dist.",
+                          var2 == "mpd_time" ~ "MPD(time)",
+                          var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "MPD(trait)","MPD(time)"))%>%
+  group_by(pct_time_measured,sigma,var2) %>%
+  summarize(mean_value = mean(value),
+            sd_value = sd(value)) %>%
+  ggplot(mapping = aes(x = pct_time_measured,
+                       y = mean_value,
+                       color = var2))+
+  geom_point()+
+  geom_smooth(method = "lm",
+              se = FALSE)+
+  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
+  #               width = 1)+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  xlab("Clade Age (%)")+
+  ylab("Correlation with Total Functional Distinctiveness")+
+  scale_color_manual(values = c("Func.Dist."="hotpink",
+                                "MPD(trait)"= "skyblue",
+                                "MPD(time)" = "purple"))+
+  theme_bw()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.title = element_blank())
+
+
 ################################################################
 
   # Simulate sampling trait observation density (eg. sampling among trait x species, not just by traits)

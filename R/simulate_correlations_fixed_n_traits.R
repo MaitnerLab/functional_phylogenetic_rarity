@@ -204,6 +204,7 @@ simulate_correlations_fixed_n_traits <- function(n_traits_measured = 10,
       cor_im <- cor_im %>%
         mutate(tree = i,
                clade_size = length(spp_m),
+               clade_crown_age = mean(diag(vcv.phylo(tree_m))),
                n_traits_measured = n_traits_measured,
                sigma = sigma)
 
