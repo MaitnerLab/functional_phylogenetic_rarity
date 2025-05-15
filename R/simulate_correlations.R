@@ -2,6 +2,7 @@ library(phytools)
 library(dplyr)
 library(funrar)
 library(traittree)
+library(ape)
 #' @param sigma Adds variation to branch evolutionary rates by treating evolutionary rate as a trait that is simulated with ancestral state 0 and sigma.
 
 simulate_correlations <- function(max_measured = 10,

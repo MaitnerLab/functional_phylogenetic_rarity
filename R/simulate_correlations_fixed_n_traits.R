@@ -83,10 +83,6 @@ simulate_correlations_fixed_n_traits <- function(n_traits_measured = 10,
 
     # iterate output
 
-    tree_i$Nnode
-
-    # iterate output
-
     for(m in 1:tree_i$Nnode){
 
       message("node ", m, " of ",tree_i$Nnode)
@@ -106,7 +102,6 @@ simulate_correlations_fixed_n_traits <- function(n_traits_measured = 10,
       traits_m <- traits_measured[spp_m,]
 
       combined_data_m <- combined_data_i[spp_m,]
-
 
 
       # To calc:
@@ -217,6 +212,7 @@ simulate_correlations_fixed_n_traits <- function(n_traits_measured = 10,
       corr_data_im <- corr_data_im %>%
         mutate(tree = i,
                clade_size = length(spp_m),
+               clade_crown_age = mean(diag(vcv.phylo(tree_m))),
                n_traits_measured = n_traits_measured,
                sigma = sigma)
 
