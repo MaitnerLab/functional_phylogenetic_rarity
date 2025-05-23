@@ -16,6 +16,29 @@ library(clootl)
 
 output_raster <- rast("spatial_data/template/template.tif")
 
+# gadm <- st_read("spatial_data/countries/gadm_land.gpkg") %>%
+#   st_transform(crs = st_crs(output_raster))
+#
+#simplify then buffer to shrink the object size a bit
+
+# gadm <- gadm %>%
+#   st_simplify(dTolerance = 100)%>%
+#   st_buffer(dist = 1000)
+#
+# gadm %>%
+#   st_write(dsn = "spatial_data/countries/gadm_land_1km_buffer.gpkg",append=FALSE)
+
+continent_polygons <- st_read("spatial_data/countries/gadm_land_1km_buffer.gpkg")
+
+sf::sf_use_s2(use_s2 = FALSE)
+
+#plot(continent_polygons)
+
+if(st_crs(continent_polygons)!=st_crs(output_raster)){
+  stop("Check projections")
+}
+
+
 # Do mammals
 
   source("R/iucn_to_sparse.R")
@@ -23,15 +46,18 @@ output_raster <- rast("spatial_data/template/template.tif")
   iucn_to_sparse(input_directory = "spatial_data/mammals/",
                  output_raster = output_raster ,
                  output_directory = "spatial_data/mammals/mammal_tidy",
+                 continent_polygons = continent_polygons,
                  presence_to_keep = c(1),
                  origin_to_keep = c(1,2,3,5,6),
-                 seasonal_to_keep = c(1:5),
+                 seasonal_to_keep = c(1:3),
                  terrestrial_only = TRUE, #note that this leaves out partially terrestrial stuff like seals
                  families_to_omit = c("OTARIIDAE",
                                       "PHOCIDAE",
                                       "ODOBENIDAE"), #toss the seals
                  genera_to_omit = c("Enhydra") #toss the sea otter
                 )
+
+
 # Do birds
 
   library(readxl)
@@ -44,27 +70,6 @@ output_raster <- rast("spatial_data/template/template.tif")
     birdlife_taxonomy_table %>%
     filter(`Subsp. Seq.` == 0)
 
-  # gadm <- st_read("spatial_data/countries/gadm_land.gpkg") %>%
-  #   st_transform(crs = st_crs(output_raster))
-  #
-  #simplify then buffer to shrink the object size a bit
-
-  # gadm <- gadm %>%
-  #   st_simplify(dTolerance = 100)%>%
-  #   st_buffer(dist = 1000)
-  #
-  # gadm %>%
-  #   st_write(dsn = "spatial_data/countries/gadm_land_1km_buffer.gpkg",append=FALSE)
-
-  continent_polygons <- st_read("spatial_data/countries/gadm_land_1km_buffer.gpkg")
-
-  sf::sf_use_s2(use_s2 = FALSE)
-
-  plot(continent_polygons)
-
-  if(st_crs(continent_polygons)!=st_crs(output_raster)){
-    stop("Check projections")
-  }
 
   source("R/birdlife_to_sparse.R")
 
