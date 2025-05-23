@@ -38,7 +38,7 @@ library(readxl)
 
 # Get lists of needed species
 
-  bird_tree<- readRDS("phylogenies/bird_trees.rds")
+  bird_tree <- readRDS("phylogenies/bird_trees.rds")
 
   bird_spp <- bird_tree[[1]]$tip.label
 
