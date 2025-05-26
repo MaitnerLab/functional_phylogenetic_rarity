@@ -116,7 +116,10 @@ simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
 
           while(inherits(out_is,"error")){
 
-            if(attempts > max_attempts){stop("Reached max attempts")}
+            if(attempts > max_attempts){
+
+              message("Reached max attempts")
+              break}
 
 
             out_is <- tryCatch(simulate_correlations_varying_trait_coverage(coverage_vector = coverage_vector,
@@ -133,6 +136,28 @@ simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
 
 
           }
+
+          if(inherits(out_is,"error")){
+
+            message("Issue with phylopars, logging NAs for this replicate")
+
+            out_is$correlations <-
+              data.frame(var1 = NA,
+                         var2 = NA,
+                         value = NA,
+                         trait_coverage_pct = NA)
+
+            out_is$raw <- data.frame(fu_all = NA,
+                                     fu_sampled = NA,
+                                     fd_all = NA,
+                                     fd_sampled = NA,
+                                     ed_time = NA,
+                                     ed_trait = NA,
+                                     mpd_time = NA,
+                                     mpd_trait = NA,
+                                     trait_coverage_pct = NA)
+            }
+
 
           out_is$correlations$sigma <- sigma_vector[s]
           out_is$correlations$tree <- i
