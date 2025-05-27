@@ -88,7 +88,7 @@ library(colorspace)
 
 # FU
 
-  output_.1k$out_cor %>%
+  n_traits_output_.1k$out_cor %>%
     filter(var1 == "fu_all",
            var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
     mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
@@ -96,7 +96,7 @@ library(colorspace)
                             var2 == "ed_time" ~ "ED(time)",
                             var2 == "ed_trait" ~ "ED(trait)"))%>%
     mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-    mutate(relative_sigma = (sigma^2*output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+    mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
     group_by(pct_traits_measured,sigma,var2) %>%
     summarize(mean_value = mean(value),
               sd_value = sd(value)) %>%
@@ -119,7 +119,7 @@ library(colorspace)
     theme(legend.title = element_blank())
 
 
-output_1k$out_cor %>%
+  n_traits_output_1k$out_cor %>%
   filter(var1 == "fu_all",
          var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
@@ -127,7 +127,7 @@ output_1k$out_cor %>%
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*output_1k$sampling_md$n_years)/root_sigma) %>%
+  mutate(relative_sigma = (sigma^2*n_traits_output_1k$sampling_md$n_years)/root_sigma) %>%
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -149,7 +149,7 @@ output_1k$out_cor %>%
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
 
-output_100k$out_cor %>%
+  n_traits_output_100k$out_cor %>%
   filter(var1 == "fu_all",
          var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
@@ -157,7 +157,7 @@ output_100k$out_cor %>%
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*output_100k$sampling_md$n_years)/root_sigma) %>%
+  mutate(relative_sigma = (sigma^2*n_traits_output_100k$sampling_md$n_years)/root_sigma) %>%
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -182,7 +182,7 @@ output_100k$out_cor %>%
 
 #FD
 
-output_1k$out_cor %>%
+  n_traits_output_1k$out_cor %>%
   filter(var1 == "fd_all",
          var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
   mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
@@ -215,7 +215,7 @@ output_1k$out_cor %>%
 
 #######################################
 
-output$out_cor %>%
+  n_traits_output_1k$out_cor %>%
   filter(var1 == "fu_sampled",
          var2 %in% c("ed_time","ed_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
@@ -245,7 +245,7 @@ output$out_cor %>%
   theme(legend.title = element_blank())
 
 
-output$out_cor %>%
+  n_traits_output_1k$out_cor %>%
   filter(var1 == "fd_sampled",
          var2 %in% c("mpd_time","mpd_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
@@ -278,13 +278,24 @@ output$out_cor %>%
 
 source("R/simulate_correlation_gradient_phy_scale.R")
 
-phy_scale_output <- simulate_correlation_gradient_phy_scale(n_traits_measured = 10,
-                                                            n_trees = 20,
-                                                            n_tips = 100,
-                                                            n_years = 1000,
-                                                            seed = 2005,
-                                                            sigma_vector = c(0, .0001, .001, .01, .1))
 
+  if(!file.exists("simulation_outputs/phy_scale_output.RDS")){
+
+    phy_scale_output <- simulate_correlation_gradient_phy_scale(n_traits_measured = 20,
+                                                                n_trees = 20,
+                                                                n_tips = 100,
+                                                                n_years = 1000,
+                                                                seed = 2005,
+                                                                #sigma_vector = c(0, .0001, .001, .01, .1)
+                                                                sigma_vector = c(0, .001, .005, .01, .1, 1))
+
+    saveRDS(phy_scale_output,file = "simulation_outputs/phy_scale_output.RDS")
+
+  }else{
+
+    phy_scale_output <- readRDS("simulation_outputs/phy_scale_output.RDS")
+
+  }
 
 phy_scale_output$out_cor %>%
   filter(var1 == "fd_all",
@@ -422,28 +433,27 @@ phy_scale_output$out_cor %>%
 
 source("R/simulate_correlation_gradient_sampling_density.R")
 
-# Test
-sampling_density_output <-
-  simulate_correlation_gradient_sampling_density(n_traits_total = 10,
-                                               n_trees = 20,
-                                               n_tips = 100,
-                                               n_years = 1000,
-                                               seed = 2005,
-                                               sigma_vector = c(0, .001, .005, .01, .1, 1),
-                                               coverage_vector = seq(from = 10,to=100,by=10), #remember, this is in PERCENT
-                                               max_attempts = 50)
 
+if(!file.exists("simulation_outputs/sampling_density_output.RDS")){
 
-sampling_density_output2 <-
-  simulate_correlation_gradient_sampling_density(n_traits_total = 20,
-                                                 n_trees = 5,
-                                                 n_tips = 100,
-                                                 n_years = 1000,
-                                                 seed = 2005, #change this next
-                                                 sigma_vector = c(0, .001, .005, .01, .1, 1),
-                                                 #coverage_vector = seq(from = 10,to=100,by=10), #remember, this is in PERCENT
-                                                 coverage_vector = c(10,50,90),
-                                                 max_attempts = 5)
+  sampling_density_output <-
+    simulate_correlation_gradient_sampling_density(n_traits_total = 20,
+                                                   n_trees = 20,
+                                                   n_tips = 100,
+                                                   n_years = 1000,
+                                                   seed = 2005,
+                                                   sigma_vector = c(0, .001, .005, .01, .1, 1),
+                                                   coverage_vector = seq(from = 10,to=100,by=10), #remember, this is in PERCENT
+                                                   max_attempts = 10)
+
+  saveRDS(sampling_density_output,
+          file = "simulation_outputs/sampling_density_output.RDS")
+
+}else{
+
+  phy_scale_output <- readRDS("simulation_outputs/phy_scale_output.RDS")
+
+}
 
 
 sampling_density_output$out_cor %>%
