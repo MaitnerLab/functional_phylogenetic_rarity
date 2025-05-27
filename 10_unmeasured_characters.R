@@ -6,6 +6,13 @@
   # simulate y categorical, homologous traits
   # sample 1:x, 1:y traits and calculate correlations between time, trait, and function
 
+  library(tidyverse)
+  library(ggplot2)
+  library(colorspace)
+  library(ggpubr)
+
+
+
   source("R/simulate_correlations.R")
   source("R/simulate_correlation_gradient.R")
 
@@ -79,16 +86,21 @@
 
 # correlation should change as a function of measured characters considered
 
-library(ggplot2)
-library(colorspace)
 
   # sigma_prime_labeller <- function(variable, value) {
   #   sapply(value, function(x) bquote(sigma*"\u2032" == .(x)))
   # }
 
-# FU
+#######################################################
 
+  # Sim 1
+
+# FU/FD and time
+
+
+  t100_plot <-
   n_traits_output_.1k$out_cor %>%
+    filter(sigma <= 0.005)%>%
     filter(var1 == "fu_all",
            var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
     mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
@@ -105,21 +117,30 @@ library(colorspace)
                          color = var2))+
     geom_point()+
     geom_smooth(se = FALSE)+
-    # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-    #               width = 1)+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
   facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
     xlab("Traits Measured (%)")+
     ylab("Correlation with Total Functional Uniqueness")+
     scale_color_manual(values = c("Func.Uniq."="hotpink",
                                   "ED(trait)"= "skyblue",
                                   "ED(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                                  "ED(trait)"= "skyblue",
+                                  "ED(time)" = "purple"))+
     theme_bw()+
     scale_x_continuous(expand = c(0,0))+
     scale_y_continuous(expand = c(0,0))+
-    theme(legend.title = element_blank())
+    theme(legend.title = element_blank())+
+    ggtitle("Time = 100")
 
 
+  t1000_plot <-
   n_traits_output_1k$out_cor %>%
+    filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
          var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
@@ -136,20 +157,30 @@ library(colorspace)
                        color = var2))+
   geom_point()+
   geom_smooth(se = FALSE)+
-  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-  #               width = 1)+
-  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
-  scale_color_manual(values = c("Func.Uniq."="hotpink",
-                                "ED(trait)"= "skyblue",
-                                "ED(time)" = "purple"))+
-  theme_bw()+
+    scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                  "ED(trait)"= "skyblue",
+                                  "ED(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                                 "ED(trait)"= "skyblue",
+                                 "ED(time)" = "purple"))+
+    theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
-  theme(legend.title = element_blank())
+  theme(legend.title = element_blank())+
+    ggtitle("Time = 1,000")
 
+
+  t100000_plot <-
   n_traits_output_100k$out_cor %>%
+    filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
          var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
@@ -166,22 +197,206 @@ library(colorspace)
                        color = var2))+
   geom_point()+
   geom_smooth(se = FALSE)+
-  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-  #               width = 1)+
-  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
-  scale_color_manual(values = c("Func.Uniq."="hotpink",
-                                "ED(trait)"= "skyblue",
-                                "ED(time)" = "purple"))+
+    scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                  "ED(trait)"= "skyblue",
+                                  "ED(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                                 "ED(trait)"= "skyblue",
+                                 "ED(time)" = "purple"))+
+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
-  theme(legend.title = element_blank())
+  theme(legend.title = element_blank())+
+    ggtitle("Time = 100,000")
 
 
-#FD
+  # FD and time
 
+  t100_fd_plot <-
+    n_traits_output_.1k$out_cor %>%
+    filter(sigma <= 0.005)%>%
+    filter(var1 == "fd_all",
+           var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
+    mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+    mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
+                            var2 == "mpd_time" ~ "MPD(time)",
+                            var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+    mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
+    mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+    group_by(pct_traits_measured,sigma,var2) %>%
+    summarize(mean_value = mean(value),
+              sd_value = sd(value)) %>%
+    ggplot(mapping = aes(x = pct_traits_measured,
+                         y = mean_value,
+                         color = var2))+
+    geom_point()+
+    geom_smooth(se = FALSE)+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    xlab("Traits Measured (%)")+
+    ylab("Correlation with Total Functional Distinctiveness")+
+    scale_color_manual(values = c("Func.Dist."="hotpink",
+                                  "MPD(trait)"= "skyblue",
+                                  "MPD(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Dist."="hotpink",
+                                 "MPD(trait)"= "skyblue",
+                                 "MPD(time)" = "purple"))+
+    theme_bw()+
+    scale_x_continuous(expand = c(0,0))+
+    scale_y_continuous(expand = c(0,0))+
+    theme(legend.title = element_blank())+
+    ggtitle("Time = 100")
+
+  t1000_fd_plot <-
+    n_traits_output_1k$out_cor %>%
+    filter(sigma <= 0.005)%>%
+    filter(var1 == "fd_all",
+           var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
+    mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+    mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
+                            var2 == "mpd_time" ~ "MPD(time)",
+                            var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+    mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
+    mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+    group_by(pct_traits_measured,sigma,var2) %>%
+    summarize(mean_value = mean(value),
+              sd_value = sd(value)) %>%
+    ggplot(mapping = aes(x = pct_traits_measured,
+                         y = mean_value,
+                         color = var2))+
+    geom_point()+
+    geom_smooth(se = FALSE)+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    xlab("Traits Measured (%)")+
+    ylab("Correlation with Total Functional Distinctiveness")+
+    scale_color_manual(values = c("Func.Dist."="hotpink",
+                                  "MPD(trait)"= "skyblue",
+                                  "MPD(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Dist."="hotpink",
+                                 "MPD(trait)"= "skyblue",
+                                 "MPD(time)" = "purple"))+
+    theme_bw()+
+    scale_x_continuous(expand = c(0,0))+
+    scale_y_continuous(expand = c(0,0))+
+    theme(legend.title = element_blank())+
+    ggtitle("Time = 1,000")
+
+
+  t100000_fd_plot <-
+    n_traits_output_100k$out_cor %>%
+    filter(sigma <= 0.005)%>%
+    filter(var1 == "fd_all",
+           var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
+    mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+    mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
+                            var2 == "mpd_time" ~ "MPD(time)",
+                            var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+    mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
+    mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+    group_by(pct_traits_measured,sigma,var2) %>%
+    summarize(mean_value = mean(value),
+              sd_value = sd(value)) %>%
+    ggplot(mapping = aes(x = pct_traits_measured,
+                         y = mean_value,
+                         color = var2))+
+    geom_point()+
+    geom_smooth(se = FALSE)+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    xlab("Traits Measured (%)")+
+    ylab("Correlation with Total Functional Distinctiveness")+
+    scale_color_manual(values = c("Func.Dist."="hotpink",
+                                  "MPD(trait)"= "skyblue",
+                                  "MPD(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Dist."="hotpink",
+                                 "MPD(trait)"= "skyblue",
+                                 "MPD(time)" = "purple"))+
+    theme_bw()+
+    scale_x_continuous(expand = c(0,0))+
+    scale_y_continuous(expand = c(0,0))+
+    theme(legend.title = element_blank())+
+    ggtitle("Time = 100,000")
+
+
+  time_fu_plot <- ggarrange(t100_plot,t1000_plot,t100000_plot,
+            ncol = 1,
+            common.legend = TRUE,
+            legend = "bottom")
+
+  time_fd_plot <- ggarrange(t100_fd_plot,t1000_fd_plot,t100000_fd_plot,
+            ncol = 1,
+            common.legend = TRUE,
+            legend = "bottom")
+
+
+combined_time_plot <- ggarrange(time_fu_plot,time_fd_plot,ncol = 2)
+
+ggsave(filename = "figures/combined_time_plot.jpg",
+       plot = combined_time_plot,
+       height = 12,
+       width = 12,
+       units = "in",
+       dpi = 300)
+
+ggsave(filename = "figures/combined_time_plot.svg",
+       plot = combined_time_plot,
+       height = 12,
+       width = 12,
+       units = "in",
+       dpi = 300)
+
+
+
+test<-data.frame(n_traits_output_100k$out_cor,
+           time=100000)%>%
+  bind_rows(data.frame(n_traits_output_.1k$out_cor,
+                       time=100))%>%
+  bind_rows(data.frame(n_traits_output_1k$out_cor,
+                       time=1000))%>%
+  filter(var1 == "fd_all",
+         var2 %in% c("fd_sampled","mpd_time","mpd_trait"))
+
+
+  # Note that this model isn't good enough to report, just a quick and dirty for my personal edification
+    # if we want to include this, will need to modify it to include a term for the curvature and use a distribution bounded on -1,1
+  lm(value ~ var2+n_traits_measured+sigma+time+
+        var2*n_traits_measured+
+        var2*sigma+
+        var2*time
+      ,data = test)%>%
+    summary()
+
+
+
+############################
+
+# Sim 1
+
+  #Sampled/ total FD/FU
+
+  total_fd_plot <-
   n_traits_output_1k$out_cor %>%
   filter(var1 == "fd_all",
          var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
@@ -193,28 +408,72 @@ library(colorspace)
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
+    #filter(pct_traits_measured < 30)%>%
   ggplot(mapping = aes(x = pct_traits_measured,
                        y = mean_value,
                        color = var2))+
   geom_point()+
   geom_smooth(se = FALSE)+
-  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-  #               width = 1)+
-  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
                                 "MPD(trait)"= "skyblue",
                                 "MPD(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Dist."="hotpink",
+                                  "MPD(trait)"= "skyblue",
+                                  "MPD(time)" = "purple"))+
+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
 
 
+  total_fu_plot <-
+    n_traits_output_1k$out_cor %>%
+    filter(var1 == "fu_all",
+           var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+    mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                            var2 == "ed_time" ~ "ED(time)",
+                            var2 == "ed_trait" ~ "ED(trait)"))%>%
+    mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100) %>%
+    mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+    group_by(pct_traits_measured,sigma,var2) %>%
+    summarize(mean_value = mean(value),
+              sd_value = sd(value)) %>%
+    ggplot(mapping = aes(x = pct_traits_measured,
+                         y = mean_value,
+                         color = var2))+
+    geom_point()+
+    geom_smooth(se = FALSE)+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    xlab("Traits Measured (%)")+
+    ylab("Correlation with Total Functional Uniqueness")+
+    scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                  "ED(trait)"= "skyblue",
+                                  "ED(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                                  "ED(trait)"= "skyblue",
+                                  "ED(time)" = "purple"))+
 
-#######################################
+    theme_bw()+
+    scale_x_continuous(expand = c(0,0))+
+    scale_y_continuous(expand = c(0,0))+
+    theme(legend.title = element_blank())
 
+
+  sampled_fu_plot <-
   n_traits_output_1k$out_cor %>%
   filter(var1 == "fu_sampled",
          var2 %in% c("ed_time","ed_trait")) %>%
@@ -231,11 +490,151 @@ library(colorspace)
                        color = var2))+
   geom_point()+
   geom_smooth(se = FALSE)+
-  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-  #               width = 1)+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
     facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Traits Measured (%)")+
   ylab("Correlation with Sampled Functional Uniqueness")+
+  scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "ED(trait)"= "skyblue",
+                                "ED(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                                  "ED(trait)"= "skyblue",
+                                  "ED(time)" = "purple"))+
+
+  theme_bw()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.title = element_blank())
+
+
+  sampled_fd_plot <-
+  n_traits_output_1k$out_cor %>%
+  filter(var1 == "fd_sampled",
+         var2 %in% c("mpd_time","mpd_trait")) %>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
+                          var2 == "mpd_time" ~ "MPD(time)",
+                          var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "MPD(trait)","MPD(time)"))%>%
+  group_by(pct_traits_measured,sigma,var2) %>%
+  summarize(mean_value = mean(value),
+            sd_value = sd(value)) %>%
+  ggplot(mapping = aes(x = pct_traits_measured,
+                       y = mean_value,
+                       color = var2))+
+  geom_point()+
+  geom_smooth(se = FALSE)+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  xlab("Traits Measured (%)")+
+  ylab("Correlation with Sampled Functional Distinctiveness")+
+  scale_color_manual(values = c("Func.Dist."="hotpink",
+                                "MPD(trait)"= "skyblue",
+                                "MPD(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Dist."="hotpink",
+                                  "MPD(trait)"= "skyblue",
+                                  "MPD(time)" = "purple"))+
+
+  theme_bw()+
+  scale_x_continuous(expand = c(0,0))+
+  scale_y_continuous(expand = c(0,0))+
+  theme(legend.title = element_blank())
+
+
+  sim1_fu_plot <- ggarrange(total_fu_plot,
+            sampled_fu_plot,
+            ncol = 1,
+            common.legend = TRUE,
+            legend = "bottom")
+
+  sim1_fd_plot <- ggarrange(total_fd_plot,
+            sampled_fd_plot,
+            ncol = 1,
+            common.legend = TRUE,
+            legend = "bottom")
+
+  combined_sim1_plot <- ggarrange(sim1_fu_plot,sim1_fd_plot,ncol = 2)
+
+  ggsave(filename = "figures/combined_sim1_plot.jpg",
+         plot = combined_sim1_plot,
+         height = 12,
+         width = 12,
+         units = "in",
+         dpi = 300)
+
+  ggsave(filename = "figures/combined_sim1_plot.svg",
+         plot = combined_sim1_plot,
+         height = 12,
+         width = 12,
+         units = "in",
+         dpi = 300)
+
+
+
+########################################
+
+
+  # Simulate sampling trait observation density (eg. sampling among trait x species, not just by traits)
+
+  # Sim 2
+
+
+source("R/simulate_correlation_gradient_sampling_density.R")
+
+
+if(!file.exists("simulation_outputs/sampling_density_output.RDS")){
+
+  sampling_density_output <-
+    simulate_correlation_gradient_sampling_density(n_traits_total = 20,
+                                                   n_trees = 20,
+                                                   n_tips = 100,
+                                                   n_years = 1000,
+                                                   seed = 2005,
+                                                   sigma_vector = c(0, .001, .005, .01, .1, 1),
+                                                   coverage_vector = seq(from = 10,to=100,by=10), #remember, this is in PERCENT
+                                                   max_attempts = 10)
+
+  saveRDS(sampling_density_output,
+          file = "simulation_outputs/sampling_density_output.RDS")
+
+}else{
+
+  sampling_density_output <- readRDS("simulation_outputs/sampling_density_output.RDS")
+
+}
+
+
+sampling_density_output$out_cor %>%
+  filter(var1 == "fu_all",
+         var2 %in% c("ed_time","ed_trait")) %>%
+  mutate(pct_coverage = trait_coverage_pct)%>%
+  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Uniq.",
+                          var2 == "ed_time" ~ "ED(time)",
+                          var2 == "ed_trait" ~ "ED(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "ED(trait)","ED(time)"))%>%
+  mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
+  group_by(pct_coverage,Relative_Sigma,var2) %>%
+  summarize(mean_value = mean(value),
+            sd_value = sd(value)) %>%
+  ggplot(mapping = aes(x = pct_coverage,
+                       y = mean_value,
+                       color = var2))+
+  geom_point()+
+  geom_smooth(method = "lm",
+              se = FALSE)+
+  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
+  #               width = 1)+
+  facet_wrap(~Relative_Sigma,nrow=1)+
+  xlab("Overall Trait Coverage (%)")+
+  ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
                                 "ED(trait)"= "skyblue",
                                 "ED(time)" = "purple"))+
@@ -245,27 +644,29 @@ library(colorspace)
   theme(legend.title = element_blank())
 
 
-  n_traits_output_1k$out_cor %>%
-  filter(var1 == "fd_sampled",
+sampling_density_output$out_cor %>%
+  filter(var1 == "fd_all",
          var2 %in% c("mpd_time","mpd_trait")) %>%
-  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
-  mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
+  mutate(pct_coverage = trait_coverage_pct)%>%
+  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Dist.",
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
-  group_by(pct_traits_measured,sigma,var2) %>%
+  mutate(var2 = fct_relevel(var2, "MPD(trait)","MPD(time)"))%>%
+  mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
+  group_by(pct_coverage,Relative_Sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
-  ggplot(mapping = aes(x = pct_traits_measured,
+  ggplot(mapping = aes(x = pct_coverage,
                        y = mean_value,
                        color = var2))+
   geom_point()+
-  geom_smooth(se = FALSE)+
+  geom_smooth(method = "loess",
+              se = FALSE)+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
-  xlab("Traits Measured (%)")+
-  ylab("Correlation with Sampled Functional Distinctiveness")+
+  facet_wrap(~Relative_Sigma,nrow=1)+
+  xlab("Overall Trait Coverage (%)")+
+  ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
                                 "MPD(trait)"= "skyblue",
                                 "MPD(time)" = "purple"))+
@@ -274,29 +675,33 @@ library(colorspace)
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
 
-########################################
+##############################################
+
+# Sim 3
 
 source("R/simulate_correlation_gradient_phy_scale.R")
 
 
-  if(!file.exists("simulation_outputs/phy_scale_output.RDS")){
+if(!file.exists("simulation_outputs/phy_scale_output.RDS")){
 
-    phy_scale_output <- simulate_correlation_gradient_phy_scale(n_traits_measured = 20,
-                                                                n_trees = 20,
-                                                                n_tips = 100,
-                                                                n_years = 1000,
-                                                                seed = 2005,
-                                                                #sigma_vector = c(0, .0001, .001, .01, .1)
-                                                                sigma_vector = c(0, .001, .005, .01, .1, 1))
+  phy_scale_output <- simulate_correlation_gradient_phy_scale(n_traits_measured = 20,
+                                                              n_trees = 20,
+                                                              n_tips = 100,
+                                                              n_years = 1000,
+                                                              seed = 2005,
+                                                              #sigma_vector = c(0, .0001, .001, .01, .1)
+                                                              sigma_vector = c(0, .001, .005, .01, .1, 1))
 
-    saveRDS(phy_scale_output,file = "simulation_outputs/phy_scale_output.RDS")
+  saveRDS(phy_scale_output,file = "simulation_outputs/phy_scale_output.RDS")
 
-  }else{
+}else{
 
-    phy_scale_output <- readRDS("simulation_outputs/phy_scale_output.RDS")
+  phy_scale_output <- readRDS("simulation_outputs/phy_scale_output.RDS")
 
-  }
+}
 
+
+phy_scale_fd_plot <-
 phy_scale_output$out_cor %>%
   filter(var1 == "fd_all",
          var2 %in% c("mpd_time","mpd_trait")) %>%
@@ -314,9 +719,12 @@ phy_scale_output$out_cor %>%
   geom_point()+
   geom_smooth(method = "lm",
               se = FALSE)+
-  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-  #               width = 1)+
-    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  # geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+  #                           ymax=mean_value+sd_value,
+  #                           fill=var2),
+  #             alpha = 0.3,
+  #             color=NA)+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Clade Size (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
@@ -327,7 +735,7 @@ phy_scale_output$out_cor %>%
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
 
-
+phy_scale_fu_plot <-
 phy_scale_output$out_cor %>%
   filter(var1 == "fu_all",
          var2 %in% c("ed_time","ed_trait")) %>%
@@ -347,7 +755,7 @@ phy_scale_output$out_cor %>%
               se = FALSE)+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Clade Size (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
@@ -357,6 +765,26 @@ phy_scale_output$out_cor %>%
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
+
+
+combined_phy_scale_plot <- ggarrange(phy_scale_fu_plot,phy_scale_fd_plot,
+                          ncol = 2,
+                          common.legend = FALSE,
+                          legend = "bottom")
+
+ggsave(filename = "figures/combined_phy_scale_plot.jpg",
+       plot = combined_phy_scale_plot,
+       height = 6,
+       width = 12,
+       units = "in",
+       dpi = 300)
+
+ggsave(filename = "figures/combined_phy_scale_plot.svg",
+       plot = combined_phy_scale_plot,
+       height = 6,
+       width = 12,
+       units = "in",
+       dpi = 300)
 
 
 #clade age
@@ -429,92 +857,75 @@ phy_scale_output$out_cor %>%
 
 ################################################################
 
-  # Simulate sampling trait observation density (eg. sampling among trait x species, not just by traits)
-
-source("R/simulate_correlation_gradient_sampling_density.R")
+# sim 1c: how many traits?
 
 
-if(!file.exists("simulation_outputs/sampling_density_output.RDS")){
+if(!file.exists("simulation_outputs/n_traits_output_20_traits.RDS")){
 
-  sampling_density_output <-
-    simulate_correlation_gradient_sampling_density(n_traits_total = 20,
-                                                   n_trees = 20,
-                                                   n_tips = 100,
-                                                   n_years = 1000,
-                                                   seed = 2005,
-                                                   sigma_vector = c(0, .001, .005, .01, .1, 1),
-                                                   coverage_vector = seq(from = 10,to=100,by=10), #remember, this is in PERCENT
-                                                   max_attempts = 10)
+  n_traits_output_20_traits <- simulate_correlation_gradient(max_measured = 20,
+                                                      n_trees = 20,
+                                                      n_tips = 100,
+                                                      n_years = 1000,
+                                                      seed = 2005,
+                                                      sigma_vector = c(0, .001, .005, .01, .1, 1))
 
-  saveRDS(sampling_density_output,
-          file = "simulation_outputs/sampling_density_output.RDS")
+  saveRDS(n_traits_output_20_traits,file = "simulation_outputs/n_traits_output_20_traits.RDS")
 
 }else{
 
-  phy_scale_output <- readRDS("simulation_outputs/phy_scale_output.RDS")
+  n_traits_output_20_traits <- readRDS("simulation_outputs/n_traits_output_20_traits.RDS")
 
 }
 
 
-sampling_density_output$out_cor %>%
-  filter(var1 == "fu_all",
-         var2 %in% c("ed_time","ed_trait")) %>%
-  mutate(pct_coverage = trait_coverage_pct)%>%
-  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Uniq.",
-                          var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "ED(trait)","ED(time)"))%>%
-  mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
-  group_by(pct_coverage,Relative_Sigma,var2) %>%
-  summarize(mean_value = mean(value),
-            sd_value = sd(value)) %>%
-  ggplot(mapping = aes(x = pct_coverage,
-                       y = mean_value,
-                       color = var2))+
-  geom_point()+
-  geom_smooth(method = "lm",
-              se = FALSE)+
-  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-  #               width = 1)+
-  facet_wrap(~Relative_Sigma,nrow=1)+
-  xlab("Overall Trait Coverage (%)")+
-  ylab("Correlation with Total Functional Uniqueness")+
-  scale_color_manual(values = c("Func.Uniq."="hotpink",
-                                "ED(trait)"= "skyblue",
-                                "ED(time)" = "purple"))+
-  theme_bw()+
-  scale_x_continuous(expand = c(0,0))+
-  scale_y_continuous(expand = c(0,0))+
-  theme(legend.title = element_blank())
+if(!file.exists("simulation_outputs/n_traits_output_15_traits.RDS")){
+
+  n_traits_output_15_traits <- simulate_correlation_gradient(max_measured = 15,
+                                                      n_trees = 20,
+                                                      n_tips = 100,
+                                                      n_years = 1000,
+                                                      seed = 2005,
+                                                      sigma_vector = c(0, .001, .005, .01, .1, 1))
+
+  saveRDS(n_traits_output_15_traits,file = "simulation_outputs/n_traits_output_15_traits.RDS")
+
+}else{
+
+  n_traits_output_15_traits <- readRDS("simulation_outputs/n_traits_output_15_traits.RDS")
+
+}
+
+if(!file.exists("simulation_outputs/n_traits_output_10_traits.RDS")){
+
+  n_traits_output_10_traits <- simulate_correlation_gradient(max_measured = 10,
+                                                      n_trees = 20,
+                                                      n_tips = 100,
+                                                      n_years = 1000,
+                                                      seed = 2005,
+                                                      sigma_vector = c(0, .001, .005, .01, .1, 1))
+
+  saveRDS(n_traits_output_10_traits,file = "simulation_outputs/n_traits_output_10_traits.RDS")
+
+}else{
+
+  n_traits_output_10_traits <- readRDS("simulation_outputs/n_traits_output_10_traits.RDS")
+
+}
 
 
-sampling_density_output$out_cor %>%
-  filter(var1 == "fd_all",
-         var2 %in% c("mpd_time","mpd_trait")) %>%
-  mutate(pct_coverage = trait_coverage_pct)%>%
-  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Dist.",
-                          var2 == "mpd_time" ~ "MPD(time)",
-                          var2 == "mpd_trait" ~ "MPD(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "MPD(trait)","MPD(time)"))%>%
-  mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
-  group_by(pct_coverage,Relative_Sigma,var2) %>%
-  summarize(mean_value = mean(value),
-            sd_value = sd(value)) %>%
-  ggplot(mapping = aes(x = pct_coverage,
-                       y = mean_value,
-                       color = var2))+
-  geom_point()+
-  geom_smooth(method = "loess",
-              se = FALSE)+
-  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-  #               width = 1)+
-  facet_wrap(~Relative_Sigma,nrow=1)+
-  xlab("Overall Trait Coverage (%)")+
-  ylab("Correlation with Total Functional Distinctiveness")+
-  scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
-  theme_bw()+
-  scale_x_continuous(expand = c(0,0))+
-  scale_y_continuous(expand = c(0,0))+
-  theme(legend.title = element_blank())
+if(!file.exists("simulation_outputs/n_traits_output_5_traits.RDS")){
+
+  n_traits_output_5_traits <- simulate_correlation_gradient(max_measured = 5,
+                                                      n_trees = 20,
+                                                      n_tips = 100,
+                                                      n_years = 1000,
+                                                      seed = 2005,
+                                                      sigma_vector = c(0, .001, .005, .01, .1, 1))
+
+  saveRDS(n_traits_output_5_traits,file = "simulation_outputs/n_traits_output_5_traits.RDS")
+
+}else{
+
+  n_traits_output_5_traits <- readRDS("simulation_outputs/n_traits_output_5_traits.RDS")
+
+}
