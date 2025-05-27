@@ -16,28 +16,65 @@
 
   root_sigma <- 0.1
 
-  output_.1k <- simulate_correlation_gradient(max_measured = 20,
-                                             n_trees = 20,
-                                             n_tips = 100,
-                                             n_years = 100,
-                                             seed = 2005,
-                                             sigma_vector = c(0, .001, .005, .01, .1, 1))
+  # 0.1k
+
+  if(!file.exists("simulation_outputs/n_traits_output_.1k.RDS")){
+
+    n_traits_output_.1k <- simulate_correlation_gradient(max_measured = 20,
+                                                         n_trees = 20,
+                                                         n_tips = 100,
+                                                         n_years = 100,
+                                                         seed = 2005,
+                                                         sigma_vector = c(0, .001, .005, .01, .1, 1))
+
+    saveRDS(n_traits_output_.1k,file = "simulation_outputs/n_traits_output_.1k.RDS")
+
+  }else{
+
+    n_traits_output_.1k <- readRDS("simulation_outputs/n_traits_output_.1k.RDS")
+
+  }
 
 
-  output_1k <- simulate_correlation_gradient(max_measured = 20,
-                        n_trees = 20,
-                        n_tips = 100,
-                        n_years = 1000,
-                        seed = 2005,
-                        sigma_vector = c(0, .001, .005, .01, .1, 1))
+  # 1k
+
+  if(!file.exists("simulation_outputs/n_traits_output_1k.RDS")){
+
+    n_traits_output_1k <- simulate_correlation_gradient(max_measured = 20,
+                                                        n_trees = 20,
+                                                        n_tips = 100,
+                                                        n_years = 1000,
+                                                        seed = 2005,
+                                                        sigma_vector = c(0, .001, .005, .01, .1, 1))
+
+    saveRDS(n_traits_output_1k,file = "simulation_outputs/n_traits_output_1k.RDS")
+
+  }else{
+
+    n_traits_output_1k <- readRDS("simulation_outputs/n_traits_output_1k.RDS")
+
+  }
+
+  # 100k
+
+  if(!file.exists("simulation_outputs/n_traits_output_100k.RDS")){
+
+    n_traits_output_100k <- simulate_correlation_gradient(max_measured = 20,
+                                                          n_trees = 20,
+                                                          n_tips = 100,
+                                                          n_years = 100000,
+                                                          seed = 2005,
+                                                          sigma_vector = c(0, .001, .005, .01, .1, 1))
+
+    saveRDS(n_traits_output_100k,file = "simulation_outputs/n_traits_output_100k.RDS")
+
+  }else{
+
+    n_traits_output_100k <- readRDS("simulation_outputs/n_traits_output_100k.RDS")
+
+  }
 
 
-  output_100k <- simulate_correlation_gradient(max_measured = 20,
-                                             n_trees = 20,
-                                             n_tips = 100,
-                                             n_years = 100000,
-                                             seed = 2005,
-                                             sigma_vector = c(0, .001, .005, .01, .1, 1))
 
 
 # correlation should change as a function of measured characters considered
@@ -45,9 +82,9 @@
 library(ggplot2)
 library(colorspace)
 
-  sigma_prime_labeller <- function(variable, value) {
-    sapply(value, function(x) bquote(sigma*"\u2032" == .(x)))
-  }
+  # sigma_prime_labeller <- function(variable, value) {
+  #   sapply(value, function(x) bquote(sigma*"\u2032" == .(x)))
+  # }
 
 # FU
 
@@ -395,6 +432,19 @@ sampling_density_output <-
                                                sigma_vector = c(0, .001, .005, .01, .1, 1),
                                                coverage_vector = seq(from = 10,to=100,by=10), #remember, this is in PERCENT
                                                max_attempts = 50)
+
+
+sampling_density_output2 <-
+  simulate_correlation_gradient_sampling_density(n_traits_total = 20,
+                                                 n_trees = 5,
+                                                 n_tips = 100,
+                                                 n_years = 1000,
+                                                 seed = 2005, #change this next
+                                                 sigma_vector = c(0, .001, .005, .01, .1, 1),
+                                                 #coverage_vector = seq(from = 10,to=100,by=10), #remember, this is in PERCENT
+                                                 coverage_vector = c(10,50,90),
+                                                 max_attempts = 5)
+
 
 sampling_density_output$out_cor %>%
   filter(var1 == "fu_all",
