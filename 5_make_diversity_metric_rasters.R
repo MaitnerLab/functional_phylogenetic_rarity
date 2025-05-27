@@ -76,21 +76,36 @@ library(terra)
       # options(fundiversity.memoise = TRUE)
       # future::plan(future::multisession, workers = 2)  # Only 2 cores are used
 
+    # Note: much faster when using PCA with 2 axes, but only captures about 80% of variation
+    # make_diversity_metric_rasters_fast(  time_multiphylo = readRDS("phylogenies/mammal_trees.rds"),
+    #                                      trait_phylo_folder = "phylogenies/output/unique_traits/mammals/",
+    #                                      trait_folder = "trait_data/output/unique_traits/mammals/",
+    #                                      occurrence_folder = "spatial_data/mammals/mammal_tidy/",
+    #                                      template_raster = rast("spatial_data/template/template.tif"),
+    #                                      output_parquet_folder = "spatial_data/output/pd_and_fd_tidy/unique_traits/mammals",
+    #                                      output_file_basename = "mammal_unique_traits_pd_fd",
+    #                                      min_coverage = 0.01,
+    #                                      overwrite = FALSE,
+    #                                      mean_noise = 1e-9,
+    #                                      sd_noise = 1e-9,
+    #                                      pca_axes = 2,
+    #                                      pca_log_file = "trait_data/output/unique_traits/pca_stats/mammals_unique.csv"
+    #                                      )
 
     make_diversity_metric_rasters_fast(  time_multiphylo = readRDS("phylogenies/mammal_trees.rds"),
                                          trait_phylo_folder = "phylogenies/output/unique_traits/mammals/",
                                          trait_folder = "trait_data/output/unique_traits/mammals/",
                                          occurrence_folder = "spatial_data/mammals/mammal_tidy/",
                                          template_raster = rast("spatial_data/template/template.tif"),
-                                         output_parquet_folder = "spatial_data/output/pd_and_fd_tidy/unique_traits/mammals",
-                                         output_file_basename = "mammal_unique_traits_pd_fd",
+                                         output_parquet_folder = "spatial_data/output/pd_and_fd_tidy/unique_traits/mammals_no_pca",
+                                         output_file_basename = "mammal_unique_traits_pd_fd_no_pca",
                                          min_coverage = 0.01,
                                          overwrite = FALSE,
                                          mean_noise = 1e-9,
                                          sd_noise = 1e-9,
-                                         pca_axes = 2,
-                                         pca_log_file = "trait_data/output/unique_traits/pca_stats/mammals_unique.csv"
-                                         )
+                                         pca_axes = NULL,
+                                         pca_log_file = NULL)
+
 
   # Birds
     options(future.globals.maxSize= 6000*1024^2) #~6gb
