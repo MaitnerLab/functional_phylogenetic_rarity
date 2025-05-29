@@ -27,8 +27,8 @@
 
   if(!file.exists("simulation_outputs/n_traits_output_.1k.RDS")){
 
-    n_traits_output_.1k <- simulate_correlation_gradient(max_measured = 20,
-                                                         n_trees = 20,
+    n_traits_output_.1k <- simulate_correlation_gradient(max_measured = 10,
+                                                         n_trees = 100,
                                                          n_tips = 100,
                                                          n_years = 100,
                                                          seed = 2005,
@@ -47,8 +47,8 @@
 
   if(!file.exists("simulation_outputs/n_traits_output_1k.RDS")){
 
-    n_traits_output_1k <- simulate_correlation_gradient(max_measured = 20,
-                                                        n_trees = 20,
+    n_traits_output_1k <- simulate_correlation_gradient(max_measured = 10,
+                                                        n_trees = 100,
                                                         n_tips = 100,
                                                         n_years = 1000,
                                                         seed = 2005,
@@ -66,8 +66,8 @@
 
   if(!file.exists("simulation_outputs/n_traits_output_100k.RDS")){
 
-    n_traits_output_100k <- simulate_correlation_gradient(max_measured = 20,
-                                                          n_trees = 20,
+    n_traits_output_100k <- simulate_correlation_gradient(max_measured = 10,
+                                                          n_trees = 100,
                                                           n_tips = 100,
                                                           n_years = 100000,
                                                           seed = 2005,
@@ -863,7 +863,7 @@ phy_scale_output$out_cor %>%
 if(!file.exists("simulation_outputs/n_traits_output_20_traits.RDS")){
 
   n_traits_output_20_traits <- simulate_correlation_gradient(max_measured = 20,
-                                                      n_trees = 20,
+                                                      n_trees = 100,
                                                       n_tips = 100,
                                                       n_years = 1000,
                                                       seed = 2005,
@@ -881,7 +881,7 @@ if(!file.exists("simulation_outputs/n_traits_output_20_traits.RDS")){
 if(!file.exists("simulation_outputs/n_traits_output_15_traits.RDS")){
 
   n_traits_output_15_traits <- simulate_correlation_gradient(max_measured = 15,
-                                                      n_trees = 20,
+                                                      n_trees = 1-0,
                                                       n_tips = 100,
                                                       n_years = 1000,
                                                       seed = 2005,
@@ -898,7 +898,7 @@ if(!file.exists("simulation_outputs/n_traits_output_15_traits.RDS")){
 if(!file.exists("simulation_outputs/n_traits_output_10_traits.RDS")){
 
   n_traits_output_10_traits <- simulate_correlation_gradient(max_measured = 10,
-                                                      n_trees = 20,
+                                                      n_trees = 100,
                                                       n_tips = 100,
                                                       n_years = 1000,
                                                       seed = 2005,
@@ -916,7 +916,7 @@ if(!file.exists("simulation_outputs/n_traits_output_10_traits.RDS")){
 if(!file.exists("simulation_outputs/n_traits_output_5_traits.RDS")){
 
   n_traits_output_5_traits <- simulate_correlation_gradient(max_measured = 5,
-                                                      n_trees = 20,
+                                                      n_trees = 100,
                                                       n_tips = 100,
                                                       n_years = 1000,
                                                       seed = 2005,
@@ -1262,32 +1262,25 @@ n10_plot
 n15_plot
 n20_plot
 
+
 # bump plots
 library(ggbump)
 
-bump5<-
+bump5 <-
 n_traits_output_5_traits$out_cor %>%
+  # filter(sigma==0.005,
+  #        n_traits_measured==3)%>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
          var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
-  group_by(tree,n_traits_measured,sigma)%>%
-  arrange(-value)%>%
-  slice_head(n = 1)%>%
-  mutate(won = 1)%>%
-  ungroup()%>%
+  #group_by(tree,n_traits_measured,sigma)%>%
   group_by(var2,n_traits_measured,sigma)%>%
-  summarise(times_won = sum(won))%>%
-  arrange(n_traits_measured,sigma)%>%
-  pivot_wider(names_from = var2,
-              values_from = times_won,values_fill = 0)%>%
-  pivot_longer(cols = 3:5,
-               names_to = "var2",
-               values_to = "times_won")%>%
+  summarise(value = median(value,na.rm = TRUE),
+            mean_value = mean(value,na.rm=TRUE))%>%
   ungroup()%>%
   group_by(n_traits_measured,sigma)%>%
-  arrange(-times_won)%>%
-  mutate(rank=row_number()) %>%
-  mutate(rank=as.integer(rank))%>%
+  arrange(-value)%>%
+  mutate(rank = row_number())%>%
   ungroup()%>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
   mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
@@ -1310,28 +1303,21 @@ n_traits_output_5_traits$out_cor %>%
   scale_y_reverse()+
   ggtitle("5 Traits")
 
-bump10<-
+bump10 <-
   n_traits_output_10_traits$out_cor %>%
+  # filter(sigma==0.005,
+  #        n_traits_measured==3)%>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
          var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
-  group_by(tree,n_traits_measured,sigma)%>%
-  arrange(-value)%>%
-  slice_head(n = 1)%>%
-  mutate(won = 1)%>%
-  ungroup()%>%
+  #group_by(tree,n_traits_measured,sigma)%>%
   group_by(var2,n_traits_measured,sigma)%>%
-  summarise(times_won = sum(won))%>%
-  arrange(n_traits_measured,sigma)%>%
-  pivot_wider(names_from = var2,
-              values_from = times_won,values_fill = 0)%>%
-  pivot_longer(cols = 3:5,
-               names_to = "var2",
-               values_to = "times_won")%>%
+  summarise(value = median(value,na.rm = TRUE),
+            mean_value = mean(value,na.rm=TRUE))%>%
   ungroup()%>%
   group_by(n_traits_measured,sigma)%>%
-  arrange(-times_won)%>%
-  mutate(rank=row_number()) %>%
+  arrange(-value)%>%
+  mutate(rank = row_number())%>%
   ungroup()%>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
   mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
@@ -1354,28 +1340,21 @@ bump10<-
   scale_y_reverse()+
   ggtitle("10 Traits")
 
-bump15<-
+bump15 <-
   n_traits_output_15_traits$out_cor %>%
+  # filter(sigma==0.005,
+  #        n_traits_measured==3)%>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
          var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
-  group_by(tree,n_traits_measured,sigma)%>%
-  arrange(-value)%>%
-  slice_head(n = 1)%>%
-  mutate(won = 1)%>%
-  ungroup()%>%
+  #group_by(tree,n_traits_measured,sigma)%>%
   group_by(var2,n_traits_measured,sigma)%>%
-  summarise(times_won = sum(won))%>%
-  arrange(n_traits_measured,sigma)%>%
-  pivot_wider(names_from = var2,
-              values_from = times_won,values_fill = 0)%>%
-  pivot_longer(cols = 3:5,
-               names_to = "var2",
-               values_to = "times_won")%>%
+  summarise(value = median(value,na.rm = TRUE),
+            mean_value = mean(value,na.rm=TRUE))%>%
   ungroup()%>%
   group_by(n_traits_measured,sigma)%>%
-  arrange(-times_won)%>%
-  mutate(rank=row_number()) %>%
+  arrange(-value)%>%
+  mutate(rank = row_number())%>%
   ungroup()%>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
   mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
@@ -1398,28 +1377,21 @@ bump15<-
   scale_y_reverse()+
   ggtitle("15 Traits")
 
-bump20<-
+bump20 <-
   n_traits_output_20_traits$out_cor %>%
+  # filter(sigma==0.005,
+  #        n_traits_measured==3)%>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
          var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
-  group_by(tree,n_traits_measured,sigma)%>%
-  arrange(-value)%>%
-  slice_head(n = 1)%>%
-  mutate(won = 1)%>%
-  ungroup()%>%
+  #group_by(tree,n_traits_measured,sigma)%>%
   group_by(var2,n_traits_measured,sigma)%>%
-  summarise(times_won = sum(won))%>%
-  arrange(n_traits_measured,sigma)%>%
-  pivot_wider(names_from = var2,
-              values_from = times_won,values_fill = 0)%>%
-  pivot_longer(cols = 3:5,
-               names_to = "var2",
-               values_to = "times_won")%>%
+  summarise(value = median(value,na.rm = TRUE),
+            mean_value = mean(value,na.rm=TRUE))%>%
   ungroup()%>%
   group_by(n_traits_measured,sigma)%>%
-  arrange(-times_won)%>%
-  mutate(rank=row_number()) %>%
+  arrange(-value)%>%
+  mutate(rank = row_number())%>%
   ungroup()%>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
   mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
@@ -1431,8 +1403,8 @@ bump20<-
                        y = rank,
                        color=var2))+
   geom_bump(linewidth = 2)+
-  theme(legend.title = element_blank())+
   theme_bw()+
+  theme(legend.title = element_blank())+
   facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Traits Measured (%)")+
   ylab("Relative Rank")+
@@ -1442,10 +1414,39 @@ bump20<-
   scale_y_reverse()+
   ggtitle("20 Traits")
 
-combined_bump_plot <- ggarrange(bump5,
-          bump10,
-          bump15,
-          bump20,
+
+bump5+
+  ylab("Relative Performance")+
+  scale_y_reverse(breaks = c(1,2,3),
+                  labels = c("1" = "Best", "2" = "",
+                             "3" = "Worst"))+
+  scale_x_continuous(limits = c(0,100))
+
+
+combined_bump_plot <- ggarrange(bump5+
+                                  ylab("Relative Performance")+
+                                  scale_y_reverse(breaks = c(1,2,3),
+                                                  labels = c("1" = "Best", "2" = "",
+                                                             "3" = "Worst"))+
+                                  scale_x_continuous(limits = c(0,100)),
+          bump10+
+            ylab("Relative Performance")+
+            scale_y_reverse(breaks = c(1,2,3),
+                            labels = c("1" = "Best", "2" = "",
+                                       "3" = "Worst"))+
+            scale_x_continuous(limits = c(0,100)),
+          bump15+
+            ylab("Relative Performance")+
+            scale_y_reverse(breaks = c(1,2,3),
+                            labels = c("1" = "Best", "2" = "",
+                                       "3" = "Worst"))+
+            scale_x_continuous(limits = c(0,100)),
+          bump20+
+            ylab("Relative Performance")+
+            scale_y_reverse(breaks = c(1,2,3),
+                            labels = c("1" = "Best", "2" = "",
+                                       "3" = "Worst"))+
+            scale_x_continuous(limits = c(0,100)),
           ncol = 1,
           common.legend = TRUE,
           legend = "bottom")
@@ -1453,8 +1454,8 @@ combined_bump_plot <- ggarrange(bump5,
 
 ggsave(filename = "figures/combined_bump_plot.jpg",
        plot = combined_bump_plot,
-       height = 12,
-       width = 6,
+       height = 8,
+       width = 8,
        units = "in",
        dpi = 300)
 
@@ -1465,4 +1466,236 @@ ggsave(filename = "figures/combined_bump_plot.svg",
        units = "in",
        dpi = 300)
 
+# MPD Bump
 
+bump5_mpd <-
+  n_traits_output_5_traits$out_cor %>%
+  # filter(sigma==0.005,
+  #        n_traits_measured==3)%>%
+  #filter(sigma <= 0.005)%>%
+  filter(var1 == "fd_all",
+         var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
+  #group_by(tree,n_traits_measured,sigma)%>%
+  group_by(var2,n_traits_measured,sigma)%>%
+  summarise(value = median(value,na.rm = TRUE),
+            mean_value = mean(value,na.rm=TRUE))%>%
+  ungroup()%>%
+  group_by(n_traits_measured,sigma)%>%
+  arrange(-value)%>%
+  mutate(rank = row_number())%>%
+  ungroup()%>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
+                          var2 == "mpd_time" ~ "MPD(time)",
+                          var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
+  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  ggplot(mapping = aes(x=pct_traits_measured,
+                       y = rank,
+                       color=var2))+
+  geom_bump(linewidth = 2)+
+  theme_bw()+
+  theme(legend.title = element_blank())+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  xlab("Traits Measured (%)")+
+  ylab("Relative Rank")+
+  scale_color_manual(values = c("Func.Dist."="hotpink",
+                                "MPD(trait)"= "skyblue",
+                                "MPD(time)" = "purple"))+
+  scale_y_reverse()+
+  ggtitle("5 Traits")
+
+bump10_mpd <-
+  n_traits_output_10_traits$out_cor %>%
+  # filter(sigma==0.005,
+  #        n_traits_measured==3)%>%
+  #filter(sigma <= 0.005)%>%
+  filter(var1 == "fd_all",
+         var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
+  #group_by(tree,n_traits_measured,sigma)%>%
+  group_by(var2,n_traits_measured,sigma)%>%
+  summarise(value = median(value,na.rm = TRUE),
+            mean_value = mean(value,na.rm=TRUE))%>%
+  ungroup()%>%
+  group_by(n_traits_measured,sigma)%>%
+  arrange(-value)%>%
+  mutate(rank = row_number())%>%
+  ungroup()%>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
+                          var2 == "mpd_time" ~ "MPD(time)",
+                          var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
+  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  ggplot(mapping = aes(x=pct_traits_measured,
+                       y = rank,
+                       color=var2))+
+  geom_bump(linewidth = 2)+
+  theme_bw()+
+  theme(legend.title = element_blank())+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  xlab("Traits Measured (%)")+
+  ylab("Relative Rank")+
+  scale_color_manual(values = c("Func.Dist."="hotpink",
+                                "MPD(trait)"= "skyblue",
+                                "MPD(time)" = "purple"))+
+  scale_y_reverse()+
+  ggtitle("10 Traits")
+
+bump15_mpd <-
+  n_traits_output_15_traits$out_cor %>%
+  # filter(sigma==0.005,
+  #        n_traits_measured==3)%>%
+  #filter(sigma <= 0.005)%>%
+  filter(var1 == "fd_all",
+         var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
+  #group_by(tree,n_traits_measured,sigma)%>%
+  group_by(var2,n_traits_measured,sigma)%>%
+  summarise(value = median(value,na.rm = TRUE),
+            mean_value = mean(value,na.rm=TRUE))%>%
+  ungroup()%>%
+  group_by(n_traits_measured,sigma)%>%
+  arrange(-value)%>%
+  mutate(rank = row_number())%>%
+  ungroup()%>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
+                          var2 == "mpd_time" ~ "MPD(time)",
+                          var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
+  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  ggplot(mapping = aes(x=pct_traits_measured,
+                       y = rank,
+                       color=var2))+
+  geom_bump(linewidth = 2)+
+  theme_bw()+
+  theme(legend.title = element_blank())+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  xlab("Traits Measured (%)")+
+  ylab("Relative Rank")+
+  scale_color_manual(values = c("Func.Dist."="hotpink",
+                                "MPD(trait)"= "skyblue",
+                                "MPD(time)" = "purple"))+
+  scale_y_reverse()+
+  ggtitle("15 Traits")
+
+bump20_mpd <-
+  n_traits_output_20_traits$out_cor %>%
+  # filter(sigma==0.005,
+  #        n_traits_measured==3)%>%
+  #filter(sigma <= 0.005)%>%
+  filter(var1 == "fd_all",
+         var2 %in% c("fd_sampled","mpd_time","mpd_trait")) %>%
+  #group_by(tree,n_traits_measured,sigma)%>%
+  group_by(var2,n_traits_measured,sigma)%>%
+  summarise(value = median(value,na.rm = TRUE),
+            mean_value = mean(value,na.rm=TRUE))%>%
+  ungroup()%>%
+  group_by(n_traits_measured,sigma)%>%
+  arrange(-value)%>%
+  mutate(rank = row_number())%>%
+  ungroup()%>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
+                          var2 == "mpd_time" ~ "MPD(time)",
+                          var2 == "mpd_trait" ~ "MPD(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
+  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  ggplot(mapping = aes(x=pct_traits_measured,
+                       y = rank,
+                       color=var2))+
+  geom_bump(linewidth = 2)+
+  theme_bw()+
+  theme(legend.title = element_blank())+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  xlab("Traits Measured (%)")+
+  ylab("Relative Rank")+
+  scale_color_manual(values = c("Func.Dist."="hotpink",
+                                "MPD(trait)"= "skyblue",
+                                "MPD(time)" = "purple"))+
+  scale_y_reverse()+
+  ggtitle("20 Traits")
+
+
+
+
+combined_bump_mpd_plot <- ggarrange(bump5_mpd+
+                                      ylab("Relative Performance")+
+                                      scale_y_reverse(breaks = c(1,2,3),
+                                                      labels = c("1" = "Best", "2" = "",
+                                                                 "3" = "Worst"))+
+                                      scale_x_continuous(limits = c(0,100),expand = c(0,0)),
+                                bump10_mpd+
+                                  ylab("Relative Performance")+
+                                  scale_y_reverse(breaks = c(1,2,3),
+                                                  labels = c("1" = "Best", "2" = "",
+                                                             "3" = "Worst"))+
+                                  scale_x_continuous(limits = c(0,100),expand = c(0,0)),
+                                bump15_mpd+
+                                  ylab("Relative Performance")+
+                                  scale_y_reverse(breaks = c(1,2,3),
+                                                  labels = c("1" = "Best", "2" = "",
+                                                             "3" = "Worst"))+
+                                  scale_x_continuous(limits = c(0,100),expand = c(0,0)),
+                                bump20_mpd+
+                                  ylab("Relative Performance")+
+                                  scale_y_reverse(breaks = c(1,2,3),
+                                                  labels = c("1" = "Best", "2" = "",
+                                                             "3" = "Worst"))+
+                                  scale_x_continuous(limits = c(0,100),expand = c(0,0)),
+                                ncol = 1,
+                                common.legend = TRUE,
+                                legend = "bottom",labels = c("A","B","C","D"))
+
+
+combined_bump_mpd_plot
+
+ggsave(filename = "figures/combined_bump_mpd_plot.jpg",
+       plot = combined_bump_mpd_plot,
+       height = 8,
+       width = 8,
+       units = "in",
+       dpi = 300)
+
+ggsave(filename = "figures/combined_bump_mpd_plot.svg",
+       plot = combined_bump_mpd_plot,
+       height = 12,
+       width = 6,
+       units = "in",
+       dpi = 300)
+
+
+
+
+# Bump min and mean
+
+  combined_bump_nnd_and_mpd <- ggarrange(bump10+
+                                           ggtitle(NULL)+
+                                           ylab("Relative Performance")+
+                                           scale_y_reverse(breaks = c(1,2,3),
+                                                           labels = c("1" = "Best", "2" = "",
+                                                                      "3" = "Worst")),
+            bump10_mpd+
+              ggtitle(NULL)+
+              ylab("Relative Performance")+
+              scale_y_reverse(breaks = c(1,2,3),
+                              labels = c("1" = "Best", "2" = "",
+                                         "3" = "Worst")),
+            ncol = 1,
+            labels = c("A","B"))
+
+
+
+  ggsave(filename = "figures/combined_bump_nnd_and_mpd.jpg",
+         plot = combined_bump_nnd_and_mpd,
+         height = 6,
+         width = 8,
+         units = "in",
+         dpi = 300)
+
+  ggsave(filename = "figures/combined_bump_nnd_and_mpd.svg",
+         plot = combined_bump_nnd_and_mpd,
+         height = 6,
+         width = 8,
+         units = "in",
+         dpi = 300)
