@@ -82,18 +82,17 @@
   }
 
 
-
-
-# correlation should change as a function of measured characters considered
-
-
-  # sigma_prime_labeller <- function(variable, value) {
-  #   sapply(value, function(x) bquote(sigma*"\u2032" == .(x)))
-  # }
-
 #######################################################
 
   # Sim 1
+
+
+# Number of replicates
+
+  n_traits_output_1k$out_cor%>%
+    filter(var1=="fu_all",var2=="fu_all")%>%
+    nrow() #6000, as expected
+
 
 # FU/FD and time
 
@@ -343,12 +342,14 @@
   time_fu_plot <- ggarrange(t100_plot,t1000_plot,t100000_plot,
             ncol = 1,
             common.legend = TRUE,
-            legend = "bottom")
+            legend = "bottom",
+            labels = c("A","C","E"))
 
   time_fd_plot <- ggarrange(t100_fd_plot,t1000_fd_plot,t100000_fd_plot,
             ncol = 1,
             common.legend = TRUE,
-            legend = "bottom")
+            legend = "bottom",
+            labels = c("B","D","F"))
 
 
 combined_time_plot <- ggarrange(time_fu_plot,time_fd_plot,ncol = 2)
@@ -553,13 +554,15 @@ test<-data.frame(n_traits_output_100k$out_cor,
             sampled_fu_plot,
             ncol = 1,
             common.legend = TRUE,
-            legend = "bottom")
+            legend = "bottom",
+            labels = c("A","C"))
 
   sim1_fd_plot <- ggarrange(total_fd_plot,
             sampled_fd_plot,
             ncol = 1,
             common.legend = TRUE,
-            legend = "bottom")
+            legend = "bottom",
+            labels = c("B","D"))
 
   combined_sim1_plot <- ggarrange(sim1_fu_plot,sim1_fd_plot,ncol = 2)
 
@@ -700,6 +703,29 @@ if(!file.exists("simulation_outputs/phy_scale_output.RDS")){
 
 }
 
+  # How many data points?
+
+  # Clades?
+
+  phy_scale_output$out_cor %>% #corr output is one row per clade, per tree, per sigma prime
+  filter(var1== "fu_all",var2=="fu_all")%>%
+    na.omit()%>%
+    nrow()
+
+
+  # 10308/(6*100) = 17.18 clades per tree
+
+
+  # Species-level?
+
+  phy_scale_output$out_raw %>% #raw output is one row per species per clade per tree per sigma prime
+    group_by(sigma,tree)%>%
+    tally()%>%
+    ungroup()%>%
+    summarise(mean_n = mean(n)) #532 species across all clades
+
+    #532/17.2 = an average of 30.93 species per clade
+
 
 phy_scale_fd_plot <-
 phy_scale_output$out_cor %>%
@@ -767,10 +793,11 @@ phy_scale_output$out_cor %>%
   theme(legend.title = element_blank())
 
 
-combined_phy_scale_plot <- ggarrange(phy_scale_fu_plot,phy_scale_fd_plot,
+combined_phy_scale_plot <- ggarrange(phy_scale_fu_plot,
+                                     phy_scale_fd_plot,
                           ncol = 2,
                           common.legend = FALSE,
-                          legend = "bottom")
+                          legend = "bottom",labels = c("A","B"))
 
 ggsave(filename = "figures/combined_phy_scale_plot.jpg",
        plot = combined_phy_scale_plot,
@@ -942,7 +969,7 @@ n5_plot <-
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -982,7 +1009,7 @@ n10_plot <-
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -1021,7 +1048,7 @@ n15_plot <-
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -1060,7 +1087,7 @@ n20_plot <-
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -1104,7 +1131,7 @@ n5_fd_plot <-
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -1143,7 +1170,7 @@ n10_fd_plot <-
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -1182,7 +1209,7 @@ n15_fd_plot <-
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -1221,7 +1248,7 @@ n20_fd_plot <-
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -1287,7 +1314,7 @@ n_traits_output_5_traits$out_cor %>%
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
                        color=var2))+
@@ -1324,7 +1351,7 @@ bump10 <-
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
                        color=var2))+
@@ -1361,7 +1388,7 @@ bump15 <-
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
                        color=var2))+
@@ -1398,7 +1425,7 @@ bump20 <-
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
                        color=var2))+
@@ -1414,13 +1441,6 @@ bump20 <-
   scale_y_reverse()+
   ggtitle("20 Traits")
 
-
-bump5+
-  ylab("Relative Performance")+
-  scale_y_reverse(breaks = c(1,2,3),
-                  labels = c("1" = "Best", "2" = "",
-                             "3" = "Worst"))+
-  scale_x_continuous(limits = c(0,100))
 
 
 combined_bump_plot <- ggarrange(bump5+
@@ -1449,7 +1469,8 @@ combined_bump_plot <- ggarrange(bump5+
             scale_x_continuous(limits = c(0,100)),
           ncol = 1,
           common.legend = TRUE,
-          legend = "bottom")
+          legend = "bottom",
+          labels = c("A","B","C","D"))
 
 
 ggsave(filename = "figures/combined_bump_plot.jpg",
@@ -1489,7 +1510,7 @@ bump5_mpd <-
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
                        color=var2))+
@@ -1526,7 +1547,7 @@ bump10_mpd <-
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
                        color=var2))+
@@ -1563,7 +1584,7 @@ bump15_mpd <-
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
                        color=var2))+
@@ -1600,7 +1621,7 @@ bump20_mpd <-
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Dist.","MPD(trait)","MPD(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+  #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
                        color=var2))+
@@ -1624,25 +1645,25 @@ combined_bump_mpd_plot <- ggarrange(bump5_mpd+
                                       scale_y_reverse(breaks = c(1,2,3),
                                                       labels = c("1" = "Best", "2" = "",
                                                                  "3" = "Worst"))+
-                                      scale_x_continuous(limits = c(0,100),expand = c(0,0)),
+                                      scale_x_continuous(limits = c(0,100)),
                                 bump10_mpd+
                                   ylab("Relative Performance")+
                                   scale_y_reverse(breaks = c(1,2,3),
                                                   labels = c("1" = "Best", "2" = "",
                                                              "3" = "Worst"))+
-                                  scale_x_continuous(limits = c(0,100),expand = c(0,0)),
+                                  scale_x_continuous(limits = c(0,100)),
                                 bump15_mpd+
                                   ylab("Relative Performance")+
                                   scale_y_reverse(breaks = c(1,2,3),
                                                   labels = c("1" = "Best", "2" = "",
                                                              "3" = "Worst"))+
-                                  scale_x_continuous(limits = c(0,100),expand = c(0,0)),
+                                  scale_x_continuous(limits = c(0,100)),
                                 bump20_mpd+
                                   ylab("Relative Performance")+
                                   scale_y_reverse(breaks = c(1,2,3),
                                                   labels = c("1" = "Best", "2" = "",
                                                              "3" = "Worst"))+
-                                  scale_x_continuous(limits = c(0,100),expand = c(0,0)),
+                                  scale_x_continuous(limits = c(0,100)),
                                 ncol = 1,
                                 common.legend = TRUE,
                                 legend = "bottom",labels = c("A","B","C","D"))
