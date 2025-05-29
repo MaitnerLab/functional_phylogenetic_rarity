@@ -217,6 +217,7 @@ simulate_correlations_fixed_n_traits <- function(n_traits_measured = 10,
                n_traits_measured = n_traits_measured,
                sigma = sigma)
 
+      rownames(corr_data_im) <- NULL
       output_raw <- bind_rows(output_raw,corr_data_im)
 
     }#mloop
