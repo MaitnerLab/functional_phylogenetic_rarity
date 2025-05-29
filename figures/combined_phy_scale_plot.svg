@@ -1374,6 +1374,7 @@
 <line x1='237.16' y1='412.40' x2='250.99' y2='412.40' style='stroke-width: 2.13; stroke: #A020F0; stroke-linecap: butt;' />
 <text x='196.55' y='415.55' style='font-size: 8.80px; font-family: "Arial";' textLength='32.75px' lengthAdjust='spacingAndGlyphs'>ED(trait)</text>
 <text x='258.20' y='415.55' style='font-size: 8.80px; font-family: "Arial";' textLength='34.70px' lengthAdjust='spacingAndGlyphs'>ED(time)</text>
+<text x='5.05' y='15.03' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>A</text>
 </g>
 <defs>
   <clipPath id='cpNDMyLjAwfDg2NC4wMHwwLjAwfDQzMi4wMA=='>
@@ -2721,5 +2722,6 @@
 <line x1='669.29' y1='412.40' x2='683.11' y2='412.40' style='stroke-width: 2.13; stroke: #A020F0; stroke-linecap: butt;' />
 <text x='621.18' y='415.55' style='font-size: 8.80px; font-family: "Arial";' textLength='40.08px' lengthAdjust='spacingAndGlyphs'>MPD(trait)</text>
 <text x='690.32' y='415.55' style='font-size: 8.80px; font-family: "Arial";' textLength='42.03px' lengthAdjust='spacingAndGlyphs'>MPD(time)</text>
+<text x='437.05' y='15.03' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>B</text>
 </g>
 </svg>

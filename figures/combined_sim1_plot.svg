@@ -595,6 +595,7 @@
 <polyline points='38.22,22.69 40.96,22.69 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
 <text x='233.74' y='409.98' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='99.26px' lengthAdjust='spacingAndGlyphs'>Traits Measured (%)</text>
 <text transform='translate(13.36,204.34) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='217.52px' lengthAdjust='spacingAndGlyphs'>Correlation with Total Functional Uniqueness</text>
+<text x='5.05' y='15.03' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>A</text>
 </g>
 <defs>
   <clipPath id='cpMC4wMHw0MzIuMDB8NDE3Ljg4fDgzNS43Ng=='>
@@ -1059,6 +1060,7 @@
 <polyline points='38.22,507.81 40.96,507.81 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
 <text x='233.74' y='827.86' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='99.26px' lengthAdjust='spacingAndGlyphs'>Traits Measured (%)</text>
 <text transform='translate(13.36,622.22) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='237.90px' lengthAdjust='spacingAndGlyphs'>Correlation with Sampled Functional Uniqueness</text>
+<text x='5.05' y='432.91' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>C</text>
 <rect x='114.69' y='835.76' width='202.62' height='28.24' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <rect x='120.17' y='841.24' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <circle cx='128.81' cy='849.88' r='1.95' style='stroke-width: 0.71; stroke: #FF69B4; fill: #FF69B4;' />
@@ -1655,6 +1657,7 @@
 <polyline points='470.22,22.69 472.96,22.69 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
 <text x='665.74' y='409.98' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='99.26px' lengthAdjust='spacingAndGlyphs'>Traits Measured (%)</text>
 <text transform='translate(445.36,204.34) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='232.78px' lengthAdjust='spacingAndGlyphs'>Correlation with Total Functional Distinctiveness</text>
+<text x='437.05' y='15.03' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>B</text>
 </g>
 <defs>
   <clipPath id='cpNDMyLjAwfDg2NC4wMHw0MTcuODh8ODM1Ljc2'>
@@ -2125,6 +2128,7 @@
 <polyline points='470.22,499.57 472.96,499.57 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
 <text x='665.74' y='827.86' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='99.26px' lengthAdjust='spacingAndGlyphs'>Traits Measured (%)</text>
 <text transform='translate(445.36,622.22) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='253.17px' lengthAdjust='spacingAndGlyphs'>Correlation with Sampled Functional Distinctiveness</text>
+<text x='437.05' y='432.91' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>D</text>
 <rect x='540.70' y='835.76' width='214.60' height='28.24' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <rect x='546.18' y='841.24' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <circle cx='554.82' cy='849.88' r='1.95' style='stroke-width: 0.71; stroke: #FF69B4; fill: #FF69B4;' />

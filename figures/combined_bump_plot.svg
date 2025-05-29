@@ -342,6 +342,7 @@
 <text x='236.60' y='201.04' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='99.26px' lengthAdjust='spacingAndGlyphs'>Traits Measured (%)</text>
 <text transform='translate(13.36,108.76) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='105.80px' lengthAdjust='spacingAndGlyphs'>Relative Performance</text>
 <text x='46.68' y='14.93' style='font-size: 13.20px; font-family: "Arial";' textLength='43.25px' lengthAdjust='spacingAndGlyphs'>5 Traits</text>
+<text x='5.05' y='15.03' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>A</text>
 </g>
 <defs>
   <clipPath id='cpMC4wMHw0MzIuMDB8MjA4Ljk0fDQxNy44OA=='>
@@ -654,6 +655,7 @@
 <text x='236.60' y='409.98' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='99.26px' lengthAdjust='spacingAndGlyphs'>Traits Measured (%)</text>
 <text transform='translate(13.36,317.70) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='105.80px' lengthAdjust='spacingAndGlyphs'>Relative Performance</text>
 <text x='46.68' y='223.87' style='font-size: 13.20px; font-family: "Arial";' textLength='50.59px' lengthAdjust='spacingAndGlyphs'>10 Traits</text>
+<text x='5.05' y='223.97' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>B</text>
 </g>
 <defs>
   <clipPath id='cpMC4wMHw0MzIuMDB8NDE3Ljg4fDYyNi44Mg=='>
@@ -966,6 +968,7 @@
 <text x='236.60' y='618.92' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='99.26px' lengthAdjust='spacingAndGlyphs'>Traits Measured (%)</text>
 <text transform='translate(13.36,526.64) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='105.80px' lengthAdjust='spacingAndGlyphs'>Relative Performance</text>
 <text x='46.68' y='432.81' style='font-size: 13.20px; font-family: "Arial";' textLength='50.59px' lengthAdjust='spacingAndGlyphs'>15 Traits</text>
+<text x='5.05' y='432.91' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>C</text>
 </g>
 <defs>
   <clipPath id='cpMC4wMHw0MzIuMDB8NjI2LjgyfDgzNS43Ng=='>
@@ -1278,6 +1281,7 @@
 <text x='236.60' y='827.86' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='99.26px' lengthAdjust='spacingAndGlyphs'>Traits Measured (%)</text>
 <text transform='translate(13.36,735.58) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='105.80px' lengthAdjust='spacingAndGlyphs'>Relative Performance</text>
 <text x='46.68' y='641.75' style='font-size: 13.20px; font-family: "Arial";' textLength='50.59px' lengthAdjust='spacingAndGlyphs'>20 Traits</text>
+<text x='5.05' y='641.85' style='font-size: 14.00px; font-weight: bold; font-family: "Arial";' textLength='10.11px' lengthAdjust='spacingAndGlyphs'>D</text>
 <rect x='114.69' y='835.76' width='202.62' height='28.24' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <rect x='120.17' y='841.24' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <line x1='121.90' y1='849.88' x2='135.72' y2='849.88' style='stroke-width: 4.27; stroke: #FF69B4; stroke-linecap: butt;' />
