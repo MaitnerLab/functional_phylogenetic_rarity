@@ -593,7 +593,7 @@ source("R/simulate_correlation_gradient_sampling_density.R")
 if(!file.exists("simulation_outputs/sampling_density_output.RDS")){
 
   sampling_density_output <-
-    simulate_correlation_gradient_sampling_density(n_traits_total = 20,
+    simulate_correlation_gradient_sampling_density(n_traits_total = 10,
                                                    n_trees = 20,
                                                    n_tips = 100,
                                                    n_years = 1000,
@@ -684,8 +684,8 @@ source("R/simulate_correlation_gradient_phy_scale.R")
 
 if(!file.exists("simulation_outputs/phy_scale_output.RDS")){
 
-  phy_scale_output <- simulate_correlation_gradient_phy_scale(n_traits_measured = 20,
-                                                              n_trees = 20,
+  phy_scale_output <- simulate_correlation_gradient_phy_scale(n_traits_measured = 10,
+                                                              n_trees = 100,
                                                               n_tips = 100,
                                                               n_years = 1000,
                                                               seed = 2005,
