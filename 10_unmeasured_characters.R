@@ -101,13 +101,15 @@
   n_traits_output_.1k$out_cor %>%
     filter(sigma <= 0.005)%>%
     filter(var1 == "fu_all",
-           var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+           var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
     mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
     mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
                             var2 == "ed_time" ~ "ED(time)",
-                            var2 == "ed_trait" ~ "ED(trait)"))%>%
-    mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-    mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+                            var2 == "ed_trait" ~ "ED(trait)",
+                            var2 == "nnd_time" ~ "NND(time)",
+                            var2 == "nnd_trait" ~ "NND(trait)"))%>%
+    mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
+    #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
     group_by(pct_traits_measured,sigma,var2) %>%
     summarize(mean_value = mean(value),
               sd_value = sd(value)) %>%
@@ -125,11 +127,15 @@
     xlab("Traits Measured (%)")+
     ylab("Correlation with Total Functional Uniqueness")+
     scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                  "NND(trait)"="deepskyblue3",
                                   "ED(trait)"= "skyblue",
+                                  "NND(time)" ="darkmagenta",
                                   "ED(time)" = "purple"))+
     scale_fill_manual(values = c("Func.Uniq."="hotpink",
-                                  "ED(trait)"= "skyblue",
-                                  "ED(time)" = "purple"))+
+                                 "NND(trait)"= "deepskyblue3",
+                                 "ED(trait)"= "skyblue",
+                                 "NND(time)" ="darkmagenta",
+                                 "ED(time)" = "purple"))+
     theme_bw()+
     scale_x_continuous(expand = c(0,0))+
     scale_y_continuous(expand = c(0,0))+
@@ -140,30 +146,76 @@
   t1000_plot <-
   n_traits_output_1k$out_cor %>%
     filter(sigma <= 0.005)%>%
-  filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
-  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
-  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
-                          var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_1k$sampling_md$n_years)/root_sigma) %>%
-  group_by(pct_traits_measured,sigma,var2) %>%
-  summarize(mean_value = mean(value),
-            sd_value = sd(value)) %>%
-  ggplot(mapping = aes(x = pct_traits_measured,
-                       y = mean_value,
-                       color = var2))+
-  geom_point()+
-  geom_smooth(se = FALSE)+
+    filter(var1 == "fu_all",
+           var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
+    mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+    mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                            var2 == "ed_time" ~ "ED(time)",
+                            var2 == "ed_trait" ~ "ED(trait)",
+                            var2 == "nnd_time" ~ "NND(time)",
+                            var2 == "nnd_trait" ~ "NND(trait)"))%>%
+    mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
+    #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+    group_by(pct_traits_measured,sigma,var2) %>%
+    summarize(mean_value = mean(value),
+              sd_value = sd(value)) %>%
+    ggplot(mapping = aes(x = pct_traits_measured,
+                         y = mean_value,
+                         color = var2))+
+    geom_point()+
+    geom_smooth(se = FALSE)+
     geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
                               ymax=mean_value+sd_value,
                               fill=var2),
                 alpha = 0.3,
                 color=NA)+
     facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
-  xlab("Traits Measured (%)")+
-  ylab("Correlation with Total Functional Uniqueness")+
+    xlab("Traits Measured (%)")+
+    ylab("Correlation with Total Functional Uniqueness")+
+    scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                  "NND(trait)"="deepskyblue3",
+                                  "ED(trait)"= "skyblue",
+                                  "NND(time)" ="darkmagenta",
+                                  "ED(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                                 "NND(trait)"= "deepskyblue3",
+                                 "ED(trait)"= "skyblue",
+                                 "NND(time)" ="darkmagenta",
+                                 "ED(time)" = "purple"))+
+    theme_bw()+
+    scale_x_continuous(expand = c(0,0))+
+    scale_y_continuous(expand = c(0,0))+
+    theme(legend.title = element_blank())+
+    ggtitle("Time = 100")
+
+
+  t1000_plot <-
+    n_traits_output_1k$out_cor %>%
+    filter(sigma <= 0.005)%>%
+    filter(var1 == "fu_all",
+           var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+    mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+    mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                            var2 == "ed_time" ~ "ED(time)",
+                            var2 == "ed_trait" ~ "ED(trait)"))%>%
+    mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+    mutate(relative_sigma = (sigma^2*n_traits_output_1k$sampling_md$n_years)/root_sigma) %>%
+    group_by(pct_traits_measured,sigma,var2) %>%
+    summarize(mean_value = mean(value),
+              sd_value = sd(value)) %>%
+    ggplot(mapping = aes(x = pct_traits_measured,
+                         y = mean_value,
+                         color = var2))+
+    geom_point()+
+    geom_smooth(se = FALSE)+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    xlab("Traits Measured (%)")+
+    ylab("Correlation with Total Functional Uniqueness")+
     scale_color_manual(values = c("Func.Uniq."="hotpink",
                                   "ED(trait)"= "skyblue",
                                   "ED(time)" = "purple"))+
@@ -171,50 +223,95 @@
                                  "ED(trait)"= "skyblue",
                                  "ED(time)" = "purple"))+
     theme_bw()+
-  scale_x_continuous(expand = c(0,0))+
-  scale_y_continuous(expand = c(0,0))+
-  theme(legend.title = element_blank())+
+    scale_x_continuous(expand = c(0,0))+
+    scale_y_continuous(expand = c(0,0))+
+    theme(legend.title = element_blank())+
     ggtitle("Time = 1,000")
 
 
   t100000_plot <-
   n_traits_output_100k$out_cor %>%
     filter(sigma <= 0.005)%>%
-  filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
-  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
-  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
-                          var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
-  mutate(relative_sigma = (sigma^2*n_traits_output_100k$sampling_md$n_years)/root_sigma) %>%
-  group_by(pct_traits_measured,sigma,var2) %>%
-  summarize(mean_value = mean(value),
-            sd_value = sd(value)) %>%
-  ggplot(mapping = aes(x = pct_traits_measured,
-                       y = mean_value,
-                       color = var2))+
-  geom_point()+
-  geom_smooth(se = FALSE)+
+    filter(var1 == "fu_all",
+           var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
+    mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+    mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                            var2 == "ed_time" ~ "ED(time)",
+                            var2 == "ed_trait" ~ "ED(trait)",
+                            var2 == "nnd_time" ~ "NND(time)",
+                            var2 == "nnd_trait" ~ "NND(trait)"))%>%
+    mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
+    #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
+    group_by(pct_traits_measured,sigma,var2) %>%
+    summarize(mean_value = mean(value),
+              sd_value = sd(value)) %>%
+    ggplot(mapping = aes(x = pct_traits_measured,
+                         y = mean_value,
+                         color = var2))+
+    geom_point()+
+    geom_smooth(se = FALSE)+
     geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
                               ymax=mean_value+sd_value,
                               fill=var2),
                 alpha = 0.3,
                 color=NA)+
     facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
-  xlab("Traits Measured (%)")+
-  ylab("Correlation with Total Functional Uniqueness")+
+    xlab("Traits Measured (%)")+
+    ylab("Correlation with Total Functional Uniqueness")+
+    scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                  "NND(trait)"="deepskyblue3",
+                                  "ED(trait)"= "skyblue",
+                                  "NND(time)" ="darkmagenta",
+                                  "ED(time)" = "purple"))+
+    scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                                 "NND(trait)"= "deepskyblue3",
+                                 "ED(trait)"= "skyblue",
+                                 "NND(time)" ="darkmagenta",
+                                 "ED(time)" = "purple"))+
+    theme_bw()+
+    scale_x_continuous(expand = c(0,0))+
+    scale_y_continuous(expand = c(0,0))+
+    theme(legend.title = element_blank())+
+    ggtitle("Time = 100")
+
+
+  t1000_plot <-
+    n_traits_output_1k$out_cor %>%
+    filter(sigma <= 0.005)%>%
+    filter(var1 == "fu_all",
+           var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+    mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+    mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                            var2 == "ed_time" ~ "ED(time)",
+                            var2 == "ed_trait" ~ "ED(trait)"))%>%
+    mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+    mutate(relative_sigma = (sigma^2*n_traits_output_1k$sampling_md$n_years)/root_sigma) %>%
+    group_by(pct_traits_measured,sigma,var2) %>%
+    summarize(mean_value = mean(value),
+              sd_value = sd(value)) %>%
+    ggplot(mapping = aes(x = pct_traits_measured,
+                         y = mean_value,
+                         color = var2))+
+    geom_point()+
+    geom_smooth(se = FALSE)+
+    geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+                              ymax=mean_value+sd_value,
+                              fill=var2),
+                alpha = 0.3,
+                color=NA)+
+    facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+    xlab("Traits Measured (%)")+
+    ylab("Correlation with Total Functional Uniqueness")+
     scale_color_manual(values = c("Func.Uniq."="hotpink",
                                   "ED(trait)"= "skyblue",
                                   "ED(time)" = "purple"))+
     scale_fill_manual(values = c("Func.Uniq."="hotpink",
                                  "ED(trait)"= "skyblue",
                                  "ED(time)" = "purple"))+
-
-  theme_bw()+
-  scale_x_continuous(expand = c(0,0))+
-  scale_y_continuous(expand = c(0,0))+
-  theme(legend.title = element_blank())+
+    theme_bw()+
+    scale_x_continuous(expand = c(0,0))+
+    scale_y_continuous(expand = c(0,0))+
+    theme(legend.title = element_blank())+
     ggtitle("Time = 100,000")
 
 
