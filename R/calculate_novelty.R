@@ -110,6 +110,10 @@ calculate_novelty <- function(time_multiphylo,
     out_i <- data.frame(species = phy_i$tip.label,
                         ed_trait = NA,
                         ed_time = NA,
+                        mpd_trait = NA,
+                        mpd_time = NA,
+                        nnd_trait = NA,
+                        nnd_time = NA,
                         fu = NA,
                         fd = NA)
 
@@ -126,10 +130,10 @@ calculate_novelty <- function(time_multiphylo,
     ed_trait <- ed_trait$spp
     ed_time <- ed_time$spp
 
-    #reorder ed to match output file
+    # reorder ed to match output file
 
-    rownames(ed_trait)<- NULL
-    rownames(ed_time)<- NULL
+    rownames(ed_trait) <- NULL
+    rownames(ed_time) <- NULL
 
     ed_trait <- ed_trait %>%
       column_to_rownames(var="species")
@@ -197,12 +201,68 @@ calculate_novelty <- function(time_multiphylo,
       stop("ordering mismatch with FunDist")
     }
 
-
-
-
     out_i$fu <- fu$Ui
 
     out_i$fd <- fd$global_di
+
+    # MPD and NND
+
+    # get mpd
+
+    trait_tree_dist_i <- cophenetic.phylo(phy_i)
+    time_tree_dist_i <- cophenetic.phylo(time_phy_i)
+
+    trait_mpd <- apply(X = trait_tree_dist_i,
+                       MARGIN = 1,
+                       FUN = function(x){mean(x[x!=0])})
+
+    time_mpd <- apply(X = time_tree_dist_i,
+                      MARGIN = 1,
+                      FUN = function(x){mean(x[x!=0])})
+
+    # get NND
+
+    trait_nnd <- apply(X = trait_tree_dist_i,
+                       MARGIN = 1,
+                       FUN = function(x){min(x[x!=0])})
+
+    time_nnd <- apply(X = time_tree_dist_i,
+                      MARGIN = 1,
+                      FUN = function(x){min(x[x!=0])})
+
+    time_nnd <- time_nnd[out_i$species,drop=FALSE]
+    time_mpd <- time_mpd[out_i$species,drop=FALSE]
+
+
+    # check the ordering
+
+
+    if(!all(names(trait_nnd)==out_i$species)){
+      stop("ordering mismatch with trait NND")
+    }
+
+    if(!all(names(trait_mpd)==out_i$species)){
+      stop("ordering mismatch with trait MPD")
+    }
+
+    if(!all(names(time_nnd)==out_i$species)){
+      stop("ordering mismatch with time NND")
+    }
+
+    if(!all(names(time_mpd)==out_i$species)){
+      stop("ordering mismatch with time MPD")
+    }
+
+
+    out_i$mpd_trait <- trait_mpd
+
+    out_i$mpd_time <- time_mpd
+
+    out_i$nnd_trait <- trait_nnd
+
+    out_i$nnd_time <- time_nnd
+
+
 
     #save the outputs
 
