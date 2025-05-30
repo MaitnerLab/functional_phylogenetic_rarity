@@ -1422,8 +1422,14 @@ n_traits_output_5_traits$out_cor %>%
   #        n_traits_measured==3)%>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
-  #group_by(tree,n_traits_measured,sigma)%>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                          var2 == "ed_time" ~ "ED(time)",
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
   group_by(var2,n_traits_measured,sigma)%>%
   summarise(value = median(value,na.rm = TRUE),
             mean_value = mean(value,na.rm=TRUE))%>%
@@ -1433,10 +1439,6 @@ n_traits_output_5_traits$out_cor %>%
   mutate(rank = row_number())%>%
   ungroup()%>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
-  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
-                          var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
   #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
@@ -1448,7 +1450,9 @@ n_traits_output_5_traits$out_cor %>%
   xlab("Traits Measured (%)")+
   ylab("Relative Rank")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
   scale_y_reverse()+
   ggtitle("5 Traits")
@@ -1459,8 +1463,14 @@ bump10 <-
   #        n_traits_measured==3)%>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
-  #group_by(tree,n_traits_measured,sigma)%>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                          var2 == "ed_time" ~ "ED(time)",
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
   group_by(var2,n_traits_measured,sigma)%>%
   summarise(value = median(value,na.rm = TRUE),
             mean_value = mean(value,na.rm=TRUE))%>%
@@ -1470,10 +1480,6 @@ bump10 <-
   mutate(rank = row_number())%>%
   ungroup()%>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
-  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
-                          var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
   #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
@@ -1485,7 +1491,9 @@ bump10 <-
   xlab("Traits Measured (%)")+
   ylab("Relative Rank")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
   scale_y_reverse()+
   ggtitle("10 Traits")
@@ -1496,8 +1504,14 @@ bump15 <-
   #        n_traits_measured==3)%>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
-  #group_by(tree,n_traits_measured,sigma)%>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                          var2 == "ed_time" ~ "ED(time)",
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
   group_by(var2,n_traits_measured,sigma)%>%
   summarise(value = median(value,na.rm = TRUE),
             mean_value = mean(value,na.rm=TRUE))%>%
@@ -1507,10 +1521,6 @@ bump15 <-
   mutate(rank = row_number())%>%
   ungroup()%>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
-  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
-                          var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
   #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
@@ -1522,7 +1532,9 @@ bump15 <-
   xlab("Traits Measured (%)")+
   ylab("Relative Rank")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
   scale_y_reverse()+
   ggtitle("15 Traits")
@@ -1533,7 +1545,14 @@ bump20 <-
   #        n_traits_measured==3)%>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
+  mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
+  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
+                          var2 == "ed_time" ~ "ED(time)",
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
   #group_by(tree,n_traits_measured,sigma)%>%
   group_by(var2,n_traits_measured,sigma)%>%
   summarise(value = median(value,na.rm = TRUE),
@@ -1544,10 +1563,6 @@ bump20 <-
   mutate(rank = row_number())%>%
   ungroup()%>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
-  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
-                          var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
   #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   ggplot(mapping = aes(x=pct_traits_measured,
                        y = rank,
@@ -1559,7 +1574,9 @@ bump20 <-
   xlab("Traits Measured (%)")+
   ylab("Relative Rank")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
   scale_y_reverse()+
   ggtitle("20 Traits")
@@ -1568,27 +1585,27 @@ bump20 <-
 
 combined_bump_plot <- ggarrange(bump5+
                                   ylab("Relative Performance")+
-                                  scale_y_reverse(breaks = c(1,2,3),
-                                                  labels = c("1" = "Best", "2" = "",
-                                                             "3" = "Worst"))+
+                                  scale_y_reverse(breaks = c(1,3,5),
+                                                  labels = c("1" = "Best", "3" = "",
+                                                             "5" = "Worst"))+
                                   scale_x_continuous(limits = c(0,100)),
           bump10+
             ylab("Relative Performance")+
-            scale_y_reverse(breaks = c(1,2,3),
-                            labels = c("1" = "Best", "2" = "",
-                                       "3" = "Worst"))+
+            scale_y_reverse(breaks = c(1,3,5),
+                            labels = c("1" = "Best", "3" = "",
+                                       "5" = "Worst"))+
             scale_x_continuous(limits = c(0,100)),
           bump15+
             ylab("Relative Performance")+
-            scale_y_reverse(breaks = c(1,2,3),
-                            labels = c("1" = "Best", "2" = "",
-                                       "3" = "Worst"))+
+            scale_y_reverse(breaks = c(1,3,5),
+                            labels = c("1" = "Best", "3" = "",
+                                       "5" = "Worst"))+
             scale_x_continuous(limits = c(0,100)),
           bump20+
             ylab("Relative Performance")+
-            scale_y_reverse(breaks = c(1,2,3),
-                            labels = c("1" = "Best", "2" = "",
-                                       "3" = "Worst"))+
+            scale_y_reverse(breaks = c(1,3,5),
+                            labels = c("1" = "Best", "3" = "",
+                                       "5" = "Worst"))+
             scale_x_continuous(limits = c(0,100)),
           ncol = 1,
           common.legend = TRUE,
@@ -1816,9 +1833,9 @@ ggsave(filename = "figures/combined_bump_mpd_plot.svg",
   combined_bump_nnd_and_mpd <- ggarrange(bump10+
                                            ggtitle(NULL)+
                                            ylab("Relative Performance")+
-                                           scale_y_reverse(breaks = c(1,2,3),
-                                                           labels = c("1" = "Best", "2" = "",
-                                                                      "3" = "Worst")),
+                                           scale_y_reverse(breaks = c(1,3,5),
+                                                           labels = c("1" = "Best", "3" = "",
+                                                                      "5" = "Worst")),
             bump10_mpd+
               ggtitle(NULL)+
               ylab("Relative Performance")+
