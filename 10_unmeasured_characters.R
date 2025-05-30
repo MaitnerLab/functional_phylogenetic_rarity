@@ -1007,7 +1007,7 @@ if(!file.exists("simulation_outputs/n_traits_output_20_traits.RDS")){
 if(!file.exists("simulation_outputs/n_traits_output_15_traits.RDS")){
 
   n_traits_output_15_traits <- simulate_correlation_gradient(max_measured = 15,
-                                                      n_trees = 1-0,
+                                                      n_trees = 100,
                                                       n_tips = 100,
                                                       n_years = 1000,
                                                       seed = 2005,
@@ -1062,12 +1062,14 @@ n5_plot <-
   n_traits_output_5_traits$out_cor %>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
   mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
                           var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
   #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
@@ -1086,10 +1088,14 @@ n5_plot <-
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
   scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                               "NND(trait)"= "deepskyblue3",
                                "ED(trait)"= "skyblue",
+                               "NND(time)" ="darkmagenta",
                                "ED(time)" = "purple"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
@@ -1102,12 +1108,14 @@ n10_plot <-
   n_traits_output_10_traits$out_cor %>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
   mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
                           var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
   #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
@@ -1126,10 +1134,14 @@ n10_plot <-
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
   scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                               "NND(trait)"= "deepskyblue3",
                                "ED(trait)"= "skyblue",
+                               "NND(time)" ="darkmagenta",
                                "ED(time)" = "purple"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
@@ -1141,12 +1153,14 @@ n15_plot <-
   n_traits_output_15_traits$out_cor %>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
   mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
                           var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
   #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
@@ -1165,10 +1179,14 @@ n15_plot <-
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
   scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                               "NND(trait)"= "deepskyblue3",
                                "ED(trait)"= "skyblue",
+                               "NND(time)" ="darkmagenta",
                                "ED(time)" = "purple"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
@@ -1180,12 +1198,14 @@ n20_plot <-
   n_traits_output_20_traits$out_cor %>%
   #filter(sigma <= 0.005)%>%
   filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled","ed_time","ed_trait")) %>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
   mutate(pct_traits_measured = n_traits_measured/max(n_traits_measured)*100)%>%
   mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
                           var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "Func.Uniq.","ED(trait)","ED(time)"))%>%
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
   #mutate(relative_sigma = (sigma^2*n_traits_output_.1k$sampling_md$n_trees)/root_sigma) %>% #not sure this is the best way to show it
   group_by(pct_traits_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
@@ -1204,10 +1224,14 @@ n20_plot <-
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
   scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                               "NND(trait)"= "deepskyblue3",
                                "ED(trait)"= "skyblue",
+                               "NND(time)" ="darkmagenta",
                                "ED(time)" = "purple"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
