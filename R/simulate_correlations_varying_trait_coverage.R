@@ -116,6 +116,16 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
                         MARGIN = 1,
                         FUN = function(x){mean(x[x!=0])})
 
+      # get nnd
+
+      trait_nnd <- apply(X = trait_tree_dist_i,
+                         MARGIN = 1,
+                         FUN = function(x){min(x[x!=0])})
+
+      time_nnd <- apply(X = time_tree_dist_i,
+                        MARGIN = 1,
+                        FUN = function(x){min(x[x!=0])})
+
 
 
       corr_data_im <- data.frame(species = fu_all$species,
@@ -126,7 +136,9 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
                                  ed_time = ed_time$spp$ED,
                                  ed_trait = ed_trait$spp$ED,
                                  mpd_time = time_mpd,
-                                 mpd_trait = trait_mpd)
+                                 mpd_trait = trait_mpd,
+                                 nnd_time = time_nnd,
+                                 nnd_trait = trait_nnd)
 
       if(all(corr_data_im$species == rownames(corr_data_im))){
         corr_data_im <- corr_data_im %>%
@@ -139,7 +151,7 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
         as.data.frame() %>%
         rownames_to_column()%>%
         rename(var1 = rowname)%>%
-        pivot_longer(2:9,names_to = "var2")
+        pivot_longer(2:ncol(.),names_to = "var2")
 
       cor_im <- cor_im %>%
         mutate(trait_coverage_pct = m)
@@ -148,6 +160,8 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
 
       corr_data_im <- corr_data_im %>%
         mutate(trait_coverage_pct = m)
+
+      rownames(corr_data_im) <- NULL
 
       output_raw <- bind_rows(output_raw,corr_data_im)
 
