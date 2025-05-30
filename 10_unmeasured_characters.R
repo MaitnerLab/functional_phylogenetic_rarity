@@ -810,7 +810,7 @@ phy_scale_output$out_cor %>%
   #             color=NA)+
   facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Clade Size (%)")+
-  ylab("Correlation with Total Functional Distinctiveness")+
+  ylab("Correlation with Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
                                 "MPD(trait)"= "skyblue",
                                 "MPD(time)" = "purple"))+
@@ -822,12 +822,14 @@ phy_scale_output$out_cor %>%
 phy_scale_fu_plot <-
 phy_scale_output$out_cor %>%
   filter(var1 == "fu_all",
-         var2 %in% c("ed_time","ed_trait")) %>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
   mutate(pct_spp_measured = clade_size/max(clade_size)*100)%>%
-  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Uniq.",
+  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
                           var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "ED(trait)","ED(time)"))%>%
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
   group_by(pct_spp_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -841,10 +843,17 @@ phy_scale_output$out_cor %>%
   #               width = 1)+
   facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Clade Size (%)")+
-  ylab("Correlation with Total Functional Uniqueness")+
+  ylab("Correlation with Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
+  # scale_fill_manual(values = c("Func.Uniq."="hotpink",
+  #                              "NND(trait)"= "deepskyblue3",
+  #                              "ED(trait)"= "skyblue",
+  #                              "NND(time)" ="darkmagenta",
+  #                              "ED(time)" = "purple"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -874,7 +883,7 @@ ggsave(filename = "figures/combined_phy_scale_plot.svg",
 
 #clade age
 
-
+clade_age_fd_plot <-
 phy_scale_output$out_cor %>%
   filter(var1 == "fd_all",
          var2 %in% c("mpd_time","mpd_trait")) %>%
@@ -883,6 +892,7 @@ phy_scale_output$out_cor %>%
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "MPD(trait)","MPD(time)"))%>%
+  mutate(pct_time_measured = round(pct_time_measured))%>%
   group_by(pct_time_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -905,15 +915,18 @@ phy_scale_output$out_cor %>%
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
 
-
+clade_age_fu_plot <-
 phy_scale_output$out_cor %>%
   filter(var1 == "fu_all",
-         var2 %in% c("ed_time","ed_trait")) %>%
-  mutate(pct_time_measured = clade_crown_age/max(clade_crown_age)*100)%>%
-  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Uniq.",
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
+  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
                           var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "ED(trait)","ED(time)"))%>%
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
+  mutate(pct_time_measured = clade_crown_age/max(clade_crown_age)*100)%>%
+  mutate(pct_time_measured = round(pct_time_measured))%>%
   group_by(pct_time_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -932,12 +945,40 @@ phy_scale_output$out_cor %>%
   xlab("Clade Age (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
+  # scale_fill_manual(values = c("Func.Uniq."="hotpink",
+  #                              "NND(trait)"= "deepskyblue3",
+  #                              "ED(trait)"= "skyblue",
+  #                              "NND(time)" ="darkmagenta",
+  #                              "ED(time)" = "purple"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
+
+
+combined_phy_scale_time_plot <- ggarrange(clade_age_fu_plot,
+                                     clade_age_fd_plot,
+                                     ncol = 2,
+                                     common.legend = FALSE,
+                                     legend = "bottom",labels = c("A","B"))
+
+ggsave(filename = "figures/combined_phy_scale_time_plot.jpg",
+       plot = combined_phy_scale_time_plot,
+       height = 6,
+       width = 12,
+       units = "in",
+       dpi = 300)
+
+ggsave(filename = "figures/combined_phy_scale_time_plot.svg",
+       plot = combined_phy_scale_time_plot,
+       height = 6,
+       width = 12,
+       units = "in",
+       dpi = 300)
 
 
 ################################################################
