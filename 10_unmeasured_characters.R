@@ -614,29 +614,33 @@ if(!file.exists("simulation_outputs/sampling_density_output.RDS")){
 
 }
 
-
+sampling_density_fu_plot <-
 sampling_density_output$out_cor %>%
   filter(var1 == "fu_all",
-         var2 %in% c("ed_time","ed_trait")) %>%
+         var2 %in% c("fu_sampled",
+           "ed_time","ed_trait")) %>%
   mutate(pct_coverage = trait_coverage_pct)%>%
-  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Uniq.",
+  mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
                           var2 == "ed_time" ~ "ED(time)",
                           var2 == "ed_trait" ~ "ED(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "ED(trait)","ED(time)"))%>%
-  mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
-  group_by(pct_coverage,Relative_Sigma,var2) %>%
-  summarize(mean_value = mean(value),
-            sd_value = sd(value)) %>%
+  #mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
+  group_by(pct_coverage,sigma,var2) %>%
+  summarize(mean_value = mean(value,na.rm=TRUE),
+            sd_value = sd(value,na.rm=TRUE)) %>%
   ggplot(mapping = aes(x = pct_coverage,
                        y = mean_value,
                        color = var2))+
   geom_point()+
-  geom_smooth(method = "lm",
+  # geom_smooth(method = "lm",
+  #             se = FALSE)+
+  geom_smooth(method = "loess",
               se = FALSE)+
+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-  facet_wrap(~Relative_Sigma,nrow=1)+
-  xlab("Overall Trait Coverage (%)")+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  xlab("Overall Trait Completeness (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
                                 "ED(trait)"= "skyblue",
@@ -647,18 +651,20 @@ sampling_density_output$out_cor %>%
   theme(legend.title = element_blank())
 
 
+sampling_density_fd_plot <-
 sampling_density_output$out_cor %>%
   filter(var1 == "fd_all",
-         var2 %in% c("mpd_time","mpd_trait")) %>%
+         var2 %in% c("fd_sampled",
+           "mpd_time","mpd_trait")) %>%
   mutate(pct_coverage = trait_coverage_pct)%>%
-  mutate(var2 = case_when(var2 == "fu_all" ~ "Func.Dist.",
+  mutate(var2 = case_when(var2 == "fd_sampled" ~ "Func.Dist.",
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "MPD(trait)","MPD(time)"))%>%
-  mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
-  group_by(pct_coverage,Relative_Sigma,var2) %>%
-  summarize(mean_value = mean(value),
-            sd_value = sd(value)) %>%
+  #mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
+  group_by(pct_coverage,sigma,var2) %>%
+  summarize(mean_value = mean(value,na.rm=TRUE),
+            sd_value = sd(value,na.rm=TRUE)) %>%
   ggplot(mapping = aes(x = pct_coverage,
                        y = mean_value,
                        color = var2))+
@@ -667,8 +673,9 @@ sampling_density_output$out_cor %>%
               se = FALSE)+
   # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
   #               width = 1)+
-  facet_wrap(~Relative_Sigma,nrow=1)+
-  xlab("Overall Trait Coverage (%)")+
+  facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
+  #xlab("Overall Trait Coverage (%)")+
+  xlab("Overall Trait Completeness (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
                                 "MPD(trait)"= "skyblue",
@@ -677,6 +684,30 @@ sampling_density_output$out_cor %>%
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())
+
+
+combined_sampling_density_plot <- ggarrange(sampling_density_fu_plot,
+                                     sampling_density_fd_plot,
+                                     ncol = 2,
+                                     common.legend = FALSE,
+                                     legend = "bottom",
+                                     labels = c("A","B"))
+
+
+ggsave(filename = "figures/combined_sampling_density_plot.jpg",
+       plot = combined_sampling_density_plot,
+       height = 6,
+       width = 12,
+       units = "in",
+       dpi = 300)
+
+ggsave(filename = "figures/combined_sampling_density_plot.svg",
+       plot = combined_sampling_density_plot,
+       height = 6,
+       width = 12,
+       units = "in",
+       dpi = 300)
+
 
 ##############################################
 
