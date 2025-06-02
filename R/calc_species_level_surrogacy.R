@@ -24,11 +24,9 @@ species_pd_surrogacy_output <-
                                         trait_dir = "trait_data/output/unique_traits/mammals/",
                                         time_tree_dir = "phylogenies/mammal_trees.rds",
                                         trait_tree_dir = "phylogenies/output/unique_traits/mammals/",
-                                        #random_fd_file = "ms_output/surrogacy/random_fd",
-                                        #max_pd_time_file = "ms_output/surrogacy/max_pd_time",
-                                        #max_pd_trait_file = "ms_output/surrogacy/max_pd_trait",
-                                        #max_fd_file =  "ms_output/surrogacy/max_fd",
-                                        pct_iter = c(10,20,30,40,50,60,70,80,90,100)            )
+                                        output_base_dir = "surrogacy/mammals/unique/",
+                                        pct_iter = c(10,20,30,40,50,60,70,80,90,100),
+                                        overwrite = FALSE)
 
 
 pd_surrogacy_output$surrogacy_scores
@@ -43,10 +41,6 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          time_tree_dir = "phylogenies/mammal_trees.rds",
                                          trait_tree_dir = "phylogenies/output/unique_traits/mammals/",
                                          output_base_dir = "surrogacy/mammals/unique/",
-                                         #random_fd_file = "ms_output/surrogacy/random_fd",
-                                         #max_pd_time_file = "ms_output/surrogacy/max_pd_time",
-                                         #max_pd_trait_file = "ms_output/surrogacy/max_pd_trait",
-                                         #max_fd_file =  "ms_output/surrogacy/max_fd",
                                          pct_iter = c(10,20,30,40,50,60,70,80,90,100)){
 
   #cl <- makePSOCKcluster(2)
@@ -85,7 +79,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
           stop("update code below")
 
-          if(file.exists()){next}
+          if(file.exists() & !overwrite ){next}
 
           file.path(paste(output_base_dir,"random_fd",sep = ""),
                     paste("random_fd",i,".qz.parquet",sep = ""))
