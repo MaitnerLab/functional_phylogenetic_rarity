@@ -19,9 +19,7 @@ trait_phy <- global_list_pca$trait_phylo
 
 
 species_pd_surrogacy_output <-
-           calc_species_level_surrogacy(n_random_fd = 100,
-                                        n_max_pd_fd = 100,
-                                        trait_dir = "trait_data/output/unique_traits/mammals/",
+           calc_species_level_surrogacy(trait_dir = "trait_data/output/unique_traits/mammals/",
                                         time_tree_dir = "phylogenies/mammal_trees.rds",
                                         trait_tree_dir = "phylogenies/output/unique_traits/mammals/",
                                         output_base_dir = "surrogacy/mammals/unique/",
@@ -38,7 +36,7 @@ pd_surrogacy_output$surrogacy_scores
 calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          n_max_pd_fd = 100,
                                          trait_dir = "trait_data/output/unique_traits/mammals/",
-                                         time_tree_dir = "phylogenies/mammal_trees.rds",
+                                         time_trees = "phylogenies/mammal_trees.rds",
                                          trait_tree_dir = "phylogenies/output/unique_traits/mammals/",
                                          output_base_dir = "surrogacy/mammals/unique/",
                                          pct_iter = c(10,20,30,40,50,60,70,80,90,100)){
@@ -57,6 +55,8 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
   # load files
 
     trait_files <- list.files(trait_dir,pattern = ".rds",full.names = TRUE)
+    trait_trees <- list.files(trait_tree_dir,pattern = ".rds",full.names = TRUE)
+    time_trees <- readRDS(time_trees)
 
   #1, calculate FD accumulation using random draws
 
@@ -82,40 +82,62 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
              !overwrite ){return(invisible(NULL))}
 
 
-        random_fd_curve(traits,
+        random_fd_curve(traits_i,
                          output_dir = file.path(paste(output_base_dir,"random_fd",sep = "")),
                          base_file_name = paste("random_fd",i,sep = ""),
-                         pct_iter = seq(10,100,10))
+                         pct_iter = pct_iter)
 
 
 
       }
 
   #pick parms following Mazel et al. 2018
-  sample_parms <- matrix(data = rnorm(n = 2*n_max_pd_fd,
+
+  sample_parms <- matrix(data = rnorm(n = 2*length(trait_files),
                                       mean = 1,
                                       sd = .5),
-                         nrow = n_max_pd_fd,
+                         nrow = length(trait_files),
                          ncol = 2)
 
   #2, calculate FD maximum accumulation
+
+  source("R/maximum_fd_curve.R")
+
   max_fd_curves  <- foreach( i = 1:nrow(sample_parms),
                              .combine = rbind) %dopar% {
 
-    maximum_fd_curve(traits=traits,
-                     rep_number = i,
+      # Load traits i
+
+        traits_i <- readRDS(trait_files[i])
+
+      #Get iteration number
+
+        i <- readr::parse_number(basename(trait_files[i]))
+
+      # Check for existing file
+
+        if(file.exists(file.path(paste(output_base_dir,"random_fd",sep = ""),
+                                 paste("random_fd",i,".gz.parquet",sep = ""))) &
+           !overwrite ){return(invisible(NULL))}
+
+
+    maximum_fd_curve(traits = traits_i,
                      PenalK = sample_parms[i,1],
                      PenalY = sample_parms[i,2],
-                     file_name = max_fd_file,
+                     output_dir = file.path(paste(output_base_dir,"max_fd",sep = "")),
+                     base_file_name = paste("max_fd",i,sep = ""),
                      pct_iter = pct_iter)
 
-  }
+
+  } #end max fd fx
 
   #3, calculate PDtime max
 
   max_pd_time_curves  <- foreach( i = 1:nrow(sample_parms),
                                   .combine = rbind,
                                   .packages = "ape") %dopar% {
+
+
 
     maximum_pd_curve(tree = time_phy,
                      traits=traits,
