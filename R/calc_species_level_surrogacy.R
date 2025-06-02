@@ -77,13 +77,9 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
         # Check for existing file
 
-          stop("update code below")
-
-          if(file.exists() & !overwrite ){next}
-
-          file.path(paste(output_base_dir,"random_fd",sep = ""),
-                    paste("random_fd",i,".qz.parquet",sep = ""))
-
+          if(file.exists(file.path(paste(output_base_dir,"random_fd",sep = ""),
+                                   paste("random_fd",i,".gz.parquet",sep = ""))) &
+             !overwrite ){return(invisible(NULL))}
 
 
         random_fd_curve(traits,
