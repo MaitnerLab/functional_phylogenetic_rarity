@@ -81,6 +81,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                                    paste("random_fd",i,".gz.parquet",sep = ""))) &
              !overwrite ){return(invisible(NULL))}
 
+        # Calc surrogacy
 
         random_fd_curve(traits_i,
                          output_dir = file.path(paste(output_base_dir,"random_fd",sep = "")),
@@ -103,7 +104,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   source("R/maximum_fd_curve.R")
 
-  max_fd_curves  <- foreach( i = 1:nrow(sample_parms),
+  max_fd_curves  <- foreach( i = 1:length(trait_files),
                              .combine = rbind) %dopar% {
 
       # Load traits i
@@ -120,6 +121,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                                  paste("random_fd",i,".gz.parquet",sep = ""))) &
            !overwrite ){return(invisible(NULL))}
 
+      # Calc surrogacy
 
     maximum_fd_curve(traits = traits_i,
                      PenalK = sample_parms[i,1],
@@ -133,31 +135,83 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   #3, calculate PDtime max
 
-  max_pd_time_curves  <- foreach( i = 1:nrow(sample_parms),
+  source("R/maximum_pd_curve.R")
+
+  max_pd_time_curves  <- foreach( i = 1:length(trait_files),
                                   .combine = rbind,
                                   .packages = "ape") %dopar% {
 
 
+    # Load traits i
 
-    maximum_pd_curve(tree = time_phy,
-                     traits=traits,
-                     rep_number = i,
-                     file_name = max_pd_time_file,
+      traits_i <- readRDS(trait_files[i])
+
+    #Get iteration number
+
+      i <- readr::parse_number(basename(trait_files[i]))
+
+    # Load time tree i
+
+      time_phy_i <- time_phy[[i]]
+
+    # Check for existing file
+
+      if(file.exists(file.path(paste(output_base_dir,"random_fd",sep = ""),
+                               paste("random_fd",i,".gz.parquet",sep = ""))) &
+         !overwrite ){return(invisible(NULL))}
+
+    # Calc surrogacy
+
+    maximum_pd_curve(tree = time_phy_i,
+                     traits = traits_i,
+                     output_dir = file.path(paste(output_base_dir,"max_pd_time",sep = "")),
+                     base_file_name = paste("max_pd_time",i,sep = ""),
                      pct_iter = pct_iter)
 
   }
 
   #4 calculate PDtraits max
 
-  max_pd_trait_curves  <- foreach( i = 1:nrow(sample_parms),.combine = rbind,.packages = "ape") %dopar% {
+  max_pd_trait_curves  <- foreach( i = 1:length(trait_files),
+                                   .combine = rbind,
+                                   .packages = "ape") %dopar% {
 
-    maximum_pd_curve(tree = trait_phy,
-                     traits=traits,
-                     rep_number = i,
-                     file_name = max_pd_trait_file,
-                     pct_iter = pct_iter)
+    # Load traits i
+
+      traits_i <- readRDS(trait_files[i])
+
+    #Get iteration number
+
+      i <- readr::parse_number(basename(trait_files[i]))
+
+    # Load time tree i
+
+      trait_phy_i <- readRDS(trait_trees[i])
+
+    # Get trait phy iteration number
+
+      i_trait <- readr::parse_number(basename(trait_trees[i]))
+
+      if(i_trait != i){stop("Iteration mismatch between traits and trait trees")}
+
+    # Check for existing file
+
+      if(file.exists(file.path(paste(output_base_dir,"random_fd",sep = ""),
+                               paste("random_fd",i,".gz.parquet",sep = ""))) &
+         !overwrite ){return(invisible(NULL))}
+
+    # Calc surrogacy
+
+      maximum_pd_curve(tree = trait_phy_i,
+                       traits = traits_i,
+                       output_dir = file.path(paste(output_base_dir,"max_pd_trait",sep = "")),
+                       base_file_name = paste("max_pd_trait",i,sep = ""),
+                       pct_iter = pct_iter)
 
   }
+
+  stop("Brian: write code below here. Will need to calculate AUC scores for each metric/iteration combo")
+
 
   #5 calculate AUCs
 
