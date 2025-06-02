@@ -265,11 +265,11 @@
     xlab("Traits Measured (%)")+
     ylab("Correlation with Total Functional Distinctiveness")+
     scale_color_manual(values = c("Func.Dist."="hotpink",
-                                  "MPD(trait)"= "skyblue",
-                                  "MPD(time)" = "purple"))+
+                                  "MPD(trait)"= "deepskyblue3",
+                                  "MPD(time)" = "darkmagenta"))+
     scale_fill_manual(values = c("Func.Dist."="hotpink",
-                                 "MPD(trait)"= "skyblue",
-                                 "MPD(time)" = "purple"))+
+                                 "MPD(trait)"= "deepskyblue3",
+                                 "MPD(time)" = "darkmagenta"))+
     theme_bw()+
     scale_x_continuous(expand = c(0,0))+
     scale_y_continuous(expand = c(0,0))+
@@ -304,11 +304,11 @@
     xlab("Traits Measured (%)")+
     ylab("Correlation with Total Functional Distinctiveness")+
     scale_color_manual(values = c("Func.Dist."="hotpink",
-                                  "MPD(trait)"= "skyblue",
-                                  "MPD(time)" = "purple"))+
+                                  "MPD(trait)"= "deepskyblue3",
+                                  "MPD(time)" = "darkmagenta"))+
     scale_fill_manual(values = c("Func.Dist."="hotpink",
-                                 "MPD(trait)"= "skyblue",
-                                 "MPD(time)" = "purple"))+
+                                 "MPD(trait)"= "deepskyblue3",
+                                 "MPD(time)" = "darkmagenta"))+
     theme_bw()+
     scale_x_continuous(expand = c(0,0))+
     scale_y_continuous(expand = c(0,0))+
@@ -344,11 +344,11 @@
     xlab("Traits Measured (%)")+
     ylab("Correlation with Total Functional Distinctiveness")+
     scale_color_manual(values = c("Func.Dist."="hotpink",
-                                  "MPD(trait)"= "skyblue",
-                                  "MPD(time)" = "purple"))+
+                                  "MPD(trait)"= "deepskyblue3",
+                                  "MPD(time)" = "darkmagenta"))+
     scale_fill_manual(values = c("Func.Dist."="hotpink",
-                                 "MPD(trait)"= "skyblue",
-                                 "MPD(time)" = "purple"))+
+                                 "MPD(trait)"= "deepskyblue3",
+                                 "MPD(time)" = "darkmagenta"))+
     theme_bw()+
     scale_x_continuous(expand = c(0,0))+
     scale_y_continuous(expand = c(0,0))+
@@ -441,11 +441,11 @@ test<-data.frame(n_traits_output_100k$out_cor,
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
     scale_fill_manual(values = c("Func.Dist."="hotpink",
-                                  "MPD(trait)"= "skyblue",
-                                  "MPD(time)" = "purple"))+
+                                  "MPD(trait)"= "deepskyblue3",
+                                  "MPD(time)" = "darkmagenta"))+
 
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
@@ -565,11 +565,11 @@ test<-data.frame(n_traits_output_100k$out_cor,
   xlab("Traits Measured (%)")+
   ylab("Correlation with Sampled Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
     scale_fill_manual(values = c("Func.Dist."="hotpink",
-                                  "MPD(trait)"= "skyblue",
-                                  "MPD(time)" = "purple"))+
+                                  "MPD(trait)"= "deepskyblue3",
+                                  "MPD(time)" = "darkmagenta"))+
 
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
@@ -612,7 +612,7 @@ test<-data.frame(n_traits_output_100k$out_cor,
 ########################################
 
 
-  # Simulate sampling trait observation density (eg. sampling among trait x species, not just by traits)
+  # Simulate sampling trait observation density (e.g., sampling among trait x species, not just by traits)
 
   # Sim 2
 
@@ -644,13 +644,14 @@ if(!file.exists("simulation_outputs/sampling_density_output.RDS")){
 sampling_density_fu_plot <-
 sampling_density_output$out_cor %>%
   filter(var1 == "fu_all",
-         var2 %in% c("fu_sampled",
-           "ed_time","ed_trait")) %>%
-  mutate(pct_coverage = trait_coverage_pct)%>%
+         var2 %in% c("fu_sampled","ed_time","ed_trait","nnd_time","nnd_trait")) %>%
   mutate(var2 = case_when(var2 == "fu_sampled" ~ "Func.Uniq.",
                           var2 == "ed_time" ~ "ED(time)",
-                          var2 == "ed_trait" ~ "ED(trait)"))%>%
-  mutate(var2 = fct_relevel(var2, "ED(trait)","ED(time)"))%>%
+                          var2 == "ed_trait" ~ "ED(trait)",
+                          var2 == "nnd_time" ~ "NND(time)",
+                          var2 == "nnd_trait" ~ "NND(trait)"))%>%
+  mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
+  mutate(pct_coverage = trait_coverage_pct)%>%
   #mutate(Relative_Sigma = (sigma*1000)/0.1)%>%
   group_by(pct_coverage,sigma,var2) %>%
   summarize(mean_value = mean(value,na.rm=TRUE),
@@ -663,15 +664,24 @@ sampling_density_output$out_cor %>%
   #             se = FALSE)+
   geom_smooth(method = "loess",
               se = FALSE)+
-
-  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-  #               width = 1)+
+  # geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+  #                           ymax=mean_value+sd_value,
+  #                           fill=var2),
+  #             alpha = 0.3,
+  #             color=NA)+
   facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Overall Trait Completeness (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
   scale_color_manual(values = c("Func.Uniq."="hotpink",
+                                "NND(trait)"="deepskyblue3",
                                 "ED(trait)"= "skyblue",
+                                "NND(time)" ="darkmagenta",
                                 "ED(time)" = "purple"))+
+  scale_fill_manual(values = c("Func.Uniq."="hotpink",
+                               "NND(trait)"= "deepskyblue3",
+                               "ED(trait)"= "skyblue",
+                               "NND(time)" ="darkmagenta",
+                               "ED(time)" = "purple"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -698,15 +708,22 @@ sampling_density_output$out_cor %>%
   geom_point()+
   geom_smooth(method = "loess",
               se = FALSE)+
-  # geom_errorbar(mapping = aes(ymin = mean_value-sd_value,ymax=mean_value+sd_value),
-  #               width = 1)+
+  # geom_ribbon(mapping = aes(ymin = mean_value-sd_value,
+  #                           ymax=mean_value+sd_value,
+  #                           fill=var2),
+  #             alpha = 0.3,
+  #             color=NA)+
   facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   #xlab("Overall Trait Coverage (%)")+
   xlab("Overall Trait Completeness (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
+  scale_fill_manual(values = c("Func.Dist."="hotpink",
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -794,6 +811,7 @@ phy_scale_output$out_cor %>%
                           var2 == "mpd_time" ~ "MPD(time)",
                           var2 == "mpd_trait" ~ "MPD(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "MPD(trait)","MPD(time)"))%>%
+  mutate(pct_spp_measured = round(pct_spp_measured))%>%
   group_by(pct_spp_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -812,8 +830,8 @@ phy_scale_output$out_cor %>%
   xlab("Clade Size (%)")+
   ylab("Correlation with Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -830,6 +848,7 @@ phy_scale_output$out_cor %>%
                           var2 == "nnd_time" ~ "NND(time)",
                           var2 == "nnd_trait" ~ "NND(trait)"))%>%
   mutate(var2 = fct_relevel(var2, "Func.Uniq.","NND(trait)","ED(trait)","NND(time)","ED(time)"))%>%
+  mutate(pct_spp_measured = round(pct_spp_measured))%>%
   group_by(pct_spp_measured,sigma,var2) %>%
   summarize(mean_value = mean(value),
             sd_value = sd(value)) %>%
@@ -908,8 +927,8 @@ phy_scale_output$out_cor %>%
   xlab("Clade Age (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -1239,11 +1258,6 @@ n20_plot <-
   theme(legend.title = element_blank())+
   ggtitle("20 Traits")
 
-n5_plot
-n10_plot
-n15_plot
-n20_plot
-
 n5_fd_plot <-
   n_traits_output_5_traits$out_cor %>%
   #filter(sigma <= 0.005)%>%
@@ -1272,11 +1286,11 @@ n5_fd_plot <-
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   scale_fill_manual(values = c("Func.Dist."="hotpink",
-                               "MPD(trait)"= "skyblue",
-                               "MPD(time)" = "purple"))+
+                               "MPD(trait)"= "deepskyblue3",
+                               "MPD(time)" = "darkmagenta"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -1311,11 +1325,11 @@ n10_fd_plot <-
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   scale_fill_manual(values = c("Func.Dist."="hotpink",
-                               "MPD(trait)"= "skyblue",
-                               "MPD(time)" = "purple"))+
+                               "MPD(trait)"= "deepskyblue3",
+                               "MPD(time)" = "darkmagenta"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -1350,11 +1364,11 @@ n15_fd_plot <-
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   scale_fill_manual(values = c("Func.Dist."="hotpink",
-                               "MPD(trait)"= "skyblue",
-                               "MPD(time)" = "purple"))+
+                               "MPD(trait)"= "deepskyblue3",
+                               "MPD(time)" = "darkmagenta"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
@@ -1389,28 +1403,17 @@ n20_fd_plot <-
   xlab("Traits Measured (%)")+
   ylab("Correlation with Total Functional Distinctiveness")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   scale_fill_manual(values = c("Func.Dist."="hotpink",
-                               "MPD(trait)"= "skyblue",
-                               "MPD(time)" = "purple"))+
+                               "MPD(trait)"= "deepskyblue3",
+                               "MPD(time)" = "darkmagenta"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
   scale_y_continuous(expand = c(0,0))+
   theme(legend.title = element_blank())+
   ggtitle("20 Traits")
 
-
-n5_fd_plot
-n10_fd_plot
-n15_fd_plot
-n20_fd_plot
-
-
-n5_plot
-n10_plot
-n15_plot
-n20_plot
 
 
 # bump plots
@@ -1661,8 +1664,8 @@ bump5_mpd <-
   xlab("Traits Measured (%)")+
   ylab("Relative Rank")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   scale_y_reverse()+
   ggtitle("5 Traits")
 
@@ -1698,8 +1701,8 @@ bump10_mpd <-
   xlab("Traits Measured (%)")+
   ylab("Relative Rank")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   scale_y_reverse()+
   ggtitle("10 Traits")
 
@@ -1735,8 +1738,8 @@ bump15_mpd <-
   xlab("Traits Measured (%)")+
   ylab("Relative Rank")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   scale_y_reverse()+
   ggtitle("15 Traits")
 
@@ -1772,8 +1775,8 @@ bump20_mpd <-
   xlab("Traits Measured (%)")+
   ylab("Relative Rank")+
   scale_color_manual(values = c("Func.Dist."="hotpink",
-                                "MPD(trait)"= "skyblue",
-                                "MPD(time)" = "purple"))+
+                                "MPD(trait)"= "deepskyblue3",
+                                "MPD(time)" = "darkmagenta"))+
   scale_y_reverse()+
   ggtitle("20 Traits")
 
@@ -1808,8 +1811,6 @@ combined_bump_mpd_plot <- ggarrange(bump5_mpd+
                                 common.legend = TRUE,
                                 legend = "bottom",labels = c("A","B","C","D"))
 
-
-combined_bump_mpd_plot
 
 ggsave(filename = "figures/combined_bump_mpd_plot.jpg",
        plot = combined_bump_mpd_plot,
