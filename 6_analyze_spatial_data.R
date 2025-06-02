@@ -164,6 +164,34 @@ mammal_rank_corrs_spearman <- mammal_ranks %>%
   dplyr::select(-cell)%>%
   cor(use = "complete.obs",method = "spearman")
 
+write.csv(x = mammal_rank_corrs_spearman,
+          file = "tables/spatial_metric_correlations_mammals.csv",
+          row.names = FALSE)
+
+bird_ranks<-  birds_unique %>%
+  select(cell,richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
+  pivot_longer(cols = 2:5,names_to = "metric") %>%
+  group_by(metric)%>%
+  arrange(-value)%>%
+  mutate(rank = row_number())%>%
+  group_by(cell)%>%
+  select(cell,metric,rank)%>%
+  pivot_wider(names_from = "metric",values_from = "rank")%>%
+  ungroup()
+
+
+bird_rank_corrs_kendall <- bird_ranks %>%
+  select(-cell)%>%
+  cor(use = "complete.obs",method = "kendall")
+
+
+bird_rank_corrs_spearman <- bird_ranks %>%
+  dplyr::select(-cell)%>%
+  cor(use = "complete.obs",method = "spearman")
+
+write.csv(x = bird_rank_corrs_spearman,
+          file = "tables/spatial_metric_correlations_birds.csv",
+          row.names = FALSE)
 
 
 # mammals - time vs trait vs function rasters
