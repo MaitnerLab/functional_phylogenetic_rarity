@@ -12,6 +12,7 @@ global_list_pca <- readRDS(file = "C:/Users/Brian Maitner/Desktop/current_projec
 
 traits <- global_list_pca$traits_recon
 time_phy <- global_list_pca$time_phylo
+#Tree <- time_phy
 trait_phy <- global_list_pca$trait_phylo
 
 species_pd_surrogacy_output <-
@@ -137,44 +138,44 @@ calc_species_level_surrogacy <- function(n_random_fd=100,
 
   #3, calculate PD max
 
-  maximum_pd_curve <- function(tree, traits, rep_number,file_name=NULL,pct_iter){
-    source("https://raw.githubusercontent.com/FloMazel/FD_PD_Max/master/FD_PD_Max_Functions")
-
-    robust_convhulln<-function(matrix){
-
-      tryCatch(expr = geometry::convhulln(p = matrix,options = "FA")$vol,
-               warning = function(w){print("something broke")},
-               error = function(e) {0 }
-      )
-    }
-
-
-    max_pd <- matrix(nrow = length(pct_iter),ncol = 3)
-    max_pd <- as.data.frame(max_pd)
-    colnames(max_pd) <- c("n_species","rep","FD")
-    max_pd$n_species <-  round((pct_iter*.01)*nrow(traits))
-    max_pd$rep <- rep_number
-
-    for(f in max_pd$n_species){
-      #print(f)
-
-      #select species
-      #greedyfd breaks when given k = all species, so ifelse workaround here
-      if(f == nrow(traits)){
-        greedy_mmd_out <- tree$tip.label
-      }else{  greedy_mmd_out <- GreedyMMD(Tree = tree,k = f  ) }
-
-      try(max_pd$FD[which(max_pd$n_species==f)] <- robust_convhulln(matrix = traits[which(rownames(traits) %in% greedy_mmd_out),]) )
-      #max_pd$FD[which(max_pd$n_species==f)]<-length(greedy_mmd_out)
-
-
-    }
-
-    if(!is.null(file_name)){saveRDS(object = max_pd,file =   paste(file_name,rep_number,".RDS",sep = "")  )}
-
-    return(max_pd)
-
-  }
+  # maximum_pd_curve <- function(tree, traits, rep_number,file_name=NULL,pct_iter){
+  #   source("https://raw.githubusercontent.com/FloMazel/FD_PD_Max/master/FD_PD_Max_Functions")
+  #
+  #   robust_convhulln<-function(matrix){
+  #
+  #     tryCatch(expr = geometry::convhulln(p = matrix,options = "FA")$vol,
+  #              warning = function(w){print("something broke")},
+  #              error = function(e) {0 }
+  #     )
+  #   }
+  #
+  #
+  #   max_pd <- matrix(nrow = length(pct_iter),ncol = 3)
+  #   max_pd <- as.data.frame(max_pd)
+  #   colnames(max_pd) <- c("n_species","rep","FD")
+  #   max_pd$n_species <-  round((pct_iter*.01)*nrow(traits))
+  #   max_pd$rep <- rep_number
+  #
+  #   for(f in max_pd$n_species){
+  #     #print(f)
+  #
+  #     #select species
+  #     #greedyfd breaks when given k = all species, so ifelse workaround here
+  #     if(f == nrow(traits)){
+  #       greedy_mmd_out <- tree$tip.label
+  #     }else{  greedy_mmd_out <- GreedyMMD(Tree = tree,k = f  ) }
+  #
+  #     try(max_pd$FD[which(max_pd$n_species==f)] <- robust_convhulln(matrix = traits[which(rownames(traits) %in% greedy_mmd_out),]) )
+  #     #max_pd$FD[which(max_pd$n_species==f)]<-length(greedy_mmd_out)
+  #
+  #
+  #   }
+  #
+  #   if(!is.null(file_name)){saveRDS(object = max_pd,file =   paste(file_name,rep_number,".RDS",sep = "")  )}
+  #
+  #   return(max_pd)
+  #
+  # }
 
   #################################
 

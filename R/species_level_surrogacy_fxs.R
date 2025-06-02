@@ -9,15 +9,9 @@ library(arrow)
 
   source("https://raw.githubusercontent.com/FloMazel/FD_PD_Max/master/FD_PD_Max_Functions")
 
-# Function to avoid convhull errors
+# Robust convhull
 
-  robust_convhulln<-function(matrix){
-
-    tryCatch(expr = geometry::convhulln(p = matrix,options = "FA")$vol,
-             warning = function(w){print("something broke")},
-             error = function(e) {0 }
-    )
-  }
+  source("R/robust_convhulln.R")
 
 # Function to generate a random FD curve
 

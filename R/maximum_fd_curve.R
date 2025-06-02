@@ -57,6 +57,12 @@ maximum_fd_curve <- function(traits,
     }
 
 
+    if(f > 1 & spp_to_sample == nrow(traits)){
+
+      greedy_fd_out <- rownames(traits)
+
+    }
+
     random_fd$FD[f] <- robust_convhulln(matrix = traits[greedy_fd_out,])
 
   } #End F loop
