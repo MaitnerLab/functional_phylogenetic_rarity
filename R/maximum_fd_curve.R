@@ -63,7 +63,7 @@ maximum_fd_curve <- function(traits,
 
     }
 
-    random_fd$FD[f] <- robust_convhulln(matrix = traits[greedy_fd_out,])
+    max_fd$FD[f] <- robust_convhulln(matrix = traits[greedy_fd_out,])
 
   } #End F loop
 

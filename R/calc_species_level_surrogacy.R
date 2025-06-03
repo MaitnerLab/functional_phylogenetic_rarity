@@ -39,10 +39,11 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          time_trees = "phylogenies/mammal_trees.rds",
                                          trait_tree_dir = "phylogenies/output/unique_traits/mammals/",
                                          output_base_dir = "surrogacy/mammals/unique/",
+                                         ncores = 2,
                                          pct_iter = c(10,20,30,40,50,60,70,80,90,100)){
 
-  #cl <- makePSOCKcluster(2)
-  cl <- makePSOCKcluster( detectCores()-1 )
+  cl <- makePSOCKcluster(ncores)
+  #cl <- makePSOCKcluster( detectCores()-1 )
   registerDoParallel(cl)
 
   # Load needed fxs
@@ -60,6 +61,12 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   #1, calculate FD accumulation using random draws
 
+      # Check for dir
+
+        if(!dir.exists(file.path(output_base_dir,"random_fd"))){
+          dir.create(file.path(output_base_dir,"random_fd"))
+        }
+
       random_fd_curves  <- foreach(i=1:length(trait_files),
                                    .combine = rbind) %dopar% {
 
@@ -75,16 +82,17 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
           i <- readr::parse_number(basename(trait_files[i]))
 
+
         # Check for existing file
 
-          if(file.exists(file.path(paste(output_base_dir,"random_fd",sep = ""),
+          if(file.exists(file.path(output_base_dir,"random_fd",
                                    paste("random_fd",i,".gz.parquet",sep = ""))) &
              !overwrite ){return(invisible(NULL))}
 
         # Calc surrogacy
 
         random_fd_curve(traits_i,
-                         output_dir = file.path(paste(output_base_dir,"random_fd",sep = "")),
+                         output_dir = file.path(output_base_dir,"random_fd"),
                          base_file_name = paste("random_fd",i,sep = ""),
                          pct_iter = pct_iter)
 
@@ -104,6 +112,13 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   source("R/maximum_fd_curve.R")
 
+  # Check for dir
+
+  if(!dir.exists(file.path(output_base_dir,"max_fd"))){
+    dir.create(file.path(output_base_dir,"max_fd"))
+  }
+
+
   max_fd_curves  <- foreach( i = 1:length(trait_files),
                              .combine = rbind) %dopar% {
 
@@ -117,8 +132,8 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
       # Check for existing file
 
-        if(file.exists(file.path(paste(output_base_dir,"random_fd",sep = ""),
-                                 paste("random_fd",i,".gz.parquet",sep = ""))) &
+        if(file.exists(file.path(output_base_dir,"max_fd",
+                                 paste("max_fd",i,".gz.parquet",sep = ""))) &
            !overwrite ){return(invisible(NULL))}
 
       # Calc surrogacy
@@ -126,9 +141,11 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
     maximum_fd_curve(traits = traits_i,
                      PenalK = sample_parms[i,1],
                      PenalY = sample_parms[i,2],
-                     output_dir = file.path(paste(output_base_dir,"max_fd",sep = "")),
+                     output_dir = file.path(output_base_dir,"max_fd"),
                      base_file_name = paste("max_fd",i,sep = ""),
                      pct_iter = pct_iter)
+
+    return(invisible(NULL))
 
 
   } #end max fd fx
@@ -136,6 +153,13 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
   #3, calculate PDtime max
 
   source("R/maximum_pd_curve.R")
+
+  # Check for dir
+
+  if(!dir.exists(file.path(output_base_dir,"max_pd_time"))){
+    dir.create(file.path(output_base_dir,"max_pd_time"))
+  }
+
 
   max_pd_time_curves  <- foreach( i = 1:length(trait_files),
                                   .combine = rbind,
@@ -156,21 +180,30 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
     # Check for existing file
 
-      if(file.exists(file.path(paste(output_base_dir,"random_fd",sep = ""),
-                               paste("random_fd",i,".gz.parquet",sep = ""))) &
+      if(file.exists(file.path(output_base_dir,"max_pd_time",
+                               paste("max_pd_time",i,".gz.parquet",sep = ""))) &
          !overwrite ){return(invisible(NULL))}
 
     # Calc surrogacy
 
     maximum_pd_curve(tree = time_phy_i,
                      traits = traits_i,
-                     output_dir = file.path(paste(output_base_dir,"max_pd_time",sep = "")),
+                     output_dir = file.path(output_base_dir,"max_pd_time"),
                      base_file_name = paste("max_pd_time",i,sep = ""),
                      pct_iter = pct_iter)
+
+    return(invisible(NULL))
 
   }
 
   #4 calculate PDtraits max
+
+  # Check for dir
+
+  if(!dir.exists(file.path(output_base_dir,"max_pd_trait"))){
+    dir.create(file.path(output_base_dir,"max_pd_trait"))
+  }
+
 
   max_pd_trait_curves  <- foreach( i = 1:length(trait_files),
                                    .combine = rbind,
@@ -196,7 +229,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
     # Check for existing file
 
-      if(file.exists(file.path(paste(output_base_dir,"random_fd",sep = ""),
+      if(file.exists(file.path(output_base_dir,"random_fd",
                                paste("random_fd",i,".gz.parquet",sep = ""))) &
          !overwrite ){return(invisible(NULL))}
 
@@ -204,9 +237,11 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
       maximum_pd_curve(tree = trait_phy_i,
                        traits = traits_i,
-                       output_dir = file.path(paste(output_base_dir,"max_pd_trait",sep = "")),
+                       output_dir = file.path(output_base_dir,"max_pd_trait"),
                        base_file_name = paste("max_pd_trait",i,sep = ""),
                        pct_iter = pct_iter)
+
+      return(invisible(NULL))
 
   }
 
