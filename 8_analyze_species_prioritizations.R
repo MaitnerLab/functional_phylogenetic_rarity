@@ -6,8 +6,6 @@
 
     mammals_shared <- arrow::open_dataset("novelty_data/output/shared_traits/mammals/")
 
-
-
     mammal_novelty_shared <-
     mammals_shared %>%
       group_by(species)%>%
