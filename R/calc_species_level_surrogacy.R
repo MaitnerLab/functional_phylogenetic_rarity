@@ -88,7 +88,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                          base_file_name = paste("random_fd",i,sep = ""),
                          pct_iter = pct_iter)
 
-
+        return(invisible(NULL))
 
       }
 
