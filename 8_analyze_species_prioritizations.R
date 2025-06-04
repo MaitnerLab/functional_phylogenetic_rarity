@@ -1,5 +1,7 @@
 # analyze species priorities
 
+library(ggplot2)
+
 # shared traits
 
   # mammals
@@ -158,8 +160,9 @@
       arrange(-fd_mean) %>%
       mutate(fd_rank = row_number())
 
-
+  # Check out correlations
     cor(mammal_novelty_unique[2:9])
+
     cor(mammal_novelty_unique[18:25],
         method = "spearman")
 
@@ -172,6 +175,17 @@
               file = "tables/mammal_novelty_unique_correlations_ranks.csv",
               row.names = TRUE)
 
+  # Check out SDs
+
+    source("R/get_rank_variation.R")
+
+    mammal_unique_sd <- get_rank_variation("novelty_data/output/shared_traits/mammals/")
+
+
+
+
+
+  # Visualize Correlations
 
     mammal_FU_vs_ED_time <- ggplot(data = mammal_novelty_unique,
                                  mapping = aes(x=ed_time_rank,
