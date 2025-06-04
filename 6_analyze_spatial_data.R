@@ -272,7 +272,7 @@ write.csv(x = bird_rank_corrs_spearman,
     ggtitle("Mammals")
 
 
-  mammal_pd_fd_diff_unique_plot <- ggplot()+
+  mammal_pd_fr_diff_unique_plot <- ggplot()+
     geom_spatraster(data = mammals_fd_unique_traits_mean %>%
                       scale(center = FALSE) -
                       mammals_pd_unique_trait_mean %>%
@@ -283,7 +283,7 @@ write.csv(x = bird_rank_corrs_spearman,
                          low = "deepskyblue3",
                          midpoint = 0,
                          na.value = "transparent",
-                         name = bquote(FD - PD[trait]))+
+                         name = bquote(FRic - PD[trait]))+
     geom_sf(data = land,
             color="black",
             fill="transparent")+
@@ -291,21 +291,9 @@ write.csv(x = bird_rank_corrs_spearman,
     ggtitle("Mammals")
 
 
-  mammal_pd_fd_diff_unique_plot <- ggplot()+
-    geom_spatraster(data = mammals_fd_unique_traits_mean %>%
-                      scale(center = FALSE)-mammals_pd_unique_trait_mean %>%
-                      scale(center = FALSE),na.rm = TRUE)+
-    scale_fill_viridis_c(na.value = "transparent")+
-    geom_sf()+
-    theme_bw()+
-    ggtitle("Mammal FD time - PD trait")+
-    scale_fill_continuous_diverging(na.value = "transparent",
-                                    palette="tropic")
-
-
   # birds - time vs trait vs function rasters
 
-  bird_fd_plot <- ggplot()+
+  bird_fr_plot <- ggplot()+
     geom_spatraster(data = birds_fd_unique_traits_mean %>%
                       scale(center = FALSE),na.rm = TRUE)+
     scale_fill_viridis_c(na.value = "transparent")+
@@ -367,7 +355,7 @@ write.csv(x = bird_rank_corrs_spearman,
     # +scale_fill_continuous_diverging(na.value = "transparent",
     #                                 palette="tropic")
 
-  bird_pd_fd_diff_unique_plot <- ggplot()+
+  bird_pd_fr_diff_unique_plot <- ggplot()+
     geom_spatraster(data = birds_fd_unique_traits_mean %>%
                       scale(center = FALSE) -
                       birds_pd_unique_trait_mean %>%
@@ -378,30 +366,13 @@ write.csv(x = bird_rank_corrs_spearman,
                          low = "deepskyblue3",
                          midpoint = 0,
                          na.value = "transparent",
-                         name = bquote("FD - PD"[trait]))+
+                         name = bquote("FRic - PD"[trait]))+
     geom_sf(data = land,
             color="black",
             fill="transparent")+
     theme_bw()+
     ggtitle("Birds")
 
-
-  ggplot()+
-    geom_spatraster(data = birds_fd_unique_traits_mean %>%
-                      scale(center = FALSE) -
-                      birds_pd_unique_trait_mean %>%
-                      scale(center = FALSE),
-                    na.rm = TRUE)+
-    ggtitle(bquote("Birds: FD vs. PD"[trait]))+
-    scale_fill_gradient2(high = "hotpink",
-                         mid = "white",
-                         low = "deepskyblue3",
-                         midpoint = 0,
-                         na.value = "transparent",
-                         name = bquote(PD[time] - PD[trait]))
-
-
-  bquote("FD vs PD"[trait]~"B")
 
   # Birds and mammals
 
@@ -419,7 +390,6 @@ write.csv(x = bird_rank_corrs_spearman,
 
 
 
-  mammal_pd_unique_trait_mean_plot
   bm_pd_time<- ggarrange(mammal_pd_time_mean_plot,
                          bird_pd_time_plot,
                          common.legend = TRUE,
@@ -458,19 +428,42 @@ write.csv(x = bird_rank_corrs_spearman,
   # Combined Comparison Plot
 
 
-  combined_pd_fd_diff <-
-  ggarrange(bird_pd_fd_diff_unique_plot,
-            mammal_pd_fd_diff_unique_plot,
-            ncol = 1,
-            legend = "bottom",
-            common.legend = TRUE)
-
   combined_pd_diff <-
-  ggarrange(bird_pd_diff_unique_plot,
-            mammal_pd_diff_unique_plot,
+    ggarrange(bird_pd_diff_unique_plot,
+              mammal_pd_diff_unique_plot,
+              ncol = 1,
+              legend = "bottom",
+              common.legend = TRUE,
+              labels = c("A","C"))
+
+
+  combined_pd_fr_diff <-
+  ggarrange(bird_pd_fr_diff_unique_plot,
+            mammal_pd_fr_diff_unique_plot,
             ncol = 1,
             legend = "bottom",
-            common.legend = TRUE)
+            common.legend = TRUE,
+            labels = c("B","D"))
+
+
+  combined_diffs_plot <-
+    ggarrange(combined_pd_diff,
+              combined_pd_fr_diff,
+              nrow = 1)
+
+  ggsave(plot = combined_diffs_plot,
+         filename = "figures/pdtime_vs_pdtrait_vs_fric.jpg",
+         width = 10,
+         height = 8,
+         dpi = 300,
+         units = "in")
+
+  ggsave(plot = combined_diffs_plot,
+         filename = "figures/pdtime_vs_pdtrait_vs_fric.svg",
+         width = 10,
+         height = 8,
+         dpi = 300,
+         units = "in")
 
 
 
