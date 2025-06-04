@@ -7,16 +7,6 @@ library(foreach)
 library(doParallel)
 library(ape)
 
-global_list_pca <- readRDS(file = "C:/Users/Brian Maitner/Desktop/current_projects/Trait_branches/data/global_list_ttol.rds")
-
-
-traits <- global_list_pca$traits_recon
-time_phy <- global_list_pca$time_phylo
-#Tree <- time_phy
-trait_phy <- global_list_pca$trait_phylo
-
-
-
 
 species_pd_surrogacy_output <-
            calc_species_level_surrogacy(trait_dir = "trait_data/output/unique_traits/mammals/",
@@ -176,7 +166,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
     # Load time tree i
 
-      time_phy_i <- time_phy[[i]]
+      time_phy_i <- time_trees[[i]]
 
     # Check for existing file
 
