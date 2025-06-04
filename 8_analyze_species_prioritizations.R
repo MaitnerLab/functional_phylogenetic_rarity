@@ -175,6 +175,9 @@ library(ggplot2)
               file = "tables/mammal_novelty_unique_correlations_ranks.csv",
               row.names = TRUE)
 
+    write.csv(x = mammal_novelty_unique,
+              file = "tables/mean_mammal_novelty.csv")
+
   # Check out SDs
 
     source("R/get_rank_variation.R")
@@ -342,6 +345,10 @@ library(ggplot2)
               file = "tables/bird_novelty_unique_correlations_ranks.csv",
               row.names = TRUE)
 
+    write.csv(x = bird_novelty_unique,
+              file = "tables/mean_bird_novelty.csv")
+
+
     # Check out SDs
 
       source("R/get_rank_variation.R")
@@ -445,6 +452,143 @@ library(ggplot2)
            width = 4,height = 4,units = "in",
            dpi = 600)
 
+################################################################################
+
+    # FD/FU correlations, but limited to only complete cases
+
+      # Mammals
+
+      mammal_novelty_unique_complete_cases <-
+        mammals_unique %>%
+        collect() %>%
+        filter(species %in% (readRDS(file = "trait_data/unique_traits/mammals.rds")%>%
+                 na.omit()%>%
+                 pull(scientific_name)%>%
+                 gsub(pattern = " ",replacement="_")))%>%
+        group_by(species) %>%
+        summarise(ed_trait_mean = mean(ed_trait),
+                  ed_time_mean = mean(ed_time),
+                  nnd_trait_mean = mean(nnd_trait),
+                  nnd_time_mean = mean(nnd_time),
+                  mpd_trait_mean = mean(mpd_trait),
+                  mpd_time_mean = mean(mpd_time),
+                  fu_mean = mean(fu),
+                  fd_mean = mean(fd),
+                  ed_trait_sd = sd(ed_trait),
+                  ed_time_sd = sd(ed_time),
+                  nnd_trait_sd = sd(nnd_trait),
+                  nnd_time_sd = sd(nnd_time),
+                  mpd_trait_sd = sd(mpd_trait),
+                  mpd_time_sd = sd(mpd_time),
+                  fu_sd = sd(fu),
+                  fd_sd = sd(fd))%>%
+        arrange(-ed_trait_mean) %>%
+        mutate(ed_trait_rank = row_number())%>%
+
+        arrange(-ed_time_mean) %>%
+        mutate(ed_time_rank = row_number())%>%
+
+        arrange(-nnd_trait_mean) %>%
+        mutate(nnd_trait_rank = row_number())%>%
+
+        arrange(-nnd_time_mean) %>%
+        mutate(nnd_time_rank = row_number())%>%
+
+        arrange(-mpd_trait_mean) %>%
+        mutate(mpd_trait_rank = row_number())%>%
+
+        arrange(-mpd_time_mean) %>%
+        mutate(mpd_time_rank = row_number())%>%
+
+        arrange(-fu_mean) %>%
+        mutate(fu_rank = row_number())%>%
+
+        arrange(-fd_mean) %>%
+        mutate(fd_rank = row_number())
+
+      # Check out correlations
+      cor(mammal_novelty_unique_complete_cases[2:9])
+
+      cor(mammal_novelty_unique_complete_cases[18:25],
+          method = "spearman")
+
+      write.csv(x = cor(mammal_novelty_unique_complete_cases[2:9])%>% round(4),
+                file = "tables/mammal_novelty_unique_correlations_complete_cases.csv",
+                row.names = TRUE)
+
+      write.csv(x =   cor(mammal_novelty_unique_complete_cases[18:25],
+                          method = "spearman")%>% round(4),
+                file = "tables/mammal_novelty_unique_correlations_ranks_complete_cases.csv",
+                row.names = TRUE)
+
+      # Birds
+
+      bird_novelty_unique_complete_cases <-
+        birds_unique %>%
+        collect() %>%
+        filter(species %in% (readRDS(file = "trait_data/unique_traits/birds.rds")%>%
+                               na.omit()%>%
+                               pull(scientific_name)%>%
+                               gsub(pattern = " ",replacement="_")))%>%
+        group_by(species) %>%
+        summarise(ed_trait_mean = mean(ed_trait),
+                  ed_time_mean = mean(ed_time),
+                  nnd_trait_mean = mean(nnd_trait),
+                  nnd_time_mean = mean(nnd_time),
+                  mpd_trait_mean = mean(mpd_trait),
+                  mpd_time_mean = mean(mpd_time),
+                  fu_mean = mean(fu),
+                  fd_mean = mean(fd),
+                  ed_trait_sd = sd(ed_trait),
+                  ed_time_sd = sd(ed_time),
+                  nnd_trait_sd = sd(nnd_trait),
+                  nnd_time_sd = sd(nnd_time),
+                  mpd_trait_sd = sd(mpd_trait),
+                  mpd_time_sd = sd(mpd_time),
+                  fu_sd = sd(fu),
+                  fd_sd = sd(fd))%>%
+        arrange(-ed_trait_mean) %>%
+        mutate(ed_trait_rank = row_number())%>%
+
+        arrange(-ed_time_mean) %>%
+        mutate(ed_time_rank = row_number())%>%
+
+        arrange(-nnd_trait_mean) %>%
+        mutate(nnd_trait_rank = row_number())%>%
+
+        arrange(-nnd_time_mean) %>%
+        mutate(nnd_time_rank = row_number())%>%
+
+        arrange(-mpd_trait_mean) %>%
+        mutate(mpd_trait_rank = row_number())%>%
+
+        arrange(-mpd_time_mean) %>%
+        mutate(mpd_time_rank = row_number())%>%
+
+        arrange(-fu_mean) %>%
+        mutate(fu_rank = row_number())%>%
+
+        arrange(-fd_mean) %>%
+        mutate(fd_rank = row_number())
+
+      # Check out correlations
+      cor(bird_novelty_unique_complete_cases[2:9])
+
+      cor(bird_novelty_unique_complete_cases[18:25],
+          method = "spearman")
+
+      write.csv(x = cor(bird_novelty_unique_complete_cases[2:9])%>% round(4),
+                file = "tables/bird_novelty_unique_correlations_complete_cases.csv",
+                row.names = TRUE)
+
+      write.csv(x =   cor(bird_novelty_unique_complete_cases[18:25],
+                          method = "spearman")%>% round(4),
+                file = "tables/bird_novelty_unique_correlations_ranks_complete_cases.csv",
+                row.names = TRUE)
+
+
+
+
 
 
 ################################################################################
@@ -461,7 +605,7 @@ library(ggplot2)
      as.matrix() %>%
      as.data.frame() %>%
      rownames_to_column(var = "species") %>%
-    pivot_longer(cols = 2:ncol(mammal_dist),
+    pivot_longer(cols = 2:ncol(.),
                  names_to = "species2",
                  values_to = "trait_dist")
 
@@ -471,7 +615,7 @@ library(ggplot2)
      as.matrix() %>%
      as.data.frame() %>%
      rownames_to_column(var = "species") %>%
-     pivot_longer(cols = 2:ncol(mammal_dist),
+     pivot_longer(cols = 2:ncol(.),
                   names_to = "species2",values_to = "phy_dist")
 
 
@@ -511,3 +655,38 @@ library(ggplot2)
          height = 5,
          units = "in",
          dpi = 600)
+
+########################################
+
+  # Biggest differences between trait and time scaled metrics?
+
+  mammal_rank_diffs <-
+  mammal_novelty_unique %>%
+    filter(species %in% (readRDS(file = "trait_data/unique_traits/mammals.rds")%>%
+                           na.omit()%>%
+                           pull(scientific_name)%>%
+                           gsub(pattern = " ",replacement="_")))%>%
+    dplyr::select(species,ed_time_rank,ed_trait_rank) %>%
+    mutate(delta_rank = ed_time_rank - ed_trait_rank)
+
+  bird_rank_diffs <-
+    bird_novelty_unique %>%
+    filter(species %in% (readRDS(file = "trait_data/unique_traits/birds.rds")%>%
+                           na.omit()%>%
+                           pull(scientific_name)%>%
+                           gsub(pattern = " ",replacement="_")))%>%
+    dplyr::select(species,ed_time_rank,ed_trait_rank) %>%
+    mutate(delta_rank = ed_time_rank - ed_trait_rank)
+
+  # Euplectes_progne goes from low in time to high in traits (long tail)
+  # Molothrus_oryzivorus goes from low in time to high in traits (big size)
+  # Trogon_elegans goes from high in time to low in traits (generic species in a radiation)
+  # Caprimulgus_manillensis goes from high in time to low in traits (generic species in a radiation)
+  # Struthio_camelus is high in both
+  # Opisthocomus_hoazin high in both
+  # Phylloscopus_maforensis places low in both (as do many in the genus)
+  # Lonchura_stygia places low in both (as do many in the genus)
+
+  # For mammals:
+    # many rodents and carnivores are higher in traits
+    # some primates (e.g. Tarsius, Lepilemur) are lower in traits
