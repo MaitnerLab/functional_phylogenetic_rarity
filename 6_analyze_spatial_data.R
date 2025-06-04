@@ -352,8 +352,6 @@ write.csv(x = bird_rank_corrs_spearman,
             fill="transparent")+
     theme_bw()+
     ggtitle("Birds")
-    # +scale_fill_continuous_diverging(na.value = "transparent",
-    #                                 palette="tropic")
 
   bird_pd_fr_diff_unique_plot <- ggplot()+
     geom_spatraster(data = birds_fd_unique_traits_mean %>%
@@ -415,14 +413,7 @@ write.csv(x = bird_rank_corrs_spearman,
          filename = "figures/pd_trait_vs_time_spatialv.jpg",
          width = 10,
          height = 8,
-         dpi = 600,
-         units = "in")
-
-  ggsave(plot = pd_difference_figure,
-         filename = "figures/pd_trait_vs_time_spatialv.svg",
-         width = 10,
-         height = 8,
-         dpi = 600,
+         dpi = 300,
          units = "in")
 
   # Combined Comparison Plot
@@ -458,41 +449,32 @@ write.csv(x = bird_rank_corrs_spearman,
          dpi = 300,
          units = "in")
 
-  ggsave(plot = combined_diffs_plot,
-         filename = "figures/pdtime_vs_pdtrait_vs_fric.svg",
-         width = 10,
-         height = 8,
-         dpi = 300,
-         units = "in")
-
-
-
 ###################################################################
 
   # Does it change the location of hotspots?
 
 
   mammals_shared_pd_time_top_5 <- template
-  mammals_shared_pd_time_top_5[  mammals_shared%>%
-                                   filter(mean_pd_time>=quantile(mammals_shared$mean_pd_time,.95))%>%
+  mammals_shared_pd_time_top_5[  mammals_shared %>%
+                                   filter(mean_pd_time>=quantile(mammals_shared$mean_pd_time,.95)) %>%
                                    pull(cell)] <- 1
 
   mammals_shared_pd_trait_top_5 <- template
-  mammals_shared_pd_trait_top_5[  mammals_shared%>%
-                                    filter(mean_pd_trait>=quantile(mammals_shared$mean_pd_trait,.95))%>%
+  mammals_shared_pd_trait_top_5[  mammals_shared %>%
+                                    filter(mean_pd_trait>=quantile(mammals_shared$mean_pd_trait,.95)) %>%
                                     pull(cell)] <- 1
 
   plot(mammals_shared_pd_time_top_5)
   plot(mammals_shared_pd_trait_top_5)
 
   birds_shared_pd_time_top_5 <- template
-  birds_shared_pd_time_top_5[  birds_shared%>%
-                                 filter(mean_pd_time>=quantile(birds_shared$mean_pd_time,.95))%>%
+  birds_shared_pd_time_top_5[  birds_shared %>%
+                                 filter(mean_pd_time>=quantile(birds_shared$mean_pd_time,.95)) %>%
                                  pull(cell)] <- 1
 
   birds_shared_pd_trait_top_5 <- template
-  birds_shared_pd_trait_top_5[  birds_shared%>%
-                                  filter(mean_pd_trait>=quantile(birds_shared$mean_pd_trait,.95))%>%
+  birds_shared_pd_trait_top_5[  birds_shared %>%
+                                  filter(mean_pd_trait>=quantile(birds_shared$mean_pd_trait,.95)) %>%
                                   pull(cell)] <- 1
 
   plot(birds_shared_pd_time_top_5)
@@ -510,11 +492,11 @@ write.csv(x = bird_rank_corrs_spearman,
     geom_sf(data =
               mammals_shared_pd_time_top_5 %>%
               terra::as.polygons() %>%
-              st_as_sf()%>%
-              mutate(`PD Type` = 'Time')%>%
+              st_as_sf() %>%
+              mutate(`PD Type` = 'Time') %>%
               bind_rows(mammals_shared_pd_trait_top_5 %>%
                           terra::as.polygons() %>%
-                          st_as_sf()%>%
+                          st_as_sf() %>%
                           mutate(`PD Type` = 'Trait')),
             mapping = aes(fill=`PD Type`),
             alpha=0.5,
@@ -529,7 +511,7 @@ write.csv(x = bird_rank_corrs_spearman,
     geom_sf(data =
               mammals_shared_pd_time_top_5 %>%
               terra::as.polygons() %>%
-              st_as_sf()%>%
+              st_as_sf() %>%
               mutate(`PD Type` = 'Time'),
             mapping = aes(fill=`PD Type`),
             alpha=0.5,
@@ -544,14 +526,14 @@ write.csv(x = bird_rank_corrs_spearman,
          filename = "figures/mammal_pd_hotspots.jpg",
          width = 6,
          height = 3,
-         dpi = 600,
+         dpi = 300,
          units = "in")
 
   ggsave(plot = mammal_pd_hotspots,
          filename = "figures/mammal_pd_hotspots.png",
          width = 6,
          height = 3,
-         dpi = 600,
+         dpi = 300,
          units = "in")
 
 
@@ -596,14 +578,14 @@ write.csv(x = bird_rank_corrs_spearman,
          filename = "figures/bird_pd_hotspots.jpg",
          width = 6,
          height = 3,
-         dpi = 600,
+         dpi = 300,
          units = "in")
 
   ggsave(plot = bird_pd_hotspots,
          filename = "figures/bird_pd_hotspots.png",
          width = 6,
          height = 3,
-         dpi = 600,
+         dpi = 300,
          units = "in")
 
 
@@ -616,7 +598,7 @@ write.csv(x = bird_rank_corrs_spearman,
            filename = "figures/hotspots_pd_time.jpg",
            width = 10,height = 3.5,
            units = "in",
-           dpi = 600)
+           dpi = 300)
 
 
   ggarrange(mammal_pd_hotspots,
@@ -628,7 +610,7 @@ write.csv(x = bird_rank_corrs_spearman,
            filename = "figures/hotspots_pd.jpg",
            width = 10,height = 3.5,
            units = "in",
-           dpi = 600)
+           dpi = 300)
 
 
 
@@ -940,14 +922,14 @@ ggsave(plot = pd_difference_figure,
        filename = "figures/pd_trait_vs_time_spatialv.jpg",
        width = 10,
        height = 8,
-       dpi = 600,
+       dpi = 300,
        units = "in")
 
 ggsave(plot = pd_difference_figure,
        filename = "figures/pd_trait_vs_time_spatialv.svg",
        width = 10,
        height = 8,
-       dpi = 600,
+       dpi = 300,
        units = "in")
 
 
@@ -1028,14 +1010,14 @@ ggsave(plot = mammal_pd_hotspots,
        filename = "figures/mammal_pd_hotspots.jpg",
        width = 6,
        height = 3,
-       dpi = 600,
+       dpi = 300,
        units = "in")
 
 ggsave(plot = mammal_pd_hotspots,
        filename = "figures/mammal_pd_hotspots.png",
        width = 6,
        height = 3,
-       dpi = 600,
+       dpi = 300,
        units = "in")
 
 
@@ -1087,7 +1069,7 @@ ggsave(plot = bird_pd_hotspots,
        filename = "figures/bird_pd_hotspots.png",
        width = 6,
        height = 3,
-       dpi = 600,
+       dpi = 300,
        units = "in")
 
 
@@ -1100,19 +1082,19 @@ ggarrange(mammal_pd_time_hotspots,
          filename = "figures/hotspots_pd_time.jpg",
          width = 10,height = 3.5,
          units = "in",
-         dpi = 600)
+         dpi = 300)
 
 
 ggarrange(mammal_pd_hotspots,
           bird_pd_hotspots,
           ncol = 2,nrow = 1,
           common.legend = TRUE,
-          legend = "bottom")%>%
+          legend = "bottom") %>%
   ggsave(plot = .,
          filename = "figures/hotspots_pd.jpg",
          width = 10,height = 3.5,
          units = "in",
-         dpi = 600)
+         dpi = 300)
 
 ##########################################
 
