@@ -10,6 +10,7 @@
   library(tidyterra)
   library(ggpubr)
   library(colorspace)
+  library(sf)
 
 
 # Load template raster
@@ -17,13 +18,18 @@
   template <- rast("spatial_data/template/template.tif")
   values(template) <- NA
 
+# Load continent polygons
+  land <- sf::st_read("spatial_data/countries/gadm_land_1km_buffer.gpkg")
+
 #############################################
 # Unique trait rasters
 
 
   # unique traits  - mammals
 
-  mammals_unique <- open_dataset("spatial_data/output/pd_and_fd_tidy/unique_traits/mammals/") %>%
+#  mammals_unique <- open_dataset("spatial_data/output/pd_and_fd_tidy/unique_traits/mammals/") %>%
+    mammals_unique <- open_dataset("spatial_data/output/pd_and_fd_tidy/unique_traits/mammals_no_pca//") %>%
+
     group_by(cell) %>%
     summarise(mean_pd_time = mean(pd_time),
               mean_pdi_time = mean(pdi_time),
@@ -132,62 +138,66 @@
   # Correlations
 
     mammal_corrs <- mammals_unique %>%
-      select(richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
+      dplyr::select(richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
       scale() %>%
       cor(use = "complete.obs")
 
     bird_corrs <- birds_unique %>%
-      select(richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
+      dplyr::select(richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
       scale() %>%
       cor(use = "complete.obs")
 
   # Rank corrs
 
-mammal_ranks<-  mammals_unique %>%
-      select(cell,richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
+mammal_ranks <-  mammals_unique %>%
+      dplyr::select(cell,richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
       pivot_longer(cols = 2:5,names_to = "metric") %>%
       group_by(metric)%>%
       arrange(-value)%>%
       mutate(rank = row_number())%>%
       group_by(cell)%>%
-      select(cell,metric,rank)%>%
+      dplyr::select(cell,metric,rank)%>%
       pivot_wider(names_from = "metric",values_from = "rank")%>%
   ungroup()
 
 
 mammal_rank_corrs_kendall <- mammal_ranks %>%
-  select(-cell)%>%
-  cor(use = "complete.obs",method = "kendall")
+  dplyr::select(-cell)%>%
+  cor(use = "complete.obs",method = "kendall") %>%
+  round(digits = 4)
 
 
 mammal_rank_corrs_spearman <- mammal_ranks %>%
   dplyr::select(-cell)%>%
-  cor(use = "complete.obs",method = "spearman")
+  cor(use = "complete.obs",method = "spearman") %>%
+  round(digits = 4)
 
 write.csv(x = mammal_rank_corrs_spearman,
           file = "tables/spatial_metric_correlations_mammals.csv",
           row.names = FALSE)
 
-bird_ranks<-  birds_unique %>%
-  select(cell,richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
+bird_ranks <-  birds_unique %>%
+  dplyr::select(cell,richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
   pivot_longer(cols = 2:5,names_to = "metric") %>%
   group_by(metric)%>%
   arrange(-value)%>%
   mutate(rank = row_number())%>%
   group_by(cell)%>%
-  select(cell,metric,rank)%>%
+  dplyr::select(cell,metric,rank)%>%
   pivot_wider(names_from = "metric",values_from = "rank")%>%
   ungroup()
 
 
 bird_rank_corrs_kendall <- bird_ranks %>%
-  select(-cell)%>%
-  cor(use = "complete.obs",method = "kendall")
+  dplyr::select(-cell)%>%
+  cor(use = "complete.obs",method = "kendall") %>%
+  round(digits = 4)
 
 
 bird_rank_corrs_spearman <- bird_ranks %>%
   dplyr::select(-cell)%>%
-  cor(use = "complete.obs",method = "spearman")
+  cor(use = "complete.obs",method = "spearman") %>%
+  round(digits = 4)
 
 write.csv(x = bird_rank_corrs_spearman,
           file = "tables/spatial_metric_correlations_birds.csv",
@@ -237,21 +247,58 @@ write.csv(x = bird_rank_corrs_spearman,
       palette="RdPu",
       na.value = "transparent")
 
-  ggarrange(mammal_pd_time_plot,
+  ggarrange(mammal_pd_time_mean_plot,
             mammal_pd_unique_trait_mean_plot,
             mammal_fd_unique_plot,
             common.legend = FALSE,ncol = 1)
 
 
-
   mammal_pd_diff_unique_plot <- ggplot()+
     geom_spatraster(data = mammals_pd_time_mean %>%
+                      scale(center = FALSE) -
+                      mammals_pd_unique_trait_mean %>%
+                      scale(center = FALSE),
+                    na.rm = TRUE)+
+    scale_fill_gradient2(high = "darkmagenta",
+                         mid = "white",
+                         low = "deepskyblue3",
+                         midpoint = 0,
+                         na.value = "transparent",
+                         name = bquote(PD[time] - PD[trait]))+
+    geom_sf(data = land,
+            color="black",
+            fill="transparent")+
+    theme_bw()+
+    ggtitle("Mammals")
+
+
+  mammal_pd_fd_diff_unique_plot <- ggplot()+
+    geom_spatraster(data = mammals_fd_unique_traits_mean %>%
+                      scale(center = FALSE) -
+                      mammals_pd_unique_trait_mean %>%
+                      scale(center = FALSE),
+                    na.rm = TRUE)+
+    scale_fill_gradient2(high = "hotpink",
+                         mid = "white",
+                         low = "deepskyblue3",
+                         midpoint = 0,
+                         na.value = "transparent",
+                         name = bquote(FD - PD[trait]))+
+    geom_sf(data = land,
+            color="black",
+            fill="transparent")+
+    theme_bw()+
+    ggtitle("Mammals")
+
+
+  mammal_pd_fd_diff_unique_plot <- ggplot()+
+    geom_spatraster(data = mammals_fd_unique_traits_mean %>%
                       scale(center = FALSE)-mammals_pd_unique_trait_mean %>%
                       scale(center = FALSE),na.rm = TRUE)+
     scale_fill_viridis_c(na.value = "transparent")+
     geom_sf()+
     theme_bw()+
-    ggtitle("Mammal PD time - PD trait")+
+    ggtitle("Mammal FD time - PD trait")+
     scale_fill_continuous_diverging(na.value = "transparent",
                                     palette="tropic")
 
@@ -306,14 +353,55 @@ write.csv(x = bird_rank_corrs_spearman,
     geom_spatraster(data = birds_pd_time_mean %>%
                       scale(center = FALSE)-birds_pd_unique_trait_mean %>%
                       scale(center = FALSE),na.rm = TRUE)+
-    scale_fill_viridis_c(na.value = "transparent")+
-    geom_sf()+
+    scale_fill_gradient2(high = "darkmagenta",
+                         mid = "white",
+                         low = "deepskyblue3",
+                         midpoint = 0,
+                         na.value = "transparent",
+                         name = bquote(PD[time] - PD[trait]))+
+    geom_sf(data = land,
+            color="black",
+            fill="transparent")+
     theme_bw()+
-    ggtitle("Bird PD time - PD trait")+
-    scale_fill_continuous_diverging(na.value = "transparent",
-                                    palette="tropic")
+    ggtitle("Birds")
+    # +scale_fill_continuous_diverging(na.value = "transparent",
+    #                                 palette="tropic")
+
+  bird_pd_fd_diff_unique_plot <- ggplot()+
+    geom_spatraster(data = birds_fd_unique_traits_mean %>%
+                      scale(center = FALSE) -
+                      birds_pd_unique_trait_mean %>%
+                      scale(center = FALSE),
+                    na.rm = TRUE)+
+    scale_fill_gradient2(high = "hotpink",
+                         mid = "white",
+                         low = "deepskyblue3",
+                         midpoint = 0,
+                         na.value = "transparent",
+                         name = bquote("FD - PD"[trait]))+
+    geom_sf(data = land,
+            color="black",
+            fill="transparent")+
+    theme_bw()+
+    ggtitle("Birds")
 
 
+  ggplot()+
+    geom_spatraster(data = birds_fd_unique_traits_mean %>%
+                      scale(center = FALSE) -
+                      birds_pd_unique_trait_mean %>%
+                      scale(center = FALSE),
+                    na.rm = TRUE)+
+    ggtitle(bquote("Birds: FD vs. PD"[trait]))+
+    scale_fill_gradient2(high = "hotpink",
+                         mid = "white",
+                         low = "deepskyblue3",
+                         midpoint = 0,
+                         na.value = "transparent",
+                         name = bquote(PD[time] - PD[trait]))
+
+
+  bquote("FD vs PD"[trait]~"B")
 
   # Birds and mammals
 
@@ -332,7 +420,7 @@ write.csv(x = bird_rank_corrs_spearman,
 
 
   mammal_pd_unique_trait_mean_plot
-  bm_pd_time<- ggarrange(mammal_pd_time_plot,
+  bm_pd_time<- ggarrange(mammal_pd_time_mean_plot,
                          bird_pd_time_plot,
                          common.legend = TRUE,
                          legend = "right",
@@ -367,6 +455,26 @@ write.csv(x = bird_rank_corrs_spearman,
          dpi = 600,
          units = "in")
 
+  # Combined Comparison Plot
+
+
+  combined_pd_fd_diff <-
+  ggarrange(bird_pd_fd_diff_unique_plot,
+            mammal_pd_fd_diff_unique_plot,
+            ncol = 1,
+            legend = "bottom",
+            common.legend = TRUE)
+
+  combined_pd_diff <-
+  ggarrange(bird_pd_diff_unique_plot,
+            mammal_pd_diff_unique_plot,
+            ncol = 1,
+            legend = "bottom",
+            common.legend = TRUE)
+
+
+
+###################################################################
 
   # Does it change the location of hotspots?
 
@@ -400,8 +508,6 @@ write.csv(x = bird_rank_corrs_spearman,
 
 
 
-  library(sf)
-  continent_polygons <- st_read("spatial_data/countries/gadm_land_1km_buffer.gpkg")
 
 
   mammal_pd_hotspots <- ggplot()+
@@ -530,6 +636,7 @@ write.csv(x = bird_rank_corrs_spearman,
            width = 10,height = 3.5,
            units = "in",
            dpi = 600)
+
 
 
 ##########################################################################

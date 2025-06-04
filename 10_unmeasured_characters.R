@@ -672,15 +672,15 @@ sampling_density_output$out_cor %>%
   facet_wrap(~sigma,nrow=1,labeller=as_labeller(function(x) paste('\u03C3\u2032 =', x)))+
   xlab("Overall Trait Completeness (%)")+
   ylab("Correlation with Total Functional Uniqueness")+
-  scale_color_manual(values = c("Func.Uniq."="hotpink",
-                                "NND(trait)"="deepskyblue3",
-                                "ED(trait)"= "skyblue",
-                                "NND(time)" ="darkmagenta",
-                                "ED(time)" = "purple"))+
-  scale_fill_manual(values = c("Func.Uniq."="hotpink",
-                               "NND(trait)"= "deepskyblue3",
-                               "ED(trait)"= "skyblue",
-                               "NND(time)" ="darkmagenta",
+  scale_color_manual(values = c("Func.Uniq." = "hotpink",
+                                "NND(trait)" = "deepskyblue3",
+                                "ED(trait)" = "skyblue",
+                                "NND(time)" = "darkmagenta",
+                                "ED(time)"= "purple"))+
+  scale_fill_manual(values = c("Func.Uniq." = "hotpink",
+                               "NND(trait)" = "deepskyblue3",
+                               "ED(trait)" = "skyblue",
+                               "NND(time)" = "darkmagenta",
                                "ED(time)" = "purple"))+
   theme_bw()+
   scale_x_continuous(expand = c(0,0))+
