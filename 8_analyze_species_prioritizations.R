@@ -181,8 +181,15 @@ library(ggplot2)
 
     mammal_unique_sd <- get_rank_variation("novelty_data/output/shared_traits/mammals/")
 
+    mammal_unique_sd %>%
+      filter(!grepl(pattern = "rank",x = name)) %>%
+      ggplot(mapping = aes(x= name,y=meanSD))+
+      geom_bar(stat = "identity")
 
-
+    mammal_unique_sd %>%
+      filter(grepl(pattern = "rank",x = name)) %>%
+      ggplot(mapping = aes(x= name,y=meanSD))+
+      geom_bar(stat = "identity")
 
 
   # Visualize Correlations
@@ -335,7 +342,24 @@ library(ggplot2)
               file = "tables/bird_novelty_unique_correlations_ranks.csv",
               row.names = TRUE)
 
+    # Check out SDs
 
+      source("R/get_rank_variation.R")
+
+      bird_unique_sd <- get_rank_variation("novelty_data/output/shared_traits/birds/")
+
+      bird_unique_sd %>%
+        filter(!grepl(pattern = "rank",x = name)) %>%
+        ggplot(mapping = aes(x= name,y=meanSD))+
+        geom_bar(stat = "identity")
+
+      bird_unique_sd %>%
+        filter(grepl(pattern = "rank",x = name)) %>%
+        ggplot(mapping = aes(x= name,y=meanSD))+
+        geom_bar(stat = "identity")
+
+
+  # Visualize correlations
     bird_FU_vs_ED_time <- ggplot(data = bird_novelty_unique,
            mapping = aes(x=ed_time_rank,y=fu_rank))+
       stat_density2d_filled()+
