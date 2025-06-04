@@ -6,15 +6,25 @@
 
     mammals_shared <- arrow::open_dataset("novelty_data/output/shared_traits/mammals/")
 
+    colnames(mammals_shared)
+
     mammal_novelty_shared <-
     mammals_shared %>%
       group_by(species)%>%
       summarise(ed_trait_mean = mean(ed_trait),
                 ed_time_mean = mean(ed_time),
+                nnd_trait_mean = mean(nnd_trait),
+                nnd_time_mean = mean(nnd_time),
+                mpd_trait_mean = mean(mpd_trait),
+                mpd_time_mean = mean(mpd_time),
                 fu_mean = mean(fu),
                 fd_mean = mean(fd),
                 ed_trait_sd = sd(ed_trait),
                 ed_time_sd = sd(ed_time),
+                nnd_trait_sd = sd(nnd_trait),
+                nnd_time_sd = sd(nnd_time),
+                mpd_trait_sd = sd(mpd_trait),
+                mpd_time_sd = sd(mpd_time),
                 fu_sd = sd(fu),
                 fd_sd = sd(fd))%>%
       collect() %>%
@@ -24,17 +34,26 @@
       arrange(-ed_time_mean) %>%
       mutate(ed_time_rank = row_number())%>%
 
+      arrange(-nnd_trait_mean) %>%
+      mutate(nnd_trait_rank = row_number())%>%
+
+      arrange(-nnd_time_mean) %>%
+      mutate(nnd_time_rank = row_number())%>%
+
+      arrange(-mpd_trait_mean) %>%
+      mutate(mpd_trait_rank = row_number())%>%
+
+      arrange(-mpd_time_mean) %>%
+      mutate(mpd_time_rank = row_number())%>%
+
       arrange(-fu_mean) %>%
       mutate(fu_rank = row_number())%>%
 
       arrange(-fd_mean) %>%
       mutate(fd_rank = row_number())
 
-
-
     cor(mammal_novelty_shared[2:9])
-    cor(mammal_novelty_shared[10:13],method = "spearman")
-
+    cor(mammal_novelty_shared[18:25],method = "spearman")
 
   # birds
 
@@ -45,18 +64,38 @@
       group_by(species)%>%
       summarise(ed_trait_mean = mean(ed_trait),
                 ed_time_mean = mean(ed_time),
+                nnd_trait_mean = mean(nnd_trait),
+                nnd_time_mean = mean(nnd_time),
+                mpd_trait_mean = mean(mpd_trait),
+                mpd_time_mean = mean(mpd_time),
                 fu_mean = mean(fu),
                 fd_mean = mean(fd),
                 ed_trait_sd = sd(ed_trait),
                 ed_time_sd = sd(ed_time),
+                nnd_trait_sd = sd(nnd_trait),
+                nnd_time_sd = sd(nnd_time),
+                mpd_trait_sd = sd(mpd_trait),
+                mpd_time_sd = sd(mpd_time),
                 fu_sd = sd(fu),
                 fd_sd = sd(fd))%>%
-      collect()%>%
+      collect() %>%
       arrange(-ed_trait_mean) %>%
       mutate(ed_trait_rank = row_number())%>%
 
       arrange(-ed_time_mean) %>%
       mutate(ed_time_rank = row_number())%>%
+
+      arrange(-nnd_trait_mean) %>%
+      mutate(nnd_trait_rank = row_number())%>%
+
+      arrange(-nnd_time_mean) %>%
+      mutate(nnd_time_rank = row_number())%>%
+
+      arrange(-mpd_trait_mean) %>%
+      mutate(mpd_trait_rank = row_number())%>%
+
+      arrange(-mpd_time_mean) %>%
+      mutate(mpd_time_rank = row_number())%>%
 
       arrange(-fu_mean) %>%
       mutate(fu_rank = row_number())%>%
@@ -66,7 +105,7 @@
 
 
     cor(bird_novelty_shared[2:9])
-    cor(bird_novelty_shared[10:13],method = "spearman")
+    cor(bird_novelty_shared[18:25],method = "spearman")
 
 
 # unique traits
@@ -80,18 +119,38 @@
       group_by(species)%>%
       summarise(ed_trait_mean = mean(ed_trait),
                 ed_time_mean = mean(ed_time),
+                nnd_trait_mean = mean(nnd_trait),
+                nnd_time_mean = mean(nnd_time),
+                mpd_trait_mean = mean(mpd_trait),
+                mpd_time_mean = mean(mpd_time),
                 fu_mean = mean(fu),
                 fd_mean = mean(fd),
                 ed_trait_sd = sd(ed_trait),
                 ed_time_sd = sd(ed_time),
+                nnd_trait_sd = sd(nnd_trait),
+                nnd_time_sd = sd(nnd_time),
+                mpd_trait_sd = sd(mpd_trait),
+                mpd_time_sd = sd(mpd_time),
                 fu_sd = sd(fu),
                 fd_sd = sd(fd))%>%
-      collect()%>%
+      collect() %>%
       arrange(-ed_trait_mean) %>%
       mutate(ed_trait_rank = row_number())%>%
 
       arrange(-ed_time_mean) %>%
       mutate(ed_time_rank = row_number())%>%
+
+      arrange(-nnd_trait_mean) %>%
+      mutate(nnd_trait_rank = row_number())%>%
+
+      arrange(-nnd_time_mean) %>%
+      mutate(nnd_time_rank = row_number())%>%
+
+      arrange(-mpd_trait_mean) %>%
+      mutate(mpd_trait_rank = row_number())%>%
+
+      arrange(-mpd_time_mean) %>%
+      mutate(mpd_time_rank = row_number())%>%
 
       arrange(-fu_mean) %>%
       mutate(fu_rank = row_number())%>%
@@ -101,11 +160,22 @@
 
 
     cor(mammal_novelty_unique[2:9])
-    cor(mammal_novelty_unique[10:13],method = "spearman")
+    cor(mammal_novelty_unique[18:25],
+        method = "spearman")
+
+    write.csv(x = cor(mammal_novelty_unique[2:9])%>% round(4),
+              file = "tables/mammal_novelty_unique_correlations.csv",
+              row.names = TRUE)
+
+    write.csv(x =   cor(mammal_novelty_unique[18:25],
+                        method = "spearman")%>% round(4),
+              file = "tables/mammal_novelty_unique_correlations_ranks.csv",
+              row.names = TRUE)
 
 
     mammal_FU_vs_ED_time <- ggplot(data = mammal_novelty_unique,
-                                 mapping = aes(x=ed_time_rank,y=fu_rank))+
+                                 mapping = aes(x=ed_time_rank,
+                                               y=fu_rank))+
       stat_density2d_filled()+
       geom_abline(slope = 1,colour = "lightblue",linewidth = 2)+
       scale_x_reverse(expand=c(0,0))+
@@ -137,6 +207,57 @@
            width = 4,height = 4,units = "in",
            dpi = 600)
 
+    mammal_FU_vs_NND_trait <- ggplot(data = mammal_novelty_unique,
+                                    mapping = aes(x=nnd_trait_rank,
+                                                  y=fu_rank))+
+      stat_density2d_filled()+
+      geom_abline(slope = 1,colour = "lightblue",linewidth = 2)+
+      scale_x_reverse(expand=c(0,0))+
+      scale_y_reverse(expand=c(0,0))+
+      xlab("NND Trait Rank")+
+      ylab("Functional Uniqueness Rank")+
+      theme(legend.position="none")+
+      ggtitle("Mammals")
+
+    ggsave(plot = mammal_FU_vs_NND_trait,
+           filename = "figures/mammal_fu_vs_NND_trait.jpg",
+           width = 4,height = 4,units = "in",
+           dpi = 600)
+
+
+    mammal_FD_vs_MPD_time <- ggplot(data = mammal_novelty_unique,
+                                     mapping = aes(x=mpd_time_rank,
+                                                   y=fd_rank))+
+      stat_density2d_filled()+
+      geom_abline(slope = 1,colour = "lightblue",linewidth = 2)+
+      scale_x_reverse(expand=c(0,0))+
+      scale_y_reverse(expand=c(0,0))+
+      xlab("MPD Time Rank")+
+      ylab("Functional Distinctiveness Rank")+
+      theme(legend.position="none")+
+      ggtitle("Mammals")
+
+    ggsave(plot = mammal_FD_vs_MPD_time,
+           filename = "figures/mammal_fd_vs_MPD_time.jpg",
+           width = 4,height = 4,units = "in",
+           dpi = 600)
+
+    mammal_FD_vs_MPD_trait <- ggplot(data = mammal_novelty_unique,
+                                    mapping = aes(x=mpd_trait_rank,
+                                                  y=fd_rank))+
+      stat_density2d_filled()+
+      geom_abline(slope = 1,colour = "lightblue",linewidth = 2)+
+      scale_x_reverse(expand=c(0,0))+
+      scale_y_reverse(expand=c(0,0))+
+      xlab("MPD Trait Rank")+
+      ylab("Functional Distinctiveness Rank")+
+      theme(legend.position="none")+
+      ggtitle("Mammals")
+
+    ggsave(plot = mammal_FD_vs_MPD_trait,
+           filename = "figures/mammal_fd_vs_MPD_trait.jpg",
+           width = 4,height = 4,units = "in",
+           dpi = 600)
 
     # birds
 
@@ -147,18 +268,38 @@
       group_by(species)%>%
       summarise(ed_trait_mean = mean(ed_trait),
                 ed_time_mean = mean(ed_time),
+                nnd_trait_mean = mean(nnd_trait),
+                nnd_time_mean = mean(nnd_time),
+                mpd_trait_mean = mean(mpd_trait),
+                mpd_time_mean = mean(mpd_time),
                 fu_mean = mean(fu),
                 fd_mean = mean(fd),
                 ed_trait_sd = sd(ed_trait),
                 ed_time_sd = sd(ed_time),
+                nnd_trait_sd = sd(nnd_trait),
+                nnd_time_sd = sd(nnd_time),
+                mpd_trait_sd = sd(mpd_trait),
+                mpd_time_sd = sd(mpd_time),
                 fu_sd = sd(fu),
                 fd_sd = sd(fd))%>%
-      collect()%>%
+      collect() %>%
       arrange(-ed_trait_mean) %>%
       mutate(ed_trait_rank = row_number())%>%
 
       arrange(-ed_time_mean) %>%
       mutate(ed_time_rank = row_number())%>%
+
+      arrange(-nnd_trait_mean) %>%
+      mutate(nnd_trait_rank = row_number())%>%
+
+      arrange(-nnd_time_mean) %>%
+      mutate(nnd_time_rank = row_number())%>%
+
+      arrange(-mpd_trait_mean) %>%
+      mutate(mpd_trait_rank = row_number())%>%
+
+      arrange(-mpd_time_mean) %>%
+      mutate(mpd_time_rank = row_number())%>%
 
       arrange(-fu_mean) %>%
       mutate(fu_rank = row_number())%>%
@@ -170,6 +311,15 @@
     cor(bird_novelty_unique[2:9],method = "pearson")
 
     cor(bird_novelty_unique[10:13],method = "spearman")
+
+    write.csv(x = cor(bird_novelty_unique[2:9]) %>% round(4),
+              file = "tables/bird_novelty_unique_correlations.csv",
+              row.names = TRUE)
+
+    write.csv(x =   cor(bird_novelty_unique[18:25],
+                        method = "spearman")%>% round(4),
+              file = "tables/bird_novelty_unique_correlations_ranks.csv",
+              row.names = TRUE)
 
 
     bird_FU_vs_ED_time <- ggplot(data = bird_novelty_unique,
@@ -202,6 +352,58 @@
 
     ggsave(plot = bird_FU_vs_ED_trait,
            filename = "figures/fu_vs_ed_trait.jpg",
+           width = 4,height = 4,units = "in",
+           dpi = 600)
+
+
+    bird_FU_vs_NND_trait <- ggplot(data = bird_novelty_unique,
+                                  mapping = aes(x=nnd_trait_rank,
+                                                y=fu_rank))+
+      stat_density2d_filled()+
+      geom_abline(slope = 1,colour = "lightblue",linewidth = 2)+
+      scale_x_reverse(expand=c(0,0))+
+      scale_y_reverse(expand=c(0,0))+
+      xlab("NND Trait Rank")+
+      ylab("Functional Uniqueness Rank")+
+      theme(legend.position="none")+
+      ggtitle("Birds")
+
+    ggsave(plot = bird_FU_vs_NND_trait,
+           filename = "figures/fu_vs_NND_trait.jpg",
+           width = 4,height = 4,units = "in",
+           dpi = 600)
+
+    bird_FD_vs_MPD_time <- ggplot(data = bird_novelty_unique,
+                                    mapping = aes(x=mpd_time_rank,
+                                                  y=fd_rank))+
+      stat_density2d_filled()+
+      geom_abline(slope = 1,colour = "lightblue",linewidth = 2)+
+      scale_x_reverse(expand=c(0,0))+
+      scale_y_reverse(expand=c(0,0))+
+      xlab("MPD Time Rank")+
+      ylab("Functional Distinctiveness Rank")+
+      theme(legend.position="none")+
+      ggtitle("Birds")
+
+    ggsave(plot = bird_FD_vs_MPD_time,
+           filename = "figures/bird_fd_vs_MPD_time.jpg",
+           width = 4,height = 4,units = "in",
+           dpi = 600)
+
+    bird_FD_vs_MPD_trait <- ggplot(data = bird_novelty_unique,
+                                     mapping = aes(x=mpd_trait_rank,
+                                                   y=fd_rank))+
+      stat_density2d_filled()+
+      geom_abline(slope = 1,colour = "lightblue",linewidth = 2)+
+      scale_x_reverse(expand=c(0,0))+
+      scale_y_reverse(expand=c(0,0))+
+      xlab("MPD Trait Rank")+
+      ylab("Functional Distinctiveness Rank")+
+      theme(legend.position="none")+
+      ggtitle("Birds")
+
+    ggsave(plot = bird_FD_vs_MPD_trait,
+           filename = "figures/bird_fd_vs_MPD_trait.jpg",
            width = 4,height = 4,units = "in",
            dpi = 600)
 
