@@ -229,8 +229,8 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
     # Check for existing file
 
-      if(file.exists(file.path(output_base_dir,"random_fd",
-                               paste("random_fd",i,".gz.parquet",sep = ""))) &
+      if(file.exists(file.path(output_base_dir,"max_pd_trait",
+                               paste("max_pd_trait",i,".gz.parquet",sep = ""))) &
          !overwrite ){return(invisible(NULL))}
 
     # Calc surrogacy
