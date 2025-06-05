@@ -491,11 +491,11 @@ write.csv(x = bird_rank_corrs_spearman,
   mammals_pd_time_hotspot %>%
     terra::as.polygons() %>%
     st_as_sf() %>%
-    mutate(`Metric` = 'PDtime') %>%
+    mutate(`Metric` = 'PD(time)') %>%
     bind_rows(mammals_pd_trait_hotspot %>%
                 terra::as.polygons() %>%
                 st_as_sf() %>%
-                mutate(`Metric` = 'PDtrait')) %>%
+                mutate(`Metric` = 'PD(trait)')) %>%
     bind_rows(mammals_fric_hotspot %>%
                 terra::as.polygons() %>%
                 st_as_sf() %>%
@@ -545,11 +545,11 @@ write.csv(x = bird_rank_corrs_spearman,
     birds_pd_time_hotspot %>%
     terra::as.polygons() %>%
     st_as_sf() %>%
-    mutate(`Metric` = 'PDtime') %>%
+    mutate(`Metric` = 'PD(time)') %>%
     bind_rows(birds_pd_trait_hotspot %>%
                 terra::as.polygons() %>%
                 st_as_sf() %>%
-                mutate(`Metric` = 'PDtrait')) %>%
+                mutate(`Metric` = 'PD(trait)')) %>%
     bind_rows(birds_fric_hotspot %>%
                 terra::as.polygons() %>%
                 st_as_sf() %>%
@@ -566,10 +566,15 @@ write.csv(x = bird_rank_corrs_spearman,
     geom_sf(data = land,
             fill="transparent",
             color="black")+
-    geom_sf(data =mammal_hotspots_combined,
+    geom_sf(data =mammal_hotspots_combined %>%
+              filter(Metric %in% c("PD(time)","PD(trait)")),
             mapping = aes(fill=Metric),
             alpha=0.5,
             color="transparent")+
+    scale_fill_manual(values = c("FRic"="hotpink",
+                                 "PD(trait)"= "deepskyblue3",
+                                 "PD(time)" ="darkmagenta",
+                                 "Richness" = "lightgrey"))+
     theme_bw()+
     ggtitle("Mammals")
 
@@ -594,10 +599,15 @@ write.csv(x = bird_rank_corrs_spearman,
     geom_sf(data = land,
             fill="transparent",
             color="black")+
-    geom_sf(data =bird_hotspots_combined,
+    geom_sf(data = bird_hotspots_combined %>%
+              filter(Metric %in% c("PD(time)","PD(trait)")),
             mapping = aes(fill=Metric),
             alpha=0.5,
             color="transparent")+
+    scale_fill_manual(values = c("FRic"="hotpink",
+                                 "PD(trait)"= "deepskyblue3",
+                                 "PD(time)" ="darkmagenta",
+                                 "Richness" = "lightgrey"))+
     theme_bw()+
     ggtitle("Birds")
 
@@ -639,6 +649,26 @@ write.csv(x = bird_rank_corrs_spearman,
            width = 10,height = 3.5,
            units = "in",
            dpi = 300)
+
+
+  # Euler plots
+
+
+mammal_hotspot_cells <-
+mammals_unique %>%
+  mutate(pd_time_hotspot = case_when(mean_pd_time >= quantile(mean_pd_time,
+                                                              hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+  mutate(pd_trait_hotspot = case_when(mean_pd_trait >= quantile(mean_pd_trait,
+                                                              hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+  mutate(fric_hotspot = case_when(mean_fd >= quantile(mean_fd,
+                                                              hotspot_threshold_quantile,na.rm=TRUE) ~ 1,.default = 0)) %>%
+  mutate(richness_hotspot = case_when(richness >= quantile(richness,
+                                                              hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+  dplyr::select(cell,
+                pd_time_hotspot,
+         pd_trait_hotspot,
+         fric_hotspot,
+         richness_hotspot)
 
 
 
