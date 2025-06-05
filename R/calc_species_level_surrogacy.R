@@ -46,7 +46,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
   # load files
 
     trait_files <- list.files(trait_dir,pattern = ".rds",full.names = TRUE)
-    trait_trees <- list.files(trait_tree_dir,pattern = ".rds",full.names = TRUE)
+    trait_trees <- list.files(trait_tree_dir,pattern = ".tre",full.names = TRUE)
     time_trees <- readRDS(time_trees)
 
   #1, calculate FD accumulation using random draws
@@ -209,7 +209,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
     # Load time tree i
 
-      trait_phy_i <- readRDS(trait_trees[i])
+      trait_phy_i <- read.tree(trait_trees[i])
 
     # Get trait phy iteration number
 
