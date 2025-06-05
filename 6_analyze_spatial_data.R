@@ -451,74 +451,127 @@ write.csv(x = bird_rank_corrs_spearman,
 
 ###################################################################
 
+
+  hotspot_threshold_quantile = 0.95
+  #hotspot_threshold_quantile = 0.7
+
   # Does it change the location of hotspots?
 
 
-  mammals_shared_pd_time_top_5 <- template
-  mammals_shared_pd_time_top_5[  mammals_shared %>%
-                                   filter(mean_pd_time>=quantile(mammals_shared$mean_pd_time,.95)) %>%
+  mammals_pd_time_hotspot <- template
+  mammals_pd_time_hotspot[  mammals_unique %>%
+                                   filter(mean_pd_time >= quantile(mean_pd_time,
+                                                                   hotspot_threshold_quantile)) %>%
                                    pull(cell)] <- 1
 
-  mammals_shared_pd_trait_top_5 <- template
-  mammals_shared_pd_trait_top_5[  mammals_shared %>%
-                                    filter(mean_pd_trait>=quantile(mammals_shared$mean_pd_trait,.95)) %>%
+  mammals_pd_trait_hotspot <- template
+  mammals_pd_trait_hotspot[  mammals_unique %>%
+                                    filter(mean_pd_trait >= quantile(mean_pd_trait,
+                                                                     hotspot_threshold_quantile)) %>%
                                     pull(cell)] <- 1
 
-  plot(mammals_shared_pd_time_top_5)
-  plot(mammals_shared_pd_trait_top_5)
+  mammals_fric_hotspot <- template
+  mammals_fric_hotspot[  mammals_unique %>%
+                               filter(mean_fd >= quantile(mean_fd,
+                                                                hotspot_threshold_quantile,na.rm=TRUE)) %>%
+                               pull(cell)] <- 1
 
-  birds_shared_pd_time_top_5 <- template
-  birds_shared_pd_time_top_5[  birds_shared %>%
-                                 filter(mean_pd_time>=quantile(birds_shared$mean_pd_time,.95)) %>%
+  mammals_richness_hotspot <- template
+  mammals_richness_hotspot[  mammals_unique %>%
+                           filter(richness >= quantile(richness,
+                                                      hotspot_threshold_quantile,na.rm=TRUE)) %>%
+                           pull(cell)] <- 1
+
+  plot(mammals_pd_time_hotspot)
+  plot(mammals_pd_trait_hotspot)
+  plot(mammals_fric_hotspot)
+  plot(mammals_richness_hotspot)
+
+  mammal_hotspots_combined <-
+  mammals_pd_time_hotspot %>%
+    terra::as.polygons() %>%
+    st_as_sf() %>%
+    mutate(`Metric` = 'PDtime') %>%
+    bind_rows(mammals_pd_trait_hotspot %>%
+                terra::as.polygons() %>%
+                st_as_sf() %>%
+                mutate(`Metric` = 'PDtrait')) %>%
+    bind_rows(mammals_fric_hotspot %>%
+                terra::as.polygons() %>%
+                st_as_sf() %>%
+                mutate(`Metric` = 'FRic'))%>%
+    bind_rows(mammals_richness_hotspot %>%
+                terra::as.polygons() %>%
+                st_as_sf() %>%
+                mutate(`Metric` = 'Richness'))%>%
+    dplyr::select(-bio1)
+
+
+
+
+
+  birds_pd_time_hotspot <- template
+  birds_pd_time_hotspot[  birds_unique %>%
+                                 filter(mean_pd_time>=quantile(mean_pd_time,
+                                                               hotspot_threshold_quantile)) %>%
                                  pull(cell)] <- 1
 
-  birds_shared_pd_trait_top_5 <- template
-  birds_shared_pd_trait_top_5[  birds_shared %>%
-                                  filter(mean_pd_trait>=quantile(birds_shared$mean_pd_trait,.95)) %>%
+  birds_pd_trait_hotspot <- template
+  birds_pd_trait_hotspot[  birds_unique %>%
+                                  filter(mean_pd_trait>=quantile(mean_pd_trait,
+                                                                 hotspot_threshold_quantile)) %>%
                                   pull(cell)] <- 1
 
-  plot(birds_shared_pd_time_top_5)
-  plot(birds_shared_pd_trait_top_5)
+  birds_fric_hotspot <- template
+  birds_fric_hotspot[  birds_unique %>%
+                           filter(mean_fd >= quantile(mean_fd,
+                                                      hotspot_threshold_quantile,na.rm=TRUE)) %>%
+                           pull(cell)] <- 1
+
+  birds_richness_hotspot <- template
+  birds_richness_hotspot[  birds_unique %>%
+                               filter(richness >= quantile(richness,
+                                                          hotspot_threshold_quantile,na.rm=TRUE)) %>%
+                               pull(cell)] <- 1
+
+  plot(birds_pd_time_hotspot)
+  plot(birds_pd_trait_hotspot)
+  plot(birds_fric_hotspot)
+  plot(birds_richness_hotspot)
 
 
 
+  bird_hotspots_combined <-
+    birds_pd_time_hotspot %>%
+    terra::as.polygons() %>%
+    st_as_sf() %>%
+    mutate(`Metric` = 'PDtime') %>%
+    bind_rows(birds_pd_trait_hotspot %>%
+                terra::as.polygons() %>%
+                st_as_sf() %>%
+                mutate(`Metric` = 'PDtrait')) %>%
+    bind_rows(birds_fric_hotspot %>%
+                terra::as.polygons() %>%
+                st_as_sf() %>%
+                mutate(`Metric` = 'FRic'))%>%
+    bind_rows(birds_richness_hotspot %>%
+                terra::as.polygons() %>%
+                st_as_sf() %>%
+                mutate(`Metric` = 'Richness'))%>%
+    dplyr::select(-bio1)
 
 
 
   mammal_pd_hotspots <- ggplot()+
-    geom_sf(data = continent_polygons,
+    geom_sf(data = land,
             fill="transparent",
             color="black")+
-    geom_sf(data =
-              mammals_shared_pd_time_top_5 %>%
-              terra::as.polygons() %>%
-              st_as_sf() %>%
-              mutate(`PD Type` = 'Time') %>%
-              bind_rows(mammals_shared_pd_trait_top_5 %>%
-                          terra::as.polygons() %>%
-                          st_as_sf() %>%
-                          mutate(`PD Type` = 'Trait')),
-            mapping = aes(fill=`PD Type`),
+    geom_sf(data =mammal_hotspots_combined,
+            mapping = aes(fill=Metric),
             alpha=0.5,
             color="transparent")+
     theme_bw()+
     ggtitle("Mammals")
-
-  mammal_pd_time_hotspots <- ggplot()+
-    geom_sf(data = continent_polygons,
-            fill="transparent",
-            color="black")+
-    geom_sf(data =
-              mammals_shared_pd_time_top_5 %>%
-              terra::as.polygons() %>%
-              st_as_sf() %>%
-              mutate(`PD Type` = 'Time'),
-            mapping = aes(fill=`PD Type`),
-            alpha=0.5,
-            color="transparent")+
-    theme_bw()+
-    ggtitle("Mammals")
-
 
 
 
@@ -538,40 +591,15 @@ write.csv(x = bird_rank_corrs_spearman,
 
 
   bird_pd_hotspots <- ggplot()+
-    geom_sf(data = continent_polygons,
+    geom_sf(data = land,
             fill="transparent",
             color="black")+
-    geom_sf(data =
-              birds_shared_pd_time_top_5 %>%
-              terra::as.polygons() %>%
-              st_as_sf()%>%
-              mutate(`PD Type` = 'Time')%>%
-              bind_rows(birds_shared_pd_trait_top_5 %>%
-                          terra::as.polygons() %>%
-                          st_as_sf()%>%
-                          mutate(`PD Type` = 'Trait')),
-            mapping = aes(fill=`PD Type`),
+    geom_sf(data =bird_hotspots_combined,
+            mapping = aes(fill=Metric),
             alpha=0.5,
             color="transparent")+
     theme_bw()+
     ggtitle("Birds")
-
-
-  bird_pd_time_hotspots <- ggplot()+
-    geom_sf(data = continent_polygons,
-            fill="transparent",
-            color="black")+
-    geom_sf(data =
-              birds_shared_pd_time_top_5 %>%
-              terra::as.polygons() %>%
-              st_as_sf()%>%
-              mutate(`PD Type` = 'Time'),
-            mapping = aes(fill=`PD Type`),
-            alpha=0.5,
-            color="transparent")+
-    theme_bw()+
-    ggtitle("Birds")
-
 
 
   ggsave(plot = bird_pd_hotspots,
