@@ -197,7 +197,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   max_pd_trait_curves  <- foreach( i = 1:length(trait_files),
                                    .combine = rbind,
-                                   .packages = "ape") %dopar% {
+                                   .packages = c("ape","tidyverse")) %dopar% {
 
     # Load traits i
 
@@ -209,13 +209,20 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
     # Load time tree i
 
-      trait_phy_i <- read.tree(trait_trees[i])
+      trait_phy_i <-
+        trait_trees[i] %>%
+        strsplit(split = "[0-9]+")%>%
+        unlist() %>%
+        paste(collapse = as.character(i))
+
 
     # Get trait phy iteration number
 
-      i_trait <- readr::parse_number(basename(trait_trees[i]))
+      i_trait <- readr::parse_number(basename(trait_phy_i))
 
       if(i_trait != i){stop("Iteration mismatch between traits and trait trees")}
+
+      trait_phy_i <- read.tree(trait_phy_i)
 
     # Check for existing file
 
