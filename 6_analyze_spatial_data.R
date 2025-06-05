@@ -653,22 +653,48 @@ write.csv(x = bird_rank_corrs_spearman,
 
   # Euler plots
 
+    library(eulerr)
+    source("R/format_for_euler.R")
 
-mammal_hotspot_cells <-
-mammals_unique %>%
-  mutate(pd_time_hotspot = case_when(mean_pd_time >= quantile(mean_pd_time,
-                                                              hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
-  mutate(pd_trait_hotspot = case_when(mean_pd_trait >= quantile(mean_pd_trait,
-                                                              hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
-  mutate(fric_hotspot = case_when(mean_fd >= quantile(mean_fd,
-                                                              hotspot_threshold_quantile,na.rm=TRUE) ~ 1,.default = 0)) %>%
-  mutate(richness_hotspot = case_when(richness >= quantile(richness,
-                                                              hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
-  dplyr::select(cell,
-                pd_time_hotspot,
-         pd_trait_hotspot,
-         fric_hotspot,
-         richness_hotspot)
+  mammal_euler <-
+    mammals_unique %>%
+      mutate(pd_time_hotspot = case_when(mean_pd_time >= quantile(mean_pd_time,
+                                                                  hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+      mutate(pd_trait_hotspot = case_when(mean_pd_trait >= quantile(mean_pd_trait,
+                                                                  hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+      mutate(fric_hotspot = case_when(mean_fd >= quantile(mean_fd,
+                                                                  hotspot_threshold_quantile,na.rm=TRUE) ~ 1,.default = 0)) %>%
+      mutate(richness_hotspot = case_when(richness >= quantile(richness,
+                                                                  hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+      dplyr::select(cell,
+                    pd_time_hotspot,
+             pd_trait_hotspot,
+             fric_hotspot,
+             richness_hotspot) %>%
+      column_to_rownames("cell") %>%
+      format_for_euler()%>%
+      euler()
+
+  bird_euler <-
+    birds_unique %>%
+    mutate(pd_time_hotspot = case_when(mean_pd_time >= quantile(mean_pd_time,
+                                                                hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+    mutate(pd_trait_hotspot = case_when(mean_pd_trait >= quantile(mean_pd_trait,
+                                                                  hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+    mutate(fric_hotspot = case_when(mean_fd >= quantile(mean_fd,
+                                                        hotspot_threshold_quantile,na.rm=TRUE) ~ 1,.default = 0)) %>%
+    mutate(richness_hotspot = case_when(richness >= quantile(richness,
+                                                             hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+    dplyr::select(cell,
+                  pd_time_hotspot,
+                  pd_trait_hotspot,
+                  fric_hotspot,
+                  richness_hotspot) %>%
+    column_to_rownames("cell") %>%
+    format_for_euler()%>%
+    euler()
+
+    plot(bird_euler)
 
 
 
