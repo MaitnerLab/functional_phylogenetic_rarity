@@ -72,10 +72,6 @@
   mammals_richness <- template
   mammals_richness[mammals_unique$cell] <- mammals_unique$richness
 
-  plot(mammals_richness)
-  plot(mammals_pd_time_mean)
-  plot(mammals_pd_unique_trait_mean)
-  plot(mammals_fd_unique_traits_mean)
 
   # unique traits  - birds
 
@@ -124,11 +120,6 @@
   birds_richness[birds_unique$cell] <- birds_unique$richness
 
 
-  plot(birds_pd_unique_trait_mean)
-  plot(birds_fd_unique_traits_mean)
-  plot(birds_pd_time_mean)
-  plot(birds_richness)
-
 ##########################################################################
 
 
@@ -172,9 +163,14 @@ mammal_rank_corrs_spearman <- mammal_ranks %>%
   cor(use = "complete.obs",method = "spearman") %>%
   round(digits = 4)
 
-write.csv(x = mammal_rank_corrs_spearman,
+write.csv(x = mammal_corrs,
           file = "tables/spatial_metric_correlations_mammals.csv",
-          row.names = FALSE)
+          row.names = TRUE)
+
+write.csv(x = mammal_rank_corrs_spearman,
+          file = "tables/spatial_metric_rank_correlations_mammals.csv",
+          row.names = TRUE)
+
 
 bird_ranks <-  birds_unique %>%
   dplyr::select(cell,richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
@@ -199,9 +195,13 @@ bird_rank_corrs_spearman <- bird_ranks %>%
   cor(use = "complete.obs",method = "spearman") %>%
   round(digits = 4)
 
-write.csv(x = bird_rank_corrs_spearman,
+write.csv(x = bird_corrs,
           file = "tables/spatial_metric_correlations_birds.csv",
-          row.names = FALSE)
+          row.names = TRUE)
+
+write.csv(x = bird_rank_corrs_spearman,
+          file = "tables/spatial_metric_rank_correlations_birds.csv",
+          row.names = TRUE)
 
 
 # mammals - time vs trait vs function rasters
@@ -764,15 +764,24 @@ ggsave(plot = combined_hotspots_and_euler,
        dpi = 300)
 
 
-ggarrange(bird_hotspots_all + ggtitle("A. Birds"),
-          bird_euler_plot,
-          mammal_hotspots_all + ggtitle("C. Mammals"),
-          mammal_euler_plot,
+all_hotspots_and_euler_combined <-
+ggarrange(bird_hotspots_all + ggtitle("A Birds"),
+          bird_euler_plot + ggtitle("B"),
+          mammal_hotspots_all + ggtitle("C Mammals"),
+          mammal_euler_plot + ggtitle("D"),
           ncol=2,
           nrow=2,
-          heights = c(2,1),
-          widths = c(2,1))
+          heights = c(1,1),
+          widths = c(1.5,1),
+          common.legend = TRUE,
+          legend = "bottom")
 
+ggsave(plot = all_hotspots_and_euler_combined,
+       filename = "figures/all_hotspots_and_euler_combined.jpg",
+       width = 6,
+       height = 5,
+       units = "in",
+       dpi = 300)
 
 
 
