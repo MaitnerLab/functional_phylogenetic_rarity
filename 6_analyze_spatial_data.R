@@ -727,6 +727,7 @@ bird_euler +
   ggtitle("Birds")
 
 
+combined_euler <-
 ggarrange(bird_euler_plot,
           mammal_euler_plot,
           common.legend = TRUE,
@@ -736,6 +737,13 @@ ggarrange(bird_euler_plot,
           align = "hv",
           legend = "bottom",
           labels = c("A","B"))
+
+ggsave(plot = combined_euler,
+       filename = "figures/hotspots_euler.jpg",
+       width = 8,
+       height = 4,
+       units = "in",
+       dpi = 300)
 
 
 ##########################################################################
