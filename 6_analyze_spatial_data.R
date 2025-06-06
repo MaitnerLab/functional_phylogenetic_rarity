@@ -203,7 +203,6 @@ write.csv(x = bird_rank_corrs_spearman,
           file = "tables/spatial_metric_rank_correlations_birds.csv",
           row.names = TRUE)
 
-
 # mammals - time vs trait vs function rasters
 
   mammal_fd_unique_plot <-
