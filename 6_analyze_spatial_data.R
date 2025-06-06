@@ -575,24 +575,24 @@ write.csv(x = bird_rank_corrs_spearman,
                                  "PD(trait)"= "deepskyblue3",
                                  "PD(time)" ="darkmagenta",
                                  "Richness" = "lightgrey"))+
-    theme_bw()+
-    ggtitle("Mammals")
+    theme_bw()
 
 
-
-  ggsave(plot = mammal_pd_hotspots,
-         filename = "figures/mammal_pd_hotspots.jpg",
-         width = 6,
-         height = 3,
-         dpi = 300,
-         units = "in")
-
-  ggsave(plot = mammal_pd_hotspots,
-         filename = "figures/mammal_pd_hotspots.png",
-         width = 6,
-         height = 3,
-         dpi = 300,
-         units = "in")
+  mammal_hotspots_all <- ggplot()+
+    geom_sf(data = land,
+            fill="transparent",
+            color="black")+
+    geom_sf(data =mammal_hotspots_combined
+            #%>% filter(Metric %in% c("PD(time)","PD(trait)"))
+            ,
+            mapping = aes(fill=Metric),
+            alpha=0.5,
+            color="transparent")+
+    scale_fill_manual(values = c("FRic"="hotpink",
+                                 "PD(trait)"= "deepskyblue3",
+                                 "PD(time)" ="darkmagenta",
+                                 "Richness" = "lightgrey"))+
+    theme_bw()
 
 
   bird_pd_hotspots <- ggplot()+
@@ -608,47 +608,23 @@ write.csv(x = bird_rank_corrs_spearman,
                                  "PD(trait)"= "deepskyblue3",
                                  "PD(time)" ="darkmagenta",
                                  "Richness" = "lightgrey"))+
-    theme_bw()+
-    ggtitle("Birds")
+    theme_bw()
 
-
-  ggsave(plot = bird_pd_hotspots,
-         filename = "figures/bird_pd_hotspots.jpg",
-         width = 6,
-         height = 3,
-         dpi = 300,
-         units = "in")
-
-  ggsave(plot = bird_pd_hotspots,
-         filename = "figures/bird_pd_hotspots.png",
-         width = 6,
-         height = 3,
-         dpi = 300,
-         units = "in")
-
-
-  ggarrange(mammal_pd_time_hotspots,
-            bird_pd_time_hotspots,
-            ncol = 2,nrow = 1,
-            common.legend = TRUE,
-            legend = "bottom")%>%
-    ggsave(plot = .,
-           filename = "figures/hotspots_pd_time.jpg",
-           width = 10,height = 3.5,
-           units = "in",
-           dpi = 300)
-
-
-  ggarrange(mammal_pd_hotspots,
-            bird_pd_hotspots,
-            ncol = 2,nrow = 1,
-            common.legend = TRUE,
-            legend = "bottom")%>%
-    ggsave(plot = .,
-           filename = "figures/hotspots_pd.jpg",
-           width = 10,height = 3.5,
-           units = "in",
-           dpi = 300)
+  bird_hotspots_all <- ggplot()+
+    geom_sf(data = land,
+            fill="transparent",
+            color="black")+
+    geom_sf(data = bird_hotspots_combined
+            # %>% filter(Metric %in% c("PD(time)","PD(trait)"))
+            ,
+            mapping = aes(fill=Metric),
+            alpha=0.5,
+            color="transparent")+
+    scale_fill_manual(values = c("FRic"="hotpink",
+                                 "PD(trait)"= "deepskyblue3",
+                                 "PD(time)" ="darkmagenta",
+                                 "Richness" = "lightgrey"))+
+    theme_bw()
 
 
   # Euler plots
@@ -713,8 +689,7 @@ mammal_euler +
                                "PD(time)" ="darkmagenta",
                                "Richness" = "lightgrey"))+
   theme_void()+
-  labs(fill=NULL)+
-  ggtitle("Mammals")
+  labs(fill=NULL)
 
 bird_euler_plot <-
 bird_euler +
@@ -723,20 +698,19 @@ bird_euler +
                                "PD(time)" ="darkmagenta",
                                "Richness" = "lightgrey"))+
   theme_void()+
-  labs(fill=NULL)+
-  ggtitle("Birds")
-
+  labs(fill=NULL)
 
 combined_euler <-
-ggarrange(bird_euler_plot,
-          mammal_euler_plot,
+ggarrange(bird_euler_plot+
+            ggtitle("A. Birds"),
+          mammal_euler_plot+
+            ggtitle("B. Mammals"),
           common.legend = TRUE,
           heights = c(1,1),
           widths = c(1,1),
           ncol = 2,
           align = "hv",
-          legend = "bottom",
-          labels = c("A","B"))
+          legend = "bottom")
 
 ggsave(plot = combined_euler,
        filename = "figures/hotspots_euler.jpg",
@@ -744,6 +718,62 @@ ggsave(plot = combined_euler,
        height = 4,
        units = "in",
        dpi = 300)
+
+
+combined_hotspots_plot <-
+ggarrange(bird_pd_hotspots+
+            ggtitle("A. Birds"),
+          mammal_pd_hotspots+
+            ggtitle("B. Mammals"),
+          common.legend = TRUE,
+          ncol = 1,
+          legend = "bottom")
+
+ggsave(plot = combined_hotspots_plot,
+       filename = "figures/combined_hotspots_plot.jpg",
+       width = 5,
+       height = 5,
+       units = "in",
+       dpi = 300)
+
+
+combined_euler_hotspot_plot <-
+ggarrange(bird_euler_plot,
+          mammal_euler_plot,
+          common.legend = TRUE,
+          heights = c(1,1),
+          widths = c(1,1),
+          ncol = 2,
+          align = "hv",
+          legend = "bottom")
+
+combined_hotspots_and_euler <-
+  ggarrange(combined_hotspots_plot,
+            combined_euler_plot,
+            ncol=1,
+            heights = c(2,1),
+            widths = c(1,1))
+
+
+
+ggsave(plot = combined_hotspots_and_euler,
+       filename = "figures/combined_hotspots_and_euler.jpg",
+       width = 3.8*2,
+       height = 6*2,
+       units = "in",
+       dpi = 300)
+
+
+ggarrange(bird_hotspots_all + ggtitle("A. Birds"),
+          bird_euler_plot,
+          mammal_hotspots_all + ggtitle("C. Mammals"),
+          mammal_euler_plot,
+          ncol=2,
+          nrow=2,
+          heights = c(2,1),
+          widths = c(2,1))
+
+
 
 
 ##########################################################################
