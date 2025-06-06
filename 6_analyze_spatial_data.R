@@ -654,48 +654,88 @@ write.csv(x = bird_rank_corrs_spearman,
   # Euler plots
 
     library(eulerr)
+    source("R/ggeulerr.R")
     source("R/format_for_euler.R")
 
+  set.seed(2005)
   mammal_euler <-
     mammals_unique %>%
-      mutate(pd_time_hotspot = case_when(mean_pd_time >= quantile(mean_pd_time,
+      mutate(`PD(time)` = case_when(mean_pd_time >= quantile(mean_pd_time,
                                                                   hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
-      mutate(pd_trait_hotspot = case_when(mean_pd_trait >= quantile(mean_pd_trait,
+      mutate(`PD(trait)` = case_when(mean_pd_trait >= quantile(mean_pd_trait,
                                                                   hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
-      mutate(fric_hotspot = case_when(mean_fd >= quantile(mean_fd,
+      mutate(FRic = case_when(mean_fd >= quantile(mean_fd,
                                                                   hotspot_threshold_quantile,na.rm=TRUE) ~ 1,.default = 0)) %>%
-      mutate(richness_hotspot = case_when(richness >= quantile(richness,
+      mutate(Richness = case_when(richness >= quantile(richness,
                                                                   hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
       dplyr::select(cell,
-                    pd_time_hotspot,
-             pd_trait_hotspot,
-             fric_hotspot,
-             richness_hotspot) %>%
+                    `PD(time)`,
+                    `PD(trait)`,
+             FRic,
+             Richness) %>%
       column_to_rownames("cell") %>%
-      format_for_euler()%>%
-      euler()
+      format_for_euler(percentage = TRUE)%>%
+      round(digits = 0)%>%
+    ggeulerr(shape = "ellipse")
+  # euler(shape = "ellipse"
+  #   #shape = "circle"
+  #   )
 
+  set.seed(2005)
   bird_euler <-
     birds_unique %>%
-    mutate(pd_time_hotspot = case_when(mean_pd_time >= quantile(mean_pd_time,
-                                                                hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
-    mutate(pd_trait_hotspot = case_when(mean_pd_trait >= quantile(mean_pd_trait,
-                                                                  hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
-    mutate(fric_hotspot = case_when(mean_fd >= quantile(mean_fd,
-                                                        hotspot_threshold_quantile,na.rm=TRUE) ~ 1,.default = 0)) %>%
-    mutate(richness_hotspot = case_when(richness >= quantile(richness,
+    mutate(`PD(time)` = case_when(mean_pd_time >= quantile(mean_pd_time,
+                                                           hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+    mutate(`PD(trait)` = case_when(mean_pd_trait >= quantile(mean_pd_trait,
                                                              hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
+    mutate(FRic = case_when(mean_fd >= quantile(mean_fd,
+                                                hotspot_threshold_quantile,na.rm=TRUE) ~ 1,.default = 0)) %>%
+    mutate(Richness = case_when(richness >= quantile(richness,
+                                                     hotspot_threshold_quantile) ~ 1,.default = 0)) %>%
     dplyr::select(cell,
-                  pd_time_hotspot,
-                  pd_trait_hotspot,
-                  fric_hotspot,
-                  richness_hotspot) %>%
+                  `PD(time)`,
+                  `PD(trait)`,
+                  FRic,
+                  Richness) %>%
     column_to_rownames("cell") %>%
-    format_for_euler()%>%
-    euler()
+    format_for_euler(percentage = TRUE)%>%
+    round(digits = 0)%>%
+    ggeulerr(shape = "ellipse")
+  # euler(shape = "ellipse"
+  #   #shape = "circle"
+  #   )
 
-    plot(bird_euler)
 
+mammal_euler_plot <-
+mammal_euler +
+  scale_fill_manual(values = c("FRic"="hotpink",
+                               "PD(trait)"= "deepskyblue3",
+                               "PD(time)" ="darkmagenta",
+                               "Richness" = "lightgrey"))+
+  theme_void()+
+  labs(fill=NULL)+
+  ggtitle("Mammals")
+
+bird_euler_plot <-
+bird_euler +
+  scale_fill_manual(values = c("FRic"="hotpink",
+                               "PD(trait)"= "deepskyblue3",
+                               "PD(time)" ="darkmagenta",
+                               "Richness" = "lightgrey"))+
+  theme_void()+
+  labs(fill=NULL)+
+  ggtitle("Birds")
+
+
+ggarrange(bird_euler_plot,
+          mammal_euler_plot,
+          common.legend = TRUE,
+          heights = c(1,1),
+          widths = c(1,1),
+          ncol = 2,
+          align = "hv",
+          legend = "bottom",
+          labels = c("A","B"))
 
 
 ##########################################################################

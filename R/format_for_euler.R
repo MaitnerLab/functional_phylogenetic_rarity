@@ -1,6 +1,5 @@
 
-
-format_for_euler <- function(cell_by_hotspot){
+format_for_euler <- function(cell_by_hotspot,percentage = FALSE){
 
   # First, build list of possible combinations
 
@@ -48,6 +47,13 @@ format_for_euler <- function(cell_by_hotspot){
     combo_out <- possible_combos$value
     names(combo_out) <- possible_combos$combo
 
+  # Convert to percentage if needed
+
+    if(percentage){
+
+      combo_out <- (combo_out/max(colSums(cell_by_hotspot)))*100
+
+    }
 
   # return
 
