@@ -131,12 +131,14 @@
     mammal_corrs <- mammals_unique %>%
       dplyr::select(richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
       scale() %>%
-      cor(use = "complete.obs")
+      cor(use = "complete.obs") %>%
+    round(digits = 4)
 
     bird_corrs <- birds_unique %>%
       dplyr::select(richness,mean_pd_time,mean_pd_trait,mean_fd) %>%
       scale() %>%
-      cor(use = "complete.obs")
+      cor(use = "complete.obs") %>%
+      round(digits = 4)
 
   # Rank corrs
 
