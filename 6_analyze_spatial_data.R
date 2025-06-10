@@ -389,7 +389,7 @@ write.csv(x = bird_rank_corrs_spearman,
 
 
 
-  bm_pd_time<- ggarrange(mammal_pd_time_mean_plot,
+  bm_pd_time <- ggarrange(mammal_pd_time_mean_plot,
                          bird_pd_time_plot,
                          common.legend = TRUE,
                          legend = "right",
@@ -750,7 +750,7 @@ ggarrange(bird_euler_plot,
 
 combined_hotspots_and_euler <-
   ggarrange(combined_hotspots_plot,
-            combined_euler_plot,
+            combined_euler_hotspot_plot,
             ncol=1,
             heights = c(2,1),
             widths = c(1,1))
