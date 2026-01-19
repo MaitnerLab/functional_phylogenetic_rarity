@@ -259,9 +259,9 @@ make_diversity_metric_rasters_fast <- function(time_multiphylo,
                                                 ".gz.parquet",sep = "")))
 
     # cleanup
-      #message("Cleaning up")
-      #rm(out_i, fd_out, traits_i, phy_i)
-      #gc()
+      message("Cleaning up")
+      rm(out_i, fd_out, traits_i, phy_i)
+      gc()
 
   }#end phylos loop
 
