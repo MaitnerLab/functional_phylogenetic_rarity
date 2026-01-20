@@ -387,7 +387,7 @@ ggsave(filename = "figures/combined_time_plot.svg",
 
 
 
-test<-data.frame(n_traits_output_100k$out_cor,
+test <- data.frame(n_traits_output_100k$out_cor,
            time=100000)%>%
   bind_rows(data.frame(n_traits_output_.1k$out_cor,
                        time=100))%>%
