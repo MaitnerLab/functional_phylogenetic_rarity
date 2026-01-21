@@ -9,12 +9,12 @@ maximum_pd_curve <- function(tree,
                              pct_iter = seq(10,100,10)){
 
   # Make output dir if needed
-
-    if(!dir.exists(output_dir)){
-
-      dir.create(output_dir,
-                 recursive = TRUE)
-    }
+    #
+    # if(!dir.exists(output_dir)){
+    #
+    #   dir.create(output_dir,
+    #              recursive = TRUE)
+    # }
 
   # Make DF
 

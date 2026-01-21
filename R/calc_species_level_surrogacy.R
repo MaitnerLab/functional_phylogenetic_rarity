@@ -93,6 +93,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   #pick parms following Mazel et al. 2018
 
+  set.seed(2005)
   sample_parms <- matrix(data = rnorm(n = 2*length(trait_files),
                                       mean = 1,
                                       sd = .5),
@@ -100,8 +101,6 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                          ncol = 2)
 
   #2, calculate FD maximum accumulation
-
-  source("R/maximum_fd_curve.R")
 
   # Check for dir
 
@@ -158,6 +157,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                                   .combine = rbind,
                                   .packages = "ape") %dopar% {
 
+    source("R/maximum_pd_curve.R")
 
     # Load traits i
 
@@ -201,6 +201,9 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
   max_pd_trait_curves  <- foreach( i = 1:length(trait_files),
                                    .combine = rbind,
                                    .packages = c("ape","tidyverse")) %dopar% {
+
+    source("R/maximum_pd_curve.R")
+
 
     # Load traits i
 
