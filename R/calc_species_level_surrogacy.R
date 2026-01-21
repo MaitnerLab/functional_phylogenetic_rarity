@@ -8,21 +8,15 @@ library(doParallel)
 library(ape)
 
 
-species_pd_surrogacy_output <-
-           calc_species_level_surrogacy(trait_dir = "trait_data/output/unique_traits/mammals/",
-                                        time_tree_dir = "phylogenies/mammal_trees.rds",
-                                        trait_tree_dir = "phylogenies/output/unique_traits/mammals/",
-                                        output_base_dir = "surrogacy/mammals/unique/",
-                                        pct_iter = c(10,20,30,40,50,60,70,80,90,100),
-                                        overwrite = FALSE)
-
-
-pd_surrogacy_output$surrogacy_scores
-#saveRDS(object = pd_surrogacy_output,file = "ms_output/surrogacy/surrogacy_output.RDS",)
-
-
 #####################
-
+#'@param n_random_fd not implemented yet
+#'@param n_max_pd_fd not implemented yet
+#'@param trait_dir directory containing sets of traits
+#'@param time_trees multiphylo containing multiple phylogenies
+#'@param trait_tree_dir directory containing trait-calibrated phylogenies
+#'@param output_base_dir directory to containg output
+#'@param ncores number of cores to use
+#'@param pct_iter vector of percentages to use for optimizations (c(10,20) means conserving 10 percent of species, 20 percent of species, etc.)
 calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          n_max_pd_fd = 100,
                                          trait_dir = "trait_data/output/unique_traits/mammals/",
@@ -30,7 +24,8 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          trait_tree_dir = "phylogenies/output/unique_traits/mammals/",
                                          output_base_dir = "surrogacy/mammals/unique/",
                                          ncores = 2,
-                                         pct_iter = c(10,20,30,40,50,60,70,80,90,100)){
+                                         pct_iter = c(10,20,30,40,50,60,70,80,90,100),
+                                         overwrite=FALSE){
 
   cl <- makePSOCKcluster(ncores)
   #cl <- makePSOCKcluster( detectCores()-1 )
@@ -53,6 +48,10 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
       # Check for dir
 
+        if(!dir.exists(file.path(output_base_dir))){
+          dir.create(file.path(output_base_dir),recursive = TRUE)
+        }
+
         if(!dir.exists(file.path(output_base_dir,"random_fd"))){
           dir.create(file.path(output_base_dir,"random_fd"))
         }
@@ -60,7 +59,9 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
       random_fd_curves  <- foreach(i=1:length(trait_files),
                                    .combine = rbind) %dopar% {
 
-        #source("R/random_fd_curve.R")
+        source("R/random_fd_curve.R")
+        source("R/robust_convhulln.R")
+
         #source("https://raw.githubusercontent.com/FloMazel/FD_PD_Max/master/FD_PD_Max_Functions")
 
 
@@ -111,6 +112,8 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   max_fd_curves  <- foreach( i = 1:length(trait_files),
                              .combine = rbind) %dopar% {
+
+    source("R/maximum_fd_curve.R")
 
       # Load traits i
 
