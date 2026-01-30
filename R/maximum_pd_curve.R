@@ -6,7 +6,7 @@ maximum_pd_curve <- function(tree,
                              traits,
                              output_dir,
                              base_file_name,
-                             pct_iter = seq(10,100,10)){
+                             pct_iter = seq(10,100)){
 
   # Make output dir if needed
     #
@@ -55,8 +55,11 @@ maximum_pd_curve <- function(tree,
     }
 
 
-    try(max_pd$FD[which(max_pd$n_species==f)] <- robust_convhulln(matrix = traits[which(rownames(traits) %in% greedy_mmd_out),]) )
-    #max_pd$FD[which(max_pd$n_species==f)]<-length(greedy_mmd_out)
+    #try(max_pd$FD[which(max_pd$n_species==f)] <- robust_convhulln(matrix = traits[which(rownames(traits) %in% greedy_mmd_out),]) )
+
+    max_pd$FD[which(max_pd$n_species == spp_to_sample)] <- robust_convhulln(matrix = traits[which(rownames(traits) %in% greedy_mmd_out),])
+
+        #max_pd$FD[which(max_pd$n_species==f)]<-length(greedy_mmd_out) #used for debugging
 
 
   } #end f loop
