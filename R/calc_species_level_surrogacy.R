@@ -56,7 +56,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
           dir.create(file.path(output_base_dir,"random_fd"))
         }
 
-      random_fd_curves  <- foreach(i=1:length(trait_files),
+      random_fd_curves_status  <- foreach(i=1:length(trait_files),
                                    .combine = rbind) %dopar% {
 
         source("R/random_fd_curve.R")
@@ -248,27 +248,50 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   }
 
-  stop("Brian: write code below here. Will need to calculate AUC scores for each metric/iteration combo")
 
+  source("R/get_aucs.R")
 
   #5 calculate AUCs
 
   #a) random FD
-  random_aucs <- calc_auc(pdfd_curves = random_fd_curves)
+
+  random_fd_curves <- list.files(file.path(output_base_dir,"random_fd"),
+                                 pattern = "random_fd",
+                                 full.names = TRUE)
+
+  random_fd_aucs <- get_aucs(parquet_filenames = random_fd_curves)
 
   #b) max FD
-  max_fd_aucs <- calc_auc(pdfd_curves = max_fd_curves)
+
+  max_fd_curves <- list.files(file.path(output_base_dir,"max_fd"),
+                                 pattern = "max_fd",
+                                 full.names = TRUE)
+
+  max_fd_aucs <- get_aucs(parquet_filenames = max_fd_curves)
+
 
   #c) max PD time
 
-  max_pd_time_aucs <- calc_auc(pdfd_curves = max_pd_time_curves)
+  max_pd_time_curves <- list.files(file.path(output_base_dir,"max_pd_time"),
+                              pattern = "max_pd_time",
+                              full.names = TRUE)
+
+  max_pd_time_aucs <- get_aucs(parquet_filenames = max_pd_time_curves)
+
+
 
   #d) max PD traits
 
-  max_pd_trait_aucs <- calc_auc(pdfd_curves = max_pd_trait_curves)
+  max_pd_trait_curves <- list.files(file.path(output_base_dir,"max_pd_trait"),
+                                   pattern = "max_pd_trait",
+                                   full.names = TRUE)
+
+  max_pd_trait_aucs <- get_aucs(parquet_filenames = max_pd_trait_curves)
 
 
   #6 Calculate surrogacy
+
+  stop("Brian: continue updating code here")
 
   mean_random_auc <- mean(random_aucs$auc)
 
