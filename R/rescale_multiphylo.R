@@ -54,7 +54,9 @@ rescale_multiphylo <- function(multiphylo,
 
     if(rescale_traits){
 
-      traits[2:ncol(traits)] <- scale(traits[2:ncol(traits)],center = TRUE,scale = TRUE)
+      traits_i[2:ncol(traits_i)] <- scale(traits_i[2:ncol(traits_i)],
+                                      center = TRUE,
+                                      scale = TRUE)
 
     }
 
