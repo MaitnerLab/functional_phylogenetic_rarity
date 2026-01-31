@@ -293,26 +293,30 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   stop("Brian: continue updating code here")
 
-  mean_random_auc <- mean(random_aucs$auc)
 
-  max_fd_auc <- max(max_fd_aucs$auc)
+  all_aucs <-
+  random_fd_aucs |>
+    dplyr::rename_with( ~ paste("random_fd_",.x,sep = ""), !contains("iteration"))|>
+    left_join(  max_fd_aucs |>
+                  dplyr::rename_with( ~ paste("max_fd_",.x,sep = ""), !contains("iteration"))) |>
+    left_join(  max_pd_time_aucs |>
+                  dplyr::rename_with( ~ paste("max_pd_time_",.x,sep = ""), !contains("iteration"))) |>
+    left_join(  max_pd_trait_aucs |>
+                  dplyr::rename_with( ~ paste("max_pd_trait_",.x,sep = ""), !contains("iteration")))
 
-  max_pd_time_auc <- max(max_pd_time_aucs$auc)
-
-  max_pd_trait_auc <- max(max_pd_trait_aucs$auc)
 
 
-  surrogacy_time_for_fd <- (max_pd_time_auc - mean_random_auc) / (max_fd_auc - mean_random_auc)
-  surrogacy_trait_for_fd <- (max_pd_trait_auc - mean_random_auc) / (max_fd_auc - mean_random_auc)
+  out <- all_aucs |>
+    rowwise() |>
+    mutate(surrogacy_time_for_fd = (max_pd_time_AUC - random_fd_AUC)/ (max_fd_AUC - random_fd_AUC)) |>
+    mutate(surrogacy_trait_for_fd = (max_pd_trait_AUC - random_fd_AUC)/ (max_fd_AUC - random_fd_AUC))
 
-  out_surrogacy <- as.data.frame(cbind(surrogacy_time_for_fd,surrogacy_trait_for_fd))
-  out<-list()
-  out[[1]]<-out_surrogacy
-  out[[2]]<-random_aucs
-  out[[3]]<-max_fd_aucs
-  out[[4]]<-max_pd_time_aucs
-  out[[5]]<-max_pd_trait_aucs
-  names(out)<-c("surrogacy_scores","random_aucs","max_fd_aucs","max_pd_time_aucs","max_pd_trait_aucs")
+  # |>
+  #   dplyr::select(surrogacy_time_for_fd,surrogacy_trait_for_fd,
+  #                 max_pd_time_AUC,max_pd_trait_AUC,max_fd_AUC,random_fd_AUC)
+
+  # mean(out$surrogacy_time_for_fd)
+  # mean(out$surrogacy_trait_for_fd)
 
   #7 cleanup
   stopCluster(cl)
