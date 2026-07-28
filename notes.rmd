@@ -1,0 +1,47 @@
+# Notes:
+
+1-10 run.
+
+# re-run 4+
+* may have been an issue with traits not being scaled properly
+
+## Molecular phylogenies (9) - Done
+  * Done! Seems they're roughly comparable to time-scaled.
+  * Bird molecular phylogenies aren't readily available (I think), so sticking with just the mammals
+
+## Models of Evolution (10) - Skip
+  * Compare results with alternative models of evolution
+  * Maybe skip this unless the reviewers ask?
+
+## Species-level surrogacy (11)
+  * Need to calculate surrogacy
+    * working on mammals now
+    
+  * iteration 1 seems anomalous.  Check the phylogeny
+  * pd_trait increases faster than max_fd.  This doesn't seem like it should be possible.
+    - check that what is being calculated is FD based on the maximum pd_trait.
+    - are they using the same trait data?  E.g., maybe one excludes imputed traits?
+
+## Site-level surrogacy? (12)
+  * Use existing FD tools.
+  * Modify CBS as you go (adding species previously sampled to all remaining communities)?
+  * Modify Mazel algorithm to work with CBS distance rather than species distance?
+  
+
+## Surrogacy Simulations (11 and 12)
+
+  * Re-run Sim 3 with 100 phylogenies
+
+  * Do surrogacy on sim data
+    * In particular, sims varying sigma prime and the number of traits could be very useful
+      * Surrogacy of PDtime, PDtrait, sampled FD for overall FD
+      
+      
+      
+## Conservation (13)
+  * Calculate % of branch length in protected areas
+  * Combine with threat index
+    * Range size?
+    * human footprint?
+    * climate change / exposure?
+      
