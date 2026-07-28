@@ -9,7 +9,7 @@ about biodiversity and how we prioritize it for conservation.
 - **Authors:** Brian S. Maitner, William Pearse, Cristian Roman-Palacios, Patrick
   Roehrdanz, Brian J. Enquist, Michael J. Sanderson
 - **Companion R package (`traittree`):** https://github.com/bmaitner/traittree
-- **Code repository:** https://github.com/EnquistLab/Trait_branches
+- **Code repository:** https://github.com/MaitnerLab/functional_phylogenetic_rarity
 - **License:** MIT (see [LICENSE](LICENSE))
 
 ---
