@@ -2,6 +2,10 @@
 #' @param k Number of species to select
 #' @param Traits trait matrix. Rownames should be species, colnames traits
 #' @param starting_species Species that should be considered already part of the solution
+#' @param D Optional precomputed species x species distance matrix (as.matrix(dist(Traits))).
+#'   Supplying it avoids recomputing the distance matrix on every call, which matters when
+#'   GreedyFD_v2 is run repeatedly (e.g. across many penalty parameter pairs).
+#' @param verbose If TRUE, print selection progress (useful for debugging, noisy otherwise)
 GreedyFD_v2 <- function(Traits,
                         k,
                         starting_species = NULL,
@@ -9,9 +13,11 @@ GreedyFD_v2 <- function(Traits,
                         penal = TRUE,
                         deter = TRUE,
                         PenalK = 1,
-                        PenalY = 1){
+                        PenalY = 1,
+                        D = NULL,
+                        verbose = FALSE){
 
-  D <- as.matrix( dist(Traits))
+  if(is.null(D)){ D <- as.matrix( dist(Traits)) }
 
   #1. Initialize first species
 
@@ -31,7 +37,7 @@ GreedyFD_v2 <- function(Traits,
 
   #2. Loop
 
-    print(c(PenalK,PenalY))
+    if(verbose){ print(c(PenalK,PenalY)) }
 
   while (c<k){
 
@@ -63,7 +69,7 @@ GreedyFD_v2 <- function(Traits,
     newSP=sample(newSP,1) #randomly select 1
     set=c(set,newSP)
     c=c+1
-    print(paste('#species=',c,'_over',k,sep=''))
+    if(verbose){ print(paste('#species=',c,'_over',k,sep='')) }
   }
 
   return(set)

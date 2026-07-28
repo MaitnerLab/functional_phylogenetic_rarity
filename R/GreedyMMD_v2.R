@@ -1,10 +1,12 @@
 #Code from Mazel et al. 2018, modified to deal with bug that occurs when using a trait matrix that is also an array
 #' @param k Number of species to select
 #' @param starting_species Species that should be considered already part of the solution
+#' @param verbose If TRUE, print selection progress (useful for debugging, noisy otherwise)
 GreedyMMD_v2 <- function(Tree,
                          k,
                          starting_species = NULL,
-                         tol = 1e-08){
+                         tol = 1e-08,
+                         verbose = FALSE){
 
   D = cophenetic(Tree)
 
@@ -34,7 +36,7 @@ GreedyMMD_v2 <- function(Tree,
     set2 <- names(MinDist)[abs(MinDist-max(MinDist))<tol] #find all other sp that would maximise PD
     set <- c(set,sample(set2,1)) #randomly select 1
     c <- c+1
-    print(paste('#species=',c,'_over',k,sep=''))
+    if(verbose){ print(paste('#species=',c,'_over',k,sep='')) }
 
   }
 

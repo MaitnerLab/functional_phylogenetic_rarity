@@ -17,6 +17,7 @@ library(ape)
 #'@param output_base_dir directory to containg output
 #'@param ncores number of cores to use
 #'@param pct_iter vector of percentages to use for optimizations (c(10,20) means conserving 10 percent of species, 20 percent of species, etc.)
+#'@param n_penalty number of (PenalK, PenalY) penalty pairs used to build the maximum-FD envelope (Mazel et al. use 1000). The maximum-FD curve is the upper envelope of convex-hull volume across these pairs; too few pairs under-estimates the FD ceiling and can make trait-scaled PD appear to exceed it (surrogacy > 1).
 calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          n_max_pd_fd = 100,
                                          trait_dir = "trait_data/output/unique_traits/mammals/",
@@ -25,11 +26,16 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          output_base_dir = "surrogacy/mammals/unique/",
                                          ncores = 2,
                                          pct_iter = c(10,20,30,40,50,60,70,80,90,100),
+                                         n_penalty = 1000,
                                          overwrite=FALSE){
 
   cl <- makePSOCKcluster(ncores)
   #cl <- makePSOCKcluster( detectCores()-1 )
   registerDoParallel(cl)
+
+  # Ensure the cluster is always shut down, even if the function errors partway through
+
+  on.exit(try(parallel::stopCluster(cl), silent = TRUE), add = TRUE)
 
   # Load needed fxs
 
@@ -91,16 +97,10 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
       }
 
-  #pick parms following Mazel et al. 2018
-
-  set.seed(2005)
-  sample_parms <- matrix(data = rnorm(n = 2*length(trait_files),
-                                      mean = 1,
-                                      sd = .5),
-                         nrow = length(trait_files),
-                         ncol = 2)
-
   #2, calculate FD maximum accumulation
+  #   The maximum-FD curve is the upper envelope of GreedyFD across n_penalty penalty
+  #   pairs (drawn following Mazel et al. 2018: normal, mean = 1, sd = 0.5), handled
+  #   inside maximum_fd_curve(). A per-replicate seed keeps the draws reproducible.
 
   # Check for dir
 
@@ -131,8 +131,8 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
       # Calc surrogacy
 
     maximum_fd_curve(traits = traits_i,
-                     PenalK = sample_parms[i,1],
-                     PenalY = sample_parms[i,2],
+                     n_penalty = n_penalty,
+                     seed = 2005 + i,
                      output_dir = file.path(output_base_dir,"max_fd"),
                      base_file_name = paste("max_fd",i,sep = ""),
                      pct_iter = pct_iter)
@@ -291,36 +291,61 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
   #6 Calculate surrogacy
 
-  stop("Brian: continue updating code here")
-
+  # Combine the AUCs into one row per replicate (iteration), keeping just the AUC of
+  # each of the four curves.
 
   all_aucs <-
-  random_fd_aucs |>
-    dplyr::rename_with( ~ paste("random_fd_",.x,sep = ""), !contains("iteration"))|>
-    left_join(  max_fd_aucs |>
-                  dplyr::rename_with( ~ paste("max_fd_",.x,sep = ""), !contains("iteration"))) |>
-    left_join(  max_pd_time_aucs |>
-                  dplyr::rename_with( ~ paste("max_pd_time_",.x,sep = ""), !contains("iteration"))) |>
-    left_join(  max_pd_trait_aucs |>
-                  dplyr::rename_with( ~ paste("max_pd_trait_",.x,sep = ""), !contains("iteration")))
+    random_fd_aucs    |> dplyr::select(iteration, random_fd_AUC    = AUC) |>
+    dplyr::left_join(max_fd_aucs       |> dplyr::select(iteration, max_fd_AUC       = AUC), by = "iteration") |>
+    dplyr::left_join(max_pd_time_aucs  |> dplyr::select(iteration, max_pd_time_AUC  = AUC), by = "iteration") |>
+    dplyr::left_join(max_pd_trait_aucs |> dplyr::select(iteration, max_pd_trait_AUC = AUC), by = "iteration")
 
+  # Surrogacy per replicate, following Mazel et al. 2018:
+  #    1  = maximizing PD captures FD as well as directly maximizing FD (the ceiling)
+  #    0  = no better than a random set of the same number of species (the floor)
+  #   <0  = worse than random
+  #   >1  = beats the FD-maximizing heuristic; should be rare now that max_fd is the
+  #         upper envelope across many penalty pairs (see maximum_fd_curve()). Persistent
+  #         values > 1 suggest n_penalty is too low.
 
+  surrogacy_scores <-
+    all_aucs |>
+    dplyr::mutate(
+      surrogacy_time_for_fd  = (max_pd_time_AUC  - random_fd_AUC) / (max_fd_AUC - random_fd_AUC),
+      surrogacy_trait_for_fd = (max_pd_trait_AUC - random_fd_AUC) / (max_fd_AUC - random_fd_AUC)
+    )
 
-  out <- all_aucs |>
-    rowwise() |>
-    mutate(surrogacy_time_for_fd = (max_pd_time_AUC - random_fd_AUC)/ (max_fd_AUC - random_fd_AUC)) |>
-    mutate(surrogacy_trait_for_fd = (max_pd_trait_AUC - random_fd_AUC)/ (max_fd_AUC - random_fd_AUC))
+  # Summarise across replicates (na.rm guards against any replicate whose curves are
+  # missing, e.g. only partially regenerated on disk).
 
-  # |>
-  #   dplyr::select(surrogacy_time_for_fd,surrogacy_trait_for_fd,
-  #                 max_pd_time_AUC,max_pd_trait_AUC,max_fd_AUC,random_fd_AUC)
+  st <- surrogacy_scores$surrogacy_time_for_fd
+  sr <- surrogacy_scores$surrogacy_trait_for_fd
 
-  # mean(out$surrogacy_time_for_fd)
-  # mean(out$surrogacy_trait_for_fd)
+  surrogacy_summary <-
+    data.frame(
+      n_replicates           = nrow(surrogacy_scores),
+      mean_surrogacy_time    = mean(st,   na.rm = TRUE),
+      mean_surrogacy_trait   = mean(sr,   na.rm = TRUE),
+      median_surrogacy_time  = median(st, na.rm = TRUE),
+      median_surrogacy_trait = median(sr, na.rm = TRUE),
+      sd_surrogacy_time      = sd(st,     na.rm = TRUE),
+      sd_surrogacy_trait     = sd(sr,     na.rm = TRUE),
+      max_surrogacy_time     = max(st,    na.rm = TRUE),
+      max_surrogacy_trait    = max(sr,    na.rm = TRUE),
+      # % of replicates where trait-scaled PD is the better FD surrogate
+      pct_trait_better_than_time = mean(sr > st, na.rm = TRUE) * 100,
+      # % of replicates where PD "beats" the FD maximizer (surrogacy > 1)
+      pct_trait_over_maxfd   = mean(sr > 1, na.rm = TRUE) * 100,
+      pct_time_over_maxfd    = mean(st > 1, na.rm = TRUE) * 100
+    )
 
-  #7 cleanup
-  stopCluster(cl)
-  return(out)
+  #7 return (cluster is stopped via on.exit)
+
+  return(list(
+    aucs             = all_aucs,
+    surrogacy_scores = surrogacy_scores,
+    summary          = surrogacy_summary
+  ))
 
 
 }
