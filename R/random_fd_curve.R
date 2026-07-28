@@ -24,7 +24,7 @@ random_fd_curve <- function(traits,
 
     # sample species
 
-    if(f==1){
+    if(f == 1){
 
       sampled_species <- sample(x = rownames(traits),
                                 size = random_fd$n_species[f],
