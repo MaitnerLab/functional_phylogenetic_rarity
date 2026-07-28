@@ -18,6 +18,7 @@ library(ape)
 #'@param ncores number of cores to use
 #'@param pct_iter vector of percentages to use for optimizations (c(10,20) means conserving 10 percent of species, 20 percent of species, etc.)
 #'@param n_penalty number of (PenalK, PenalY) penalty pairs used to build the maximum-FD envelope (Mazel et al. use 1000). The maximum-FD curve is the upper envelope of convex-hull volume across these pairs; too few pairs under-estimates the FD ceiling and can make trait-scaled PD appear to exceed it (surrogacy > 1).
+#'@param n_reps Optional cap on the number of replicates (trait/phylogeny pairs) to process, taken as the numerically-first n_reps iterations. NULL (default) processes every replicate in trait_dir. Use a small value (e.g. 3) to time and sanity-check a run before committing to the full set. NOTE: the AUC/surrogacy step reads whatever curve files are on disk, so for a clean small test point output_base_dir at an empty directory.
 calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          n_max_pd_fd = 100,
                                          trait_dir = "trait_data/output/unique_traits/mammals/",
@@ -27,6 +28,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          ncores = 2,
                                          pct_iter = c(10,20,30,40,50,60,70,80,90,100),
                                          n_penalty = 1000,
+                                         n_reps = NULL,
                                          overwrite=FALSE){
 
   cl <- makePSOCKcluster(ncores)
@@ -49,6 +51,17 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
     trait_files <- list.files(trait_dir,pattern = ".rds",full.names = TRUE)
     trait_trees <- list.files(trait_tree_dir,pattern = ".tre",full.names = TRUE)
     time_trees <- readRDS(time_trees)
+
+  # Optionally restrict to the first n_reps replicates (for quick testing). All four
+  # curve loops iterate over trait_files and key the time/trait trees by the iteration
+  # number parsed from each filename, so subsetting trait_files alone limits every loop.
+
+    if(!is.null(n_reps)){
+      trait_files <- trait_files[order(readr::parse_number(basename(trait_files)))]
+      trait_files <- utils::head(trait_files, n_reps)
+      message("n_reps set: processing ", length(trait_files), " replicate(s): iterations ",
+              paste(readr::parse_number(basename(trait_files)), collapse = ", "))
+    }
 
   #1, calculate FD accumulation using random draws
 
