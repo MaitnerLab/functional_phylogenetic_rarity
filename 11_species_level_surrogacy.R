@@ -41,7 +41,7 @@ source("R/calc_species_level_surrogacy.R")
 pct_iter  <- c(10,20,30,40,50,60,70,80,90,100)
 ncores    <- parallel::detectCores() - 1  # leave one core free
 #n_penalty <- 1000 #used by Mazel
-n_penalty <- 50 #for speed
+n_penalty <- 10 #for speed
 overwrite <- FALSE
 #overwrite <- TRUE
 
