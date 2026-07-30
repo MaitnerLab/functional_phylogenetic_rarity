@@ -17,7 +17,8 @@ source("R/robust_convhulln.R")
 
 source("R/random_fd_curve.R")
 
-# Function to generate a maximum FD curve
+# Function to generate a maximum FD curve (upper envelope over n_penalty penalty pairs;
+# uses the optimized GreedyFD_v2 with incremental min-distance + vectorized centroid dist)
 
 source("R/maximum_fd_curve.R")
 
