@@ -41,7 +41,15 @@ source("R/calc_species_level_surrogacy.R")
 #                max_fd curves (required whenever n_penalty changes).
 
 pct_iter  <- c(10,20,30,40,50,60,70,80,90,100)
-ncores    <- parallel::detectCores() - 1  # leave one core free
+
+# ncores: number of parallel PSOCK workers. MEMORY, not cores, is the binding constraint:
+# each worker holds an n x n distance/cophenetic matrix (~260 MB at ~5,700 mammal species,
+# ~800 MB at ~10,000 bird species) plus a copy of the tree set. On this machine (15.5 GB
+# RAM) detectCores()-1 (=13) exhausts memory and kills workers, giving
+# "Error in unserialize(socklist[[n]]) : error reading from connection".
+# Keep this low; use ~4 for mammals and drop to 2-3 for the (larger) bird trees.
+ncores    <- 4
+
 overwrite <- FALSE
 #overwrite <- TRUE
 
@@ -56,24 +64,23 @@ n_reps <- NULL
 # Choose n_penalty by tuning ----------------------------------------------
 
 # Sweep a range of n_penalty on the cheap shared-trait mammal case, save the result, then
-# read back the smallest n_penalty at which the maximum-FD ceiling has plateaued. Run the
-# sweep once; delete the file (or widen n_penalty_vector) to re-tune.
+# read back the smallest n_penalty at which the maximum-FD ceiling has plateaued.
+# tune_n_penalty() resumes: values already in the output file are skipped, so this is cheap
+# to re-run and safely finishes an interrupted sweep. To force a fresh sweep, delete the file.
 
 source("R/tune_n_penalty.R")
 
 n_penalty_tuning_file <- "surrogacy/tuning/mammal_shared_n_penalty_tuning.rds"
 
-if(!file.exists(n_penalty_tuning_file)){
-  tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
-                 trait_dir       = "trait_data/output/shared_traits/mammals/",
-                 time_trees      = "phylogenies/mammal_trees.rds",
-                 trait_tree_dir  = "phylogenies/output/shared_traits/mammals/",
-                 tuning_base_dir = "surrogacy/tuning/mammal_shared",
-                 output_file     = n_penalty_tuning_file,
-                 pct_iter        = pct_iter,
-                 ncores          = ncores,
-                 n_reps          = 5) # a few replicates are enough to locate the plateau
-}
+tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
+               trait_dir       = "trait_data/output/shared_traits/mammals/",
+               time_trees      = "phylogenies/mammal_trees.rds",
+               trait_tree_dir  = "phylogenies/output/shared_traits/mammals/",
+               tuning_base_dir = "surrogacy/tuning/mammal_shared",
+               output_file     = n_penalty_tuning_file,
+               pct_iter        = pct_iter,
+               ncores          = ncores,
+               n_reps          = 5) # a few replicates are enough to locate the plateau
 
 # smallest n_penalty whose FD ceiling is within 1% of its plateau
 n_penalty <- select_n_penalty(n_penalty_tuning_file, tol = 0.01)

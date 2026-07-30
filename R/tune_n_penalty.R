@@ -40,9 +40,25 @@ tune_n_penalty <- function(n_penalty_vector = c(10, 25, 50, 100, 200),
     dir.create(dirname(output_file), recursive = TRUE)
   }
 
+  # Resume support: if an output file already exists, keep its rows and skip any n_penalty
+  # values already computed. This lets a crashed/partial sweep be finished without redoing
+  # completed values, and prevents a partial file from being mistaken for a finished sweep.
+  # (To force a fresh sweep, delete output_file first.)
   results <- NULL
+  done <- numeric(0)
+  if(file.exists(output_file)){
+    results <- readRDS(output_file)
+    done <- results$n_penalty
+    message("Resuming tuning: ", length(done), " n_penalty value(s) already done (",
+            paste(sort(done), collapse = ", "), ")")
+  }
 
   for(np in sort(n_penalty_vector)){
+
+    if(np %in% done){
+      message("=== n_penalty = ", np, " already done, skipping ===")
+      next
+    }
 
     message("=== tuning n_penalty = ", np, " ===")
 
@@ -63,6 +79,7 @@ tune_n_penalty <- function(n_penalty_vector = c(10, 25, 50, 100, 200),
                  out$summary)
 
     results <- rbind(results, row)
+    results <- results[order(results$n_penalty), , drop = FALSE]
 
     # save incrementally (rds + csv)
     saveRDS(results, output_file)
