@@ -24,6 +24,11 @@ source("R/calc_species_level_surrogacy.R")
 #'   Saved incrementally after each n_penalty so a long sweep is not lost.
 #' @param pct_iter,ncores,n_reps As in calc_species_level_surrogacy(). Use a small n_reps
 #'   (a handful) here - it is enough to locate the plateau.
+#' @param plateau_tol If not NULL, stop the sweep early once the FD ceiling (mean_max_fd_AUC)
+#'   changes by less than this relative amount between consecutive n_penalty values. The
+#'   ceiling is monotone in n_penalty (nested draws), so once the increment is small it stays
+#'   small - this avoids computing needlessly large (expensive) n_penalty values. Set NULL to
+#'   always run the full n_penalty_vector.
 #' @return A data frame: one row per n_penalty with the FD ceiling (mean_max_fd_AUC) and the
 #'   surrogacy summary columns.
 tune_n_penalty <- function(n_penalty_vector = c(10, 25, 50, 100, 200),
@@ -34,7 +39,8 @@ tune_n_penalty <- function(n_penalty_vector = c(10, 25, 50, 100, 200),
                            output_file,
                            pct_iter = c(10,20,30,40,50,60,70,80,90,100),
                            ncores = 2,
-                           n_reps = 5){
+                           n_reps = 5,
+                           plateau_tol = NULL){
 
   if(!dir.exists(dirname(output_file))){
     dir.create(dirname(output_file), recursive = TRUE)
@@ -88,6 +94,18 @@ tune_n_penalty <- function(n_penalty_vector = c(10, 25, 50, 100, 200),
     message("   mean_max_fd_AUC = ", signif(row$mean_max_fd_AUC, 5),
             " | mean_surrogacy_trait = ", round(row$mean_surrogacy_trait, 4),
             " | pct_trait_over_maxfd = ", round(row$pct_trait_over_maxfd, 1))
+
+    # early stop: if the FD ceiling has stopped rising meaningfully, no need to compute
+    # larger (more expensive) n_penalty values
+    if(!is.null(plateau_tol) && nrow(results) >= 2){
+      y <- results$mean_max_fd_AUC # results is kept sorted by n_penalty
+      rel <- abs(y[length(y)] - y[length(y) - 1]) / max(abs(y[length(y) - 1]), .Machine$double.eps)
+      if(rel < plateau_tol){
+        message("   FD ceiling plateaued (relative change ", signif(rel, 3),
+                " < plateau_tol ", plateau_tol, "); stopping sweep at n_penalty = ", np)
+        break
+      }
+    }
   }
 
   return(results)
