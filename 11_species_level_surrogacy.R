@@ -111,7 +111,7 @@ mammal_shared_species_pd_surrogacy_output <-
 mammal_shared_species_pd_surrogacy_output$surrogacy_scores
 mammal_shared_species_pd_surrogacy_output$summary
 
-#saveRDS(object = mammal_shared_species_pd_surrogacy_output,
+# saveRDS(object = mammal_shared_species_pd_surrogacy_output,
 #        file = "surrogacy/mammals/shared/surrogacy_output.RDS")
 
 
