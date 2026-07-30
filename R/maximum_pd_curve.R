@@ -21,6 +21,11 @@ maximum_pd_curve <- function(tree,
     max_pd <- data.frame(n_species =round((pct_iter*.01)*nrow(traits)),
                          FD = NA)
 
+  # Compute the cophenetic distance matrix ONCE and reuse it for every GreedyMMD_v2 call
+  # (otherwise it is recomputed at each richness level, which is expensive for large trees)
+
+    D_cophen <- cophenetic(tree)
+
   for(f in 1:length(max_pd$n_species)){
 
     #print(f)
@@ -36,7 +41,8 @@ maximum_pd_curve <- function(tree,
 
       greedy_mmd_out <- GreedyMMD_v2(Tree = tree,
                                   k = spp_to_sample,
-                                  starting_species = NULL)
+                                  starting_species = NULL,
+                                  D = D_cophen)
 
     }
 
@@ -44,7 +50,8 @@ maximum_pd_curve <- function(tree,
 
       greedy_mmd_out <- GreedyMMD_v2(Tree = tree,
                                      k = spp_to_sample,
-                                     starting_species = greedy_mmd_out)
+                                     starting_species = greedy_mmd_out,
+                                     D = D_cophen)
 
     }
 

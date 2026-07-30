@@ -46,11 +46,16 @@ maximum_fd_curve <- function(traits,
 
     if(!is.null(seed)){ set.seed(seed) }
 
+    # byrow = TRUE so the pairs are drawn one (PenalK, PenalY) at a time: with a fixed
+    # seed, a larger n_penalty is then a SUPERSET of a smaller one (the first m pairs are
+    # identical). This makes the envelope monotonically non-decreasing in n_penalty, so an
+    # n_penalty tuning sweep (see tune_n_penalty.R) plateaus cleanly.
     penalty_params <- matrix(data = rnorm(n = 2 * n_penalty,
                                           mean = penalty_mean,
                                           sd = penalty_sd),
                              nrow = n_penalty,
-                             ncol = 2)
+                             ncol = 2,
+                             byrow = TRUE)
   }
 
   n_penalty <- nrow(penalty_params)

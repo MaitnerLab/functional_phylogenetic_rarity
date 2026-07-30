@@ -34,15 +34,14 @@ source("R/calc_species_level_surrogacy.R")
 # Shared arguments:
 #   pct_iter   = percentages of species retained at which the curves are evaluated
 #   ncores     = worker processes for the parallel curve generation
-#   n_penalty  = number of penalty pairs in the maximum-FD envelope (Mazel et al. use
-#                1000). Lower it to test faster; raise it if surrogacy stays > 1.
+#   n_penalty  = number of penalty pairs in the maximum-FD envelope. NOT hard-coded: it is
+#                chosen by a tuning sweep (below) and read back in, so we use the smallest
+#                value at which the FD ceiling has plateaued rather than guessing.
 #   overwrite  = FALSE reuses curves already on disk. Set TRUE to regenerate the
-#                (now stale) max_fd curves after the envelope fix.
+#                max_fd curves (required whenever n_penalty changes).
 
 pct_iter  <- c(10,20,30,40,50,60,70,80,90,100)
 ncores    <- parallel::detectCores() - 1  # leave one core free
-#n_penalty <- 1000 #used by Mazel
-n_penalty <- 10 #for speed
 overwrite <- FALSE
 #overwrite <- TRUE
 
@@ -52,6 +51,40 @@ overwrite <- FALSE
 # (8-D mammals, higher-D birds), so they are placed first for testing.
 n_reps <- NULL
 #n_reps <- 3 # for a quick test run
+
+
+# Choose n_penalty by tuning ----------------------------------------------
+
+# Sweep a range of n_penalty on the cheap shared-trait mammal case, save the result, then
+# read back the smallest n_penalty at which the maximum-FD ceiling has plateaued. Run the
+# sweep once; delete the file (or widen n_penalty_vector) to re-tune.
+
+source("R/tune_n_penalty.R")
+
+n_penalty_tuning_file <- "surrogacy/tuning/mammal_shared_n_penalty_tuning.rds"
+
+if(!file.exists(n_penalty_tuning_file)){
+  tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
+                 trait_dir       = "trait_data/output/shared_traits/mammals/",
+                 time_trees      = "phylogenies/mammal_trees.rds",
+                 trait_tree_dir  = "phylogenies/output/shared_traits/mammals/",
+                 tuning_base_dir = "surrogacy/tuning/mammal_shared",
+                 output_file     = n_penalty_tuning_file,
+                 pct_iter        = pct_iter,
+                 ncores          = ncores,
+                 n_reps          = 5) # a few replicates are enough to locate the plateau
+}
+
+# smallest n_penalty whose FD ceiling is within 1% of its plateau
+n_penalty <- select_n_penalty(n_penalty_tuning_file, tol = 0.01)
+
+message("Using n_penalty = ", n_penalty)
+
+# Plot the sweep with the chosen n_penalty marked (dashed line + label)
+n_penalty_tuning_plot <- plot_n_penalty_tuning(n_penalty_tuning_file, chosen = n_penalty)
+print(n_penalty_tuning_plot)
+ggplot2::ggsave(filename = "surrogacy/tuning/mammal_shared_n_penalty_tuning.jpg",
+                plot = n_penalty_tuning_plot, width = 6, height = 6, dpi = 150)
 
 # mammals -----------------------------------------------------------------
 
