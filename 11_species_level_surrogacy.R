@@ -50,6 +50,13 @@ pct_iter  <- c(10,20,30,40,50,60,70,80,90,100)
 # Keep this low; use ~4 for mammals and drop to 2-3 for the (larger) bird trees.
 ncores    <- 4
 
+# The unique-trait runs are heavier PER WORKER than the shared runs: on top of the same
+# n x n distance/cophenetic matrix, the max-FD worker deliberately selects the extreme
+# (hull-vertex) species, so its high-dimensional convhulln is much more facet- and
+# memory-hungry than the random hulls. Fewer concurrent workers keeps peak memory in check
+# (an OOM here shows up as "error reading from connection"). Drop to 1 if it still crashes.
+ncores_unique <- 2
+
 overwrite <- FALSE
 #overwrite <- TRUE
 
@@ -103,7 +110,7 @@ tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
                tuning_base_dir = "surrogacy/tuning/mammal_unique",
                output_file     = n_penalty_unique_file,
                pct_iter        = pct_iter,
-               ncores          = ncores,
+               ncores          = ncores_unique,
                n_reps          = 5,
                plateau_tol     = 0.01) # stop early once the FD ceiling plateaus (avoids costly 8-D runs)
 
@@ -151,7 +158,7 @@ mammal_unique_species_pd_surrogacy_output <-
                                trait_tree_dir = "phylogenies/output/unique_traits/mammals/",
                                output_base_dir = "surrogacy/mammals/unique/",
                                pct_iter = pct_iter,
-                               ncores = ncores,
+                               ncores = ncores_unique,
                                n_penalty = n_penalty_unique,
                                n_reps = n_reps,
                                overwrite = overwrite)
@@ -193,7 +200,7 @@ bird_unique_species_pd_surrogacy_output <-
                                trait_tree_dir = "phylogenies/output/unique_traits/birds/",
                                output_base_dir = "surrogacy/birds/unique/",
                                pct_iter = pct_iter,
-                               ncores = ncores,
+                               ncores = ncores_unique, # high-D AND ~10k species (~800 MB matrices); may need ncores_unique = 1
                                n_penalty = n_penalty_unique, # 7-D; reuses the 8-D mammal-unique tuning (close dimensionality). Tune birds separately if desired.
                                n_reps = n_reps,
                                overwrite = overwrite)
