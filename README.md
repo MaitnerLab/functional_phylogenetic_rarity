@@ -130,7 +130,7 @@ processed, for both the **shared** and **unique** trait sets.
 | **8_analyze_species_prioritizations.R** | **Species part of Case Study 2.** Average and rank the species metrics; correlate functional vs. phylogenetic rankings (Pearson + Spearman, full and complete-case) → `tables/*_novelty_*correlations*.csv`, `tables/mean_*_novelty.csv`; density plots of FU vs ED and FD vs MPD; highlight species where phylogeny is a poor functional surrogate. Uses `R/get_rank_variation.R`. |
 | **9_comparisons_with_molecular_phylogenies.R** | Benchmark time- and trait-scaled trees against a **true molecular** mammal tree (`phylogenies/mammal_molecular_tree.newick`) as functional surrogates, restricted to overlapping species with no imputation. Caches to `novelty_data/output/molecular_v_time_v_traits/`. |
 | **10_unmeasured_characters.R** | The **simulation experiments** (Sims 1–3). Drives `R/simulate_correlation_gradient*` to test how the agreement between functional and phylogenetic metrics depends on the number of measured traits & tree depth (Sim 1), overall trait-matrix completeness (Sim 2), and clade size & crown age (Sim 3). Caches to `simulation_outputs/*.RDS`; writes the `combined_*_plot` figures. |
-| **11_species_level_surrogacy.R** | Quantify how efficiently maximizing PD captures functional diversity (surrogacy, following Mazel et al. 2018) via `R/calc_species_level_surrogacy.R`, for mammals + birds × shared + unique traits, plus a combined summary. For each replicate it builds four FD (convex-hull) accumulation curves — random, maximum-FD, and max-PD on the time and trait trees — and computes surrogacy = (AUC_maxPD − AUC_random)/(AUC_maxFD − AUC_random). The maximum-FD curve is the **upper envelope** of `GreedyFD` over `n_penalty` penalty pairs; `n_penalty` is not hard-coded but chosen by a tuning sweep (`R/tune_n_penalty.R`), tuned separately for shared (2-D) vs. unique (reduced-D) traits. Unique-trait hulls are computed in a PCA-reduced space (`R/reduce_traits_pca.R`, 70% variance) because convex-hull FRic is intractable in high dimensions. Outputs curve parquets + tuning tables/plots under `surrogacy/`. |
+| **11_species_level_surrogacy.R** | Quantify how efficiently maximizing PD captures functional diversity (surrogacy, following Mazel et al. 2018) via `R/calc_species_level_surrogacy.R`, for mammals + birds × shared + unique traits, plus a combined summary. For each replicate it builds four FD (convex-hull) accumulation curves — random, maximum-FD, and max-PD on the time and trait trees — and computes surrogacy = (AUC_maxPD − AUC_random)/(AUC_maxFD − AUC_random). The maximum-FD curve is the **upper envelope** of `GreedyFD` over `n_penalty` penalty pairs; `n_penalty` is not hard-coded but chosen by a tuning sweep (`R/tune_n_penalty.R`), tuned **separately for each taxon × trait-set** (mammal/bird × shared/unique — four sweeps), since the plateau depends on species count and dimensionality. Unique-trait hulls are computed in a PCA-reduced space (`R/reduce_traits_pca.R`, 70% variance) because convex-hull FRic is intractable in high dimensions. Outputs curve parquets + per-sweep tuning tables/plots under `surrogacy/tuning/`. |
 
 ---
 
@@ -225,12 +225,15 @@ steps expose parallel and memory options (`future::plan`, `options(future.global
 ## Known limitations
 
 - **Surrogacy is memory- and dimension-bound.** Each surrogacy worker holds an n×n
-  distance/cophenetic matrix (~260 MB at ~5,700 mammal species, ~800 MB at ~10,000 bird
-  species), so **memory, not cores, is the binding constraint** — too many workers OOM and
-  die with `Error in unserialize(...): error reading from connection`. Use a modest
-  `ncores` (≈4 for mammals, 2 for the higher-dimensional unique/bird runs). Convex-hull
-  FRic is also intractable in high dimensions, which is why the unique-trait runs reduce to
-  a few PCA axes (`pca_variance`) for the hull.
+  distance/cophenetic matrix whose size scales with **species count, not trait
+  dimensionality** (~260 MB at ~5,700 mammal species, ~800 MB at ~10,000 bird species), so
+  **memory, not cores, is the binding constraint** — too many workers OOM and die with
+  `Error in unserialize(...): error reading from connection`. Core counts are therefore set
+  per taxon in script 11 (`ncores_mammal ≈ 4`, `ncores_bird ≈ 2`), applied to both the
+  shared and unique runs; drop further if a run still OOMs. Convex-hull FRic is also
+  intractable in high dimensions, which is why the unique-trait runs reduce to a few PCA
+  axes (`pca_variance`) for the hull (this makes the unique runs' per-worker footprint match
+  the shared runs', so the split is by taxon rather than by trait set).
 - **`n_penalty` must match the trait space it was tuned in.** It is tuned separately for
   shared (raw 2-D) and unique (PCA-reduced) traits; re-tune (delete the relevant
   `surrogacy/tuning/*_n_penalty_tuning.rds`) if the trait set or `pca_variance` changes.

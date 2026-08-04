@@ -28,8 +28,9 @@
   * RESOLVED - "iteration 1 anomalous": it was just the unlucky penalty draw for rep 1
     (PenalK=1.48/PenalY=0.59) under the old single-draw max_fd; gone with the envelope.
   * n_penalty is now chosen by a tuning sweep (tune_n_penalty / select_n_penalty), tuned
-    SEPARATELY for shared (2-D) and unique (reduced-D) because the plateau depends on
-    dimensionality. Chosen value + plot saved under surrogacy/tuning/.
+    SEPARATELY for each taxon x trait-set (mammal/bird x shared/unique = four sweeps),
+    because the plateau depends on species count and dimensionality. Each chosen value +
+    plot saved under surrogacy/tuning/ (mammal_*, bird_*).
   * Performance: GreedyFD_v2 and GreedyMMD_v2 were re-written with incremental
     min-distances (O(n^2) not O(n^3)); cophenetic/distance matrices computed once.
   * Unique-trait FD hulls are computed in a PCA-reduced space (reduce_traits_pca, 70% var)

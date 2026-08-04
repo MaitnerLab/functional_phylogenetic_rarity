@@ -76,64 +76,64 @@ n_reps <- NULL
 
 # Choose n_penalty by tuning ----------------------------------------------
 
-# The number of penalty pairs needed for the maximum-FD envelope to reach its plateau
-# depends on trait dimensionality: an 8-D unique-trait hull has many more vertices than a
-# 2-D shared-trait hull, so it generally needs a larger n_penalty. We therefore tune it
-# TWICE - once on the cheap 2-D shared case and once on the 8-D unique case - and route
-# each run to the appropriate value. Both sweeps resume (already-computed values are
-# skipped); delete a tuning file to force a fresh sweep, or widen its n_penalty_vector (and
-# re-run) if select_n_penalty() warns that it has not converged within the tested range.
+# The number of penalty pairs the maximum-FD envelope needs to reach its plateau depends on
+# the geometry of the trait space (dimensionality and species count), so n_penalty is tuned
+# SEPARATELY for each taxon x trait-set combination and each run uses its own value. Sweeps
+# resume (already-computed values are skipped) and stop early at the plateau; delete a tuning
+# file to force a fresh sweep, or widen its n_penalty_vector (and re-run) if
+# select_n_penalty() warns it has not converged. The unique-trait sweeps tune in the SAME
+# PCA-reduced space used for production (pca_variance), matching the production hull.
+# Mammal tuning is here; bird tuning is grouped with the bird runs below.
 
 source("R/tune_n_penalty.R")
 
-# -- shared traits (2-D): cheap, so a wider sweep and more replicates are fine ------------
+# === MAMMALS: n_penalty tuning ===
 
-n_penalty_shared_file <- "surrogacy/tuning/mammal_shared_n_penalty_tuning.rds"
+# shared traits (raw 2-D)
+n_penalty_mammal_shared_file <- "surrogacy/tuning/mammal_shared_n_penalty_tuning.rds"
 
 tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
                trait_dir       = "trait_data/output/shared_traits/mammals/",
                time_trees      = "phylogenies/mammal_trees.rds",
                trait_tree_dir  = "phylogenies/output/shared_traits/mammals/",
                tuning_base_dir = "surrogacy/tuning/mammal_shared",
-               output_file     = n_penalty_shared_file,
+               output_file     = n_penalty_mammal_shared_file,
                pct_iter        = pct_iter,
                ncores          = ncores_mammal,
                n_reps          = 5,
                plateau_tol     = 0.01) # stop early once the FD ceiling plateaus
 
-n_penalty_shared <- select_n_penalty(n_penalty_shared_file, tol = 0.01)
+n_penalty_mammal_shared <- select_n_penalty(n_penalty_mammal_shared_file, tol = 0.01)
 
-# -- unique traits (8-D): the 8-D convex hulls are costly, so use fewer replicates. The FD
-#    ceiling is monotone in n_penalty (nested draws), so a few replicates still locate the
-#    plateau cleanly. Expect the plateau at a larger n_penalty than the shared case. --------
-
-n_penalty_unique_file <- "surrogacy/tuning/mammal_unique_n_penalty_tuning.rds"
+# unique traits (PCA-reduced; expect a larger plateau than the shared case)
+n_penalty_mammal_unique_file <- "surrogacy/tuning/mammal_unique_n_penalty_tuning.rds"
 
 tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
                trait_dir       = "trait_data/output/unique_traits/mammals/",
                time_trees      = "phylogenies/mammal_trees.rds",
                trait_tree_dir  = "phylogenies/output/unique_traits/mammals/",
                tuning_base_dir = "surrogacy/tuning/mammal_unique",
-               output_file     = n_penalty_unique_file,
+               output_file     = n_penalty_mammal_unique_file,
                pct_iter        = pct_iter,
                ncores          = ncores_mammal,
                n_reps          = 5,
                pca_variance    = pca_variance_unique, # tune in the SAME reduced space used for production
-               plateau_tol     = 0.01) # stop early once the FD ceiling plateaus
+               plateau_tol     = 0.01)
 
-n_penalty_unique <- select_n_penalty(n_penalty_unique_file, tol = 0.01)
+n_penalty_mammal_unique <- select_n_penalty(n_penalty_mammal_unique_file, tol = 0.01)
 
-message("Using n_penalty: shared = ", n_penalty_shared, ", unique = ", n_penalty_unique)
+message("Mammal n_penalty: shared = ", n_penalty_mammal_shared,
+        ", unique = ", n_penalty_mammal_unique)
 
 # Plot each sweep with the chosen n_penalty marked (dashed line + label)
-n_penalty_shared_plot <- plot_n_penalty_tuning(n_penalty_shared_file, chosen = n_penalty_shared)
-n_penalty_unique_plot <- plot_n_penalty_tuning(n_penalty_unique_file, chosen = n_penalty_unique)
-print(n_penalty_shared_plot)
-print(n_penalty_unique_plot)
+n_penalty_mammal_shared_plot <- plot_n_penalty_tuning(n_penalty_mammal_shared_file, chosen = n_penalty_mammal_shared)
+n_penalty_mammal_unique_plot <- plot_n_penalty_tuning(n_penalty_mammal_unique_file, chosen = n_penalty_mammal_unique)
+print(n_penalty_mammal_shared_plot)
+print(n_penalty_mammal_unique_plot)
 ggplot2::ggsave("surrogacy/tuning/mammal_shared_n_penalty_tuning.jpg",
-                n_penalty_shared_plot, width = 6, height = 6, dpi = 150)
+                n_penalty_mammal_shared_plot, width = 6, height = 6, dpi = 150)
 ggplot2::ggsave("surrogacy/tuning/mammal_unique_n_penalty_tuning.jpg",
-                n_penalty_unique_plot, width = 6, height = 6, dpi = 150)
+                n_penalty_mammal_unique_plot, width = 6, height = 6, dpi = 150)
 
 # mammals -----------------------------------------------------------------
 
@@ -146,7 +146,7 @@ mammal_shared_species_pd_surrogacy_output <-
                                output_base_dir = "surrogacy/mammals/shared/",
                                pct_iter = pct_iter,
                                ncores = ncores_mammal,
-                               n_penalty = n_penalty_shared,
+                               n_penalty = n_penalty_mammal_shared,
                                n_reps = n_reps,
                                overwrite = overwrite)
 
@@ -166,7 +166,7 @@ mammal_unique_species_pd_surrogacy_output <-
                                output_base_dir = "surrogacy/mammals/unique/",
                                pct_iter = pct_iter,
                                ncores = ncores_mammal,
-                               n_penalty = n_penalty_unique,
+                               n_penalty = n_penalty_mammal_unique,
                                n_reps = n_reps,
                                pca_variance = pca_variance_unique,
                                overwrite = overwrite)
@@ -174,11 +174,62 @@ mammal_unique_species_pd_surrogacy_output <-
 mammal_unique_species_pd_surrogacy_output$surrogacy_scores
 mammal_unique_species_pd_surrogacy_output$summary
 
-#saveRDS(object = mammal_unique_species_pd_surrogacy_output,
+# saveRDS(object = mammal_unique_species_pd_surrogacy_output,
 #        file = "surrogacy/mammals/unique/surrogacy_output.RDS")
 
 
 # birds -------------------------------------------------------------------
+
+# === BIRDS: n_penalty tuning ===
+# Tuned separately from mammals: birds have ~10k species (vs ~5.7k) and a different unique
+# trait set, so the plateau can differ. Uses ncores_bird for the larger (~800 MB) matrices.
+
+# shared traits (raw 2-D)
+n_penalty_bird_shared_file <- "surrogacy/tuning/bird_shared_n_penalty_tuning.rds"
+
+tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
+               trait_dir       = "trait_data/output/shared_traits/birds/",
+               time_trees      = "phylogenies/bird_trees.rds",
+               trait_tree_dir  = "phylogenies/output/shared_traits/birds/",
+               tuning_base_dir = "surrogacy/tuning/bird_shared",
+               output_file     = n_penalty_bird_shared_file,
+               pct_iter        = pct_iter,
+               ncores          = ncores_bird,
+               n_reps          = 5,
+               plateau_tol     = 0.01)
+
+n_penalty_bird_shared <- select_n_penalty(n_penalty_bird_shared_file, tol = 0.01)
+
+# unique traits (PCA-reduced)
+n_penalty_bird_unique_file <- "surrogacy/tuning/bird_unique_n_penalty_tuning.rds"
+
+tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
+               trait_dir       = "trait_data/output/unique_traits/birds/",
+               time_trees      = "phylogenies/bird_trees.rds",
+               trait_tree_dir  = "phylogenies/output/unique_traits/birds/",
+               tuning_base_dir = "surrogacy/tuning/bird_unique",
+               output_file     = n_penalty_bird_unique_file,
+               pct_iter        = pct_iter,
+               ncores          = ncores_bird,
+               n_reps          = 5,
+               pca_variance    = pca_variance_unique, # tune in the SAME reduced space used for production
+               plateau_tol     = 0.01)
+
+n_penalty_bird_unique <- select_n_penalty(n_penalty_bird_unique_file, tol = 0.01)
+
+message("Bird n_penalty: shared = ", n_penalty_bird_shared,
+        ", unique = ", n_penalty_bird_unique)
+
+# Plot each sweep with the chosen n_penalty marked (dashed line + label)
+n_penalty_bird_shared_plot <- plot_n_penalty_tuning(n_penalty_bird_shared_file, chosen = n_penalty_bird_shared)
+n_penalty_bird_unique_plot <- plot_n_penalty_tuning(n_penalty_bird_unique_file, chosen = n_penalty_bird_unique)
+print(n_penalty_bird_shared_plot)
+print(n_penalty_bird_unique_plot)
+ggplot2::ggsave("surrogacy/tuning/bird_shared_n_penalty_tuning.jpg",
+                n_penalty_bird_shared_plot, width = 6, height = 6, dpi = 150)
+ggplot2::ggsave("surrogacy/tuning/bird_unique_n_penalty_tuning.jpg",
+                n_penalty_bird_unique_plot, width = 6, height = 6, dpi = 150)
+
 
 # shared (2 traits -> fast; good for testing)
 
@@ -189,7 +240,7 @@ bird_shared_species_pd_surrogacy_output <-
                                output_base_dir = "surrogacy/birds/shared/",
                                pct_iter = pct_iter,
                                ncores = ncores_bird,
-                               n_penalty = n_penalty_shared,
+                               n_penalty = n_penalty_bird_shared,
                                n_reps = n_reps,
                                overwrite = overwrite)
 
@@ -209,7 +260,7 @@ bird_unique_species_pd_surrogacy_output <-
                                output_base_dir = "surrogacy/birds/unique/",
                                pct_iter = pct_iter,
                                ncores = ncores_bird, # ~10k species (~800 MB matrices); drop ncores_bird to 1 if it OOMs
-                               n_penalty = n_penalty_unique, # reuses the mammal-unique tuning (close dimensionality). Tune birds separately if desired.
+                               n_penalty = n_penalty_bird_unique,
                                pca_variance = pca_variance_unique,
                                n_reps = n_reps,
                                overwrite = overwrite)
