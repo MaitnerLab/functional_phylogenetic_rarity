@@ -43,19 +43,16 @@ source("R/calc_species_level_surrogacy.R")
 pct_iter  <- c(10,20,30,40,50,60,70,80,90,100)
 
 # ncores: number of parallel PSOCK workers. MEMORY, not cores, is the binding constraint:
-# each worker holds an n x n distance/cophenetic matrix (~260 MB at ~5,700 mammal species,
-# ~800 MB at ~10,000 bird species) plus a copy of the tree set. On this machine (15.5 GB
-# RAM) detectCores()-1 (=13) exhausts memory and kills workers, giving
-# "Error in unserialize(socklist[[n]]) : error reading from connection".
-# Keep this low; use ~4 for mammals and drop to 2-3 for the (larger) bird trees.
-ncores    <- 4
-
-# The unique-trait runs are heavier PER WORKER than the shared runs: on top of the same
-# n x n distance/cophenetic matrix, the max-FD worker deliberately selects the extreme
-# (hull-vertex) species, so its high-dimensional convhulln is much more facet- and
-# memory-hungry than the random hulls. Fewer concurrent workers keeps peak memory in check
-# (an OOM here shows up as "error reading from connection"). Drop to 1 if it still crashes.
-ncores_unique <- 2
+# each worker holds an n x n distance/cophenetic matrix whose size depends on the number of
+# SPECIES, not the trait dimensionality - ~260 MB at ~5,700 mammal species, ~800 MB at
+# ~10,000 bird species. On this machine (15.5 GB RAM) detectCores()-1 (=13) exhausts memory
+# and kills workers ("Error in unserialize(socklist[[n]]) : error reading from connection").
+# The split is therefore by TAXON, not by trait set: with the unique-trait hulls now
+# computed in a PCA-reduced space (see pca_variance below), shared and unique runs have the
+# same per-worker footprint, so only species count (mammals vs birds) matters. Drop further
+# if a run still OOMs.
+ncores_mammal <- 4
+ncores_bird   <- 2
 
 # Trait-space reduction for the FUNCTIONAL-diversity (convex-hull) computation of the
 # unique-trait runs only. Convex-hull FRic is intractable/unstable in 8-D (facet explosion);
@@ -100,7 +97,7 @@ tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
                tuning_base_dir = "surrogacy/tuning/mammal_shared",
                output_file     = n_penalty_shared_file,
                pct_iter        = pct_iter,
-               ncores          = ncores,
+               ncores          = ncores_mammal,
                n_reps          = 5,
                plateau_tol     = 0.01) # stop early once the FD ceiling plateaus
 
@@ -119,7 +116,7 @@ tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
                tuning_base_dir = "surrogacy/tuning/mammal_unique",
                output_file     = n_penalty_unique_file,
                pct_iter        = pct_iter,
-               ncores          = ncores_unique,
+               ncores          = ncores_mammal,
                n_reps          = 5,
                pca_variance    = pca_variance_unique, # tune in the SAME reduced space used for production
                plateau_tol     = 0.01) # stop early once the FD ceiling plateaus
@@ -148,7 +145,7 @@ mammal_shared_species_pd_surrogacy_output <-
                                trait_tree_dir = "phylogenies/output/shared_traits/mammals/",
                                output_base_dir = "surrogacy/mammals/shared/",
                                pct_iter = pct_iter,
-                               ncores = ncores,
+                               ncores = ncores_mammal,
                                n_penalty = n_penalty_shared,
                                n_reps = n_reps,
                                overwrite = overwrite)
@@ -168,7 +165,7 @@ mammal_unique_species_pd_surrogacy_output <-
                                trait_tree_dir = "phylogenies/output/unique_traits/mammals/",
                                output_base_dir = "surrogacy/mammals/unique/",
                                pct_iter = pct_iter,
-                               ncores = ncores_unique,
+                               ncores = ncores_mammal,
                                n_penalty = n_penalty_unique,
                                n_reps = n_reps,
                                pca_variance = pca_variance_unique,
@@ -191,7 +188,7 @@ bird_shared_species_pd_surrogacy_output <-
                                trait_tree_dir = "phylogenies/output/shared_traits/birds/",
                                output_base_dir = "surrogacy/birds/shared/",
                                pct_iter = pct_iter,
-                               ncores = ncores,
+                               ncores = ncores_bird,
                                n_penalty = n_penalty_shared,
                                n_reps = n_reps,
                                overwrite = overwrite)
@@ -211,7 +208,7 @@ bird_unique_species_pd_surrogacy_output <-
                                trait_tree_dir = "phylogenies/output/unique_traits/birds/",
                                output_base_dir = "surrogacy/birds/unique/",
                                pct_iter = pct_iter,
-                               ncores = ncores_unique, # high-D AND ~10k species (~800 MB matrices); may need ncores_unique = 1
+                               ncores = ncores_bird, # ~10k species (~800 MB matrices); drop ncores_bird to 1 if it OOMs
                                n_penalty = n_penalty_unique, # reuses the mammal-unique tuning (close dimensionality). Tune birds separately if desired.
                                pca_variance = pca_variance_unique,
                                n_reps = n_reps,
