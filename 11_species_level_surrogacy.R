@@ -57,6 +57,15 @@ ncores    <- 4
 # (an OOM here shows up as "error reading from connection"). Drop to 1 if it still crashes.
 ncores_unique <- 2
 
+# Trait-space reduction for the FUNCTIONAL-diversity (convex-hull) computation of the
+# unique-trait runs only. Convex-hull FRic is intractable/unstable in 8-D (facet explosion);
+# following Mazel et al. (2018) we compute the hull in a reduced ordination space retaining
+# this fraction of variance. Applied ONLY to the FD hull + greedy FD selection - the
+# phylogeny stays raw-trait, so this is outside the Uyeda et al. (2015) critique (which is
+# about fitting evolutionary models to PC axes). The shared runs (2-D) are left unreduced
+# (pca_variance = NULL). For all-continuous traits this PCA == Euclidean PCoA.
+pca_variance_unique <- 0.70
+
 overwrite <- FALSE
 #overwrite <- TRUE
 
@@ -112,7 +121,8 @@ tune_n_penalty(n_penalty_vector = c(10, 25, 50, 100, 200, 400),
                pct_iter        = pct_iter,
                ncores          = ncores_unique,
                n_reps          = 5,
-               plateau_tol     = 0.01) # stop early once the FD ceiling plateaus (avoids costly 8-D runs)
+               pca_variance    = pca_variance_unique, # tune in the SAME reduced space used for production
+               plateau_tol     = 0.01) # stop early once the FD ceiling plateaus
 
 n_penalty_unique <- select_n_penalty(n_penalty_unique_file, tol = 0.01)
 
@@ -161,6 +171,7 @@ mammal_unique_species_pd_surrogacy_output <-
                                ncores = ncores_unique,
                                n_penalty = n_penalty_unique,
                                n_reps = n_reps,
+                               pca_variance = pca_variance_unique,
                                overwrite = overwrite)
 
 mammal_unique_species_pd_surrogacy_output$surrogacy_scores
@@ -201,7 +212,8 @@ bird_unique_species_pd_surrogacy_output <-
                                output_base_dir = "surrogacy/birds/unique/",
                                pct_iter = pct_iter,
                                ncores = ncores_unique, # high-D AND ~10k species (~800 MB matrices); may need ncores_unique = 1
-                               n_penalty = n_penalty_unique, # 7-D; reuses the 8-D mammal-unique tuning (close dimensionality). Tune birds separately if desired.
+                               n_penalty = n_penalty_unique, # reuses the mammal-unique tuning (close dimensionality). Tune birds separately if desired.
+                               pca_variance = pca_variance_unique,
                                n_reps = n_reps,
                                overwrite = overwrite)
 
