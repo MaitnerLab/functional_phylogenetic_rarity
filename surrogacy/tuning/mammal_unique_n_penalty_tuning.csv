@@ -1,0 +1,2 @@
+"n_penalty","mean_max_fd_AUC","n_replicates","mean_surrogacy_time","mean_surrogacy_trait","median_surrogacy_time","median_surrogacy_trait","sd_surrogacy_time","sd_surrogacy_trait","max_surrogacy_time","max_surrogacy_trait","pct_trait_better_than_time","pct_trait_over_maxfd","pct_time_over_maxfd"
+10,185411.309735883,5,-0.175182224356425,0.822994260591842,0.00734595389940381,0.867678085680764,0.861638933416016,0.13425005212156,0.694245542116179,0.974745631341783,100,0,0
