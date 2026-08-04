@@ -40,6 +40,7 @@ tune_n_penalty <- function(n_penalty_vector = c(10, 25, 50, 100, 200),
                            pct_iter = c(10,20,30,40,50,60,70,80,90,100),
                            ncores = 2,
                            n_reps = 5,
+                           pca_variance = NULL,
                            plateau_tol = NULL){
 
   if(!dir.exists(dirname(output_file))){
@@ -76,6 +77,7 @@ tune_n_penalty <- function(n_penalty_vector = c(10, 25, 50, 100, 200),
                                         ncores          = ncores,
                                         n_penalty       = np,
                                         n_reps          = n_reps,
+                                        pca_variance    = pca_variance,
                                         overwrite       = TRUE) # must regenerate max_fd for each n_penalty
 
     # mean_max_fd_AUC is the FD ceiling; it depends only on n_penalty (not on the random

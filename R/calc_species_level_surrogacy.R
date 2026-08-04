@@ -29,6 +29,7 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
                                          pct_iter = c(10,20,30,40,50,60,70,80,90,100),
                                          n_penalty = 1000,
                                          n_reps = NULL,
+                                         pca_variance = NULL,
                                          overwrite=FALSE){
 
   cl <- makePSOCKcluster(ncores)
@@ -88,6 +89,12 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
           traits_i <- readRDS(trait_files[i])
 
+        # reduce trait space for the FD/hull computation (unique traits) if requested
+          if(!is.null(pca_variance)){
+            source("R/reduce_traits_pca.R")
+            traits_i <- reduce_traits_pca(traits_i, variance_retained = pca_variance)
+          }
+
         #Get iteration number
 
           i <- readr::parse_number(basename(trait_files[i]))
@@ -130,6 +137,12 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
       # Load traits i
 
         traits_i <- readRDS(trait_files[i])
+
+      # reduce trait space for the FD/hull computation (unique traits) if requested
+        if(!is.null(pca_variance)){
+          source("R/reduce_traits_pca.R")
+          traits_i <- reduce_traits_pca(traits_i, variance_retained = pca_variance)
+        }
 
       #Get iteration number
 
@@ -176,6 +189,12 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
 
       traits_i <- readRDS(trait_files[i])
 
+    # reduce trait space for the FD/hull computation (unique traits) if requested
+      if(!is.null(pca_variance)){
+        source("R/reduce_traits_pca.R")
+        traits_i <- reduce_traits_pca(traits_i, variance_retained = pca_variance)
+      }
+
     #Get iteration number
 
       i <- readr::parse_number(basename(trait_files[i]))
@@ -221,6 +240,12 @@ calc_species_level_surrogacy <- function(n_random_fd = 100,
     # Load traits i
 
       traits_i <- readRDS(trait_files[i])
+
+    # reduce trait space for the FD/hull computation (unique traits) if requested
+      if(!is.null(pca_variance)){
+        source("R/reduce_traits_pca.R")
+        traits_i <- reduce_traits_pca(traits_i, variance_retained = pca_variance)
+      }
 
     #Get iteration number
 
