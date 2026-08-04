@@ -14,13 +14,42 @@
   * Maybe skip this unless the reviewers ask?
 
 ## Species-level surrogacy (11)
-  * Need to calculate surrogacy
-    * working on mammals now
-    
-  * iteration 1 seems anomalous.  Check the phylogeny
-  * pd_trait increases faster than max_fd.  This doesn't seem like it should be possible.
-    - check that what is being calculated is FD based on the maximum pd_trait.
-    - are they using the same trait data?  E.g., maybe one excludes imputed traits?
+  * Surrogacy calculation is now implemented end-to-end (calc_species_level_surrogacy
+    returns $aucs, $surrogacy_scores, $summary; script 11 covers mammals + birds x
+    shared + unique, plus a combined summary table).
+
+  * RESOLVED - "pd_trait increases faster than max_fd" (surrogacy > 1):
+    - Cause: max_fd was a single penalized GreedyFD run, not the maximum. GreedyFD is a
+      penalized heuristic; Mazel take the MAXIMUM convex hull over many penalty pairs.
+    - Fix: maximum_fd_curve now builds the upper envelope over n_penalty penalty pairs
+      (nested draws so it is monotone in n_penalty).
+    - The FD ("what's being calculated") and the trait data were both fine - same traits_i,
+      convex hull, for all four curves. So my two original hypotheses were not the cause.
+  * RESOLVED - "iteration 1 anomalous": it was just the unlucky penalty draw for rep 1
+    (PenalK=1.48/PenalY=0.59) under the old single-draw max_fd; gone with the envelope.
+  * n_penalty is now chosen by a tuning sweep (tune_n_penalty / select_n_penalty), tuned
+    SEPARATELY for shared (2-D) and unique (reduced-D) because the plateau depends on
+    dimensionality. Chosen value + plot saved under surrogacy/tuning/.
+  * Performance: GreedyFD_v2 and GreedyMMD_v2 were re-written with incremental
+    min-distances (O(n^2) not O(n^3)); cophenetic/distance matrices computed once.
+  * Unique-trait FD hulls are computed in a PCA-reduced space (reduce_traits_pca, 70% var)
+    because convex-hull FRic is intractable in 8-D. This matches Mazel (PCoA) and script 5.
+    Shared runs (2 traits) are left in raw 2-D.
+  * Memory: ncores is the binding constraint (n x n matrices); use ~4 for shared, 2 for
+    unique on this 15.5 GB machine (13 workers OOMs -> "error reading from connection").
+
+## !! Manuscript updates needed (from the surrogacy work) !!
+  * PCA/PCoA caveat: the sentence citing Uyeda et al. (2015) that PCA is unsuitable applies
+    to fitting evolutionary models to PC axes (i.e. the branch-SCALING / ancestral-state
+    reconstruction), which we correctly keep raw-trait. Scope that sentence to the tree.
+  * Methods (FD): state that functional richness (FRic, convex hull) for the unique-trait
+    surrogacy was computed on PCA axes retaining 70% of variance (Euclidean PCoA for
+    continuous traits), following Mazel et al. (2018). Shared-trait FRic used the raw 2 traits.
+  * REVISIT the current surrogacy results/claims: the old "trait-scaled PD beats the
+    FD-maximizing algorithm in 78% of cases" and the 0.29/0.93 max-surrogacy numbers were
+    computed with the under-powered single-draw max_fd (a ceiling that was too low). Re-run
+    with the envelope + re-tuned n_penalty and update the numbers; the 78% "beats the
+    maximizer" result is likely an artifact and should drop.
 
 ## Site-level surrogacy? (12)
   * Use existing FD tools.

@@ -93,7 +93,7 @@ functional_phylogenetic_rarity/
 ├── trait_data/                    # Trait tables (raw DBs are gitignored)
 ├── spatial_data/                  # Range maps → tidy species×cell parquet (raw gitignored)
 ├── simulation_outputs/            # Cached .RDS from the simulation experiments
-├── surrogacy/                     # Accumulation-curve parquet outputs
+├── surrogacy/                     # Accumulation-curve parquets, + tuning/ (n_penalty sweeps)
 ├── figures/                       # Manuscript figures (.jpg / .svg / .png)
 ├── tables/                        # Correlation / summary tables (.csv)
 ├── LICENSE
@@ -130,7 +130,7 @@ processed, for both the **shared** and **unique** trait sets.
 | **8_analyze_species_prioritizations.R** | **Species part of Case Study 2.** Average and rank the species metrics; correlate functional vs. phylogenetic rankings (Pearson + Spearman, full and complete-case) → `tables/*_novelty_*correlations*.csv`, `tables/mean_*_novelty.csv`; density plots of FU vs ED and FD vs MPD; highlight species where phylogeny is a poor functional surrogate. Uses `R/get_rank_variation.R`. |
 | **9_comparisons_with_molecular_phylogenies.R** | Benchmark time- and trait-scaled trees against a **true molecular** mammal tree (`phylogenies/mammal_molecular_tree.newick`) as functional surrogates, restricted to overlapping species with no imputation. Caches to `novelty_data/output/molecular_v_time_v_traits/`. |
 | **10_unmeasured_characters.R** | The **simulation experiments** (Sims 1–3). Drives `R/simulate_correlation_gradient*` to test how the agreement between functional and phylogenetic metrics depends on the number of measured traits & tree depth (Sim 1), overall trait-matrix completeness (Sim 2), and clade size & crown age (Sim 3). Caches to `simulation_outputs/*.RDS`; writes the `combined_*_plot` figures. |
-| **11_species_level_surrogacy.R** | Quantify how efficiently maximizing PD captures functional diversity (surrogacy, following Mazel et al. 2018) via `R/calc_species_level_surrogacy.R`. **⚠️ Work in progress** — the surrogacy-combination step currently ends in a `stop()` (see Known limitations). |
+| **11_species_level_surrogacy.R** | Quantify how efficiently maximizing PD captures functional diversity (surrogacy, following Mazel et al. 2018) via `R/calc_species_level_surrogacy.R`, for mammals + birds × shared + unique traits, plus a combined summary. For each replicate it builds four FD (convex-hull) accumulation curves — random, maximum-FD, and max-PD on the time and trait trees — and computes surrogacy = (AUC_maxPD − AUC_random)/(AUC_maxFD − AUC_random). The maximum-FD curve is the **upper envelope** of `GreedyFD` over `n_penalty` penalty pairs; `n_penalty` is not hard-coded but chosen by a tuning sweep (`R/tune_n_penalty.R`), tuned separately for shared (2-D) vs. unique (reduced-D) traits. Unique-trait hulls are computed in a PCA-reduced space (`R/reduce_traits_pca.R`, 70% variance) because convex-hull FRic is intractable in high dimensions. Outputs curve parquets + tuning tables/plots under `surrogacy/`. |
 
 ---
 
@@ -146,11 +146,13 @@ processed, for both the **shared** and **unique** trait sets.
 - `calculate_novelty.R` — per-species ED/MPD/NND/FU/FDist (species metrics).
 
 **Surrogacy / greedy optimization** (adapted from Mazel et al. 2018)
-- `calc_species_level_surrogacy.R` — parallel driver producing FD/PD accumulation curves and surrogacy scores.
-- `random_fd_curve.R`, `maximum_fd_curve.R`, `maximum_pd_curve.R` — random and maximized accumulation curves.
-- `GreedyFD_v2.R`, `GreedyMMD_v2.R` — bug-fixed greedy heuristics for max-FD and max-min phylogenetic dispersion.
+- `calc_species_level_surrogacy.R` — parallel driver producing the four FD/PD accumulation curves and returning `$aucs`, per-replicate `$surrogacy_scores`, and a cross-replicate `$summary`. Args include `n_penalty` (max-FD envelope size), `n_reps` (replicate cap for testing), `pca_variance` (reduce trait dimensionality for the hull, unique traits), and `ncores`.
+- `random_fd_curve.R`, `maximum_fd_curve.R`, `maximum_pd_curve.R` — random and maximized accumulation curves. `maximum_fd_curve` builds the **upper envelope** of convex-hull volume over `n_penalty` penalty pairs (nested draws → monotone in `n_penalty`).
+- `GreedyFD_v2.R`, `GreedyMMD_v2.R` — greedy heuristics for max-FD and max-min phylogenetic dispersion, re-written with **incremental min-distances** (O(n²) not O(n³)) and an optional precomputed distance/cophenetic matrix; both accept `verbose`.
+- `tune_n_penalty.R` — `tune_n_penalty()` sweeps `n_penalty` and records the FD ceiling / surrogacy (resumable, early-stops at the plateau); `select_n_penalty()` returns the smallest `n_penalty` at which the ceiling has plateaued; `plot_n_penalty_tuning()` plots the sweep with the chosen value marked.
+- `reduce_traits_pca.R` — reduce continuous traits to leading principal axes (retain X% variance) for the FD hull only. Used for the high-dimensional *unique*-trait runs; the phylogeny stays raw-trait, so this is outside the Uyeda et al. (2015) PCA critique.
 - `get_aucs.R` (used) / `calc_auc.R` (older, superseded) — area-under-curve integration.
-- `robust_convhulln.R` — convex-hull volume with graceful failure handling.
+- `robust_convhulln.R` — convex-hull volume; muffles Qhull warnings (keeping the volume) and returns 0 when no hull exists.
 
 **Simulations**
 - `simulate_correlations.R` — core engine: simulate trees + BM traits with rate heterogeneity, compute all metrics, return pairwise correlations.
@@ -222,13 +224,21 @@ steps expose parallel and memory options (`future::plan`, `options(future.global
 
 ## Known limitations
 
-- **`11_species_level_surrogacy.R` is incomplete.** `R/calc_species_level_surrogacy.R`
-  currently stops at the surrogacy-combination step with an explicit
-  `stop("Brian: continue updating code here")`; only mammal/unique curves have been
-  generated so far (`surrogacy/mammals/unique/`).
+- **Surrogacy is memory- and dimension-bound.** Each surrogacy worker holds an n×n
+  distance/cophenetic matrix (~260 MB at ~5,700 mammal species, ~800 MB at ~10,000 bird
+  species), so **memory, not cores, is the binding constraint** — too many workers OOM and
+  die with `Error in unserialize(...): error reading from connection`. Use a modest
+  `ncores` (≈4 for mammals, 2 for the higher-dimensional unique/bird runs). Convex-hull
+  FRic is also intractable in high dimensions, which is why the unique-trait runs reduce to
+  a few PCA axes (`pca_variance`) for the hull.
+- **`n_penalty` must match the trait space it was tuned in.** It is tuned separately for
+  shared (raw 2-D) and unique (PCA-reduced) traits; re-tune (delete the relevant
+  `surrogacy/tuning/*_n_penalty_tuning.rds`) if the trait set or `pca_variance` changes.
 - **Manuscript vs. code scope.** The manuscript draft describes the mammal case study in
   detail; the code here has since been extended to cover **both birds and mammals**,
-  multiple trait sets, a molecular-tree benchmark, and the full simulation suite.
+  multiple trait sets, a molecular-tree benchmark, and the full simulation suite. See
+  [notes.Rmd](notes.Rmd) for manuscript updates flagged by the surrogacy work (PCA/PCoA
+  scoping; re-running surrogacy numbers under the corrected maximum-FD envelope).
 - **Trait coverage & imputation.** Results depend on which traits are included and on
   ancestral-state / missing-data imputation (`Rphylopars`); this is examined directly in
   the simulations (script 10) and the complete-case re-analyses (scripts 8–9).
