@@ -100,12 +100,20 @@
   Reuse: reduce_traits_pca, robust_convhulln, get_aucs + surrogacy formula/$summary,
   taxon x trait-set run structure and ncores_mammal/bird from 11.
   New code:
-    R/build_cbs.R                 - cell x species occurrence (sparse) from tidy parquet [DRAFTED]
-    R/greedy_area_pd.R            - marginal-PD-gain greedy over cells (+ PA lock-in)     [DRAFTED]
-    R/greedy_area_fd.R            - marginal-hull-gain greedy over cells (interior pruning) [TODO]
-    R/area_fd_curve.R             - FD-vs-area for a given cell order                     [TODO]
-    R/calc_area_level_surrogacy.R - orchestrator mirroring calc_species_level_surrogacy  [TODO]
+    R/build_cbs.R                 - sparse cell x species matrix + cbs_cell_species()     [DRAFTED, tested on synthetic]
+    R/greedy_area_pd.R            - marginal-PD-gain greedy over cells (+ PA lock-in)     [DRAFTED, tested on synthetic]
+    R/greedy_area_fd.R            - marginal-hull-gain greedy over cells (interior pruning) [DRAFTED, tested on synthetic]
+    R/area_fd_curve.R             - FD-vs-area for a given cell order                     [DRAFTED, tested on synthetic]
+    R/calc_area_level_surrogacy.R - orchestrator (builds cbs once; 4 orders -> 4 curves -> surrogacy) [DRAFTED, parses; untested on real data]
     12_area_level_surrogacy.R     - driver (mammal/bird x shared/unique)                 [TODO]
+
+  Notes on the drafts:
+  * calc_area_level_surrogacy takes locked_cells as a parameter (indices into cbs$cells);
+    the WDPA -> locked-cell derivation is still TODO and needs the class-set decision.
+  * cbs is built ONCE (replicate-invariant); trees/traits vary per replicate.
+  * Reuses reduce_traits_pca (unique) and get_aucs + the exact surrogacy formula from 11.
+  * Before the driver: prototype greedy_area_fd on ONE mammal replicate to time it (the
+    per-candidate hull merges are the compute risk), then set max_area_frac / resolution.
 
   Perf notes / open:
   * max_fd_area is the risk; mitigate with PCA reduction + interior-point pruning + early
