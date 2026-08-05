@@ -52,15 +52,70 @@
     with the envelope + re-tuned n_penalty and update the numbers; the 78% "beats the
     maximizer" result is likely an artifact and should drop.
 
-## Site-level surrogacy? (12)
-  * Use existing FD tools.
-  * Modify CBS as you go (adding species previously sampled to all remaining communities)?
-  * Modify Mazel algorithm to work with CBS distance rather than species distance?
+## Area-based (site-level) surrogacy (12) - PLANNED
+
+  Area-based analogue of script 11: the unit of selection is the 100 km grid CELL, not the
+  species. Question: if we greedily select cells to maximise PD (time- vs trait-scaled), how
+  much total FD do we capture, vs. selecting cells to maximise FD directly or at random?
+  Supersedes the older, hotspot-based spatial comparison in the manuscript (Case Study 2A),
+  which looked at hotspot overlap rather than complementarity-based prioritization.
+
+  Principles to build in:
+  * COMPLEMENTARITY: each cell is scored by the MARGINAL diversity it adds beyond what's
+    already selected (once a branch/species is covered it stops contributing). This is the
+    "modify CBS as you go" idea, and is what makes area != species selection.
+  * Equal-area 100 km cells -> fraction of cells selected == fraction of land area (x-axis).
+  * Max-coverage framing (maximise diversity for a fixed area) == the accumulation curve.
+  * PD/richness are submodular -> greedy complementarity is near-optimal (Steel 2005).
+    Convex-hull FD is NOT submodular -> max_fd greedy is a heuristic ceiling (as in 11).
+
+  Four accumulation curves per replicate (x = fraction of AREA covered; y = FD = convex-hull
+  volume of the accumulated species, PCA-reduced for unique traits):
+    random_area        - random cell order (floor)
+    max_fd_area        - greedily add cell with max marginal hull-volume gain (FD ceiling)
+    max_pd_time_area   - greedily add cell with max marginal time-scaled PD gain
+    max_pd_trait_area  - greedily add cell with max marginal trait-scaled PD gain
+  surrogacy = (AUC_maxPD - AUC_random)/(AUC_maxFD - AUC_random), for time and trait. Same
+  AUC/summary machinery as 11 (get_aucs + the surrogacy formula).
+
+  Decisions made:
+  * x-axis = fraction of area covered (finer resolution at low %: 1,2,5,10,20,...).
+  * max_fd ceiling = DETERMINISTIC marginal-gain greedy first (no penalty envelope /
+    n_penalty tuning needed, since exact marginal hull gain is computable in the reduced
+    space). Revisit a randomized/penalized version only if needed.
+  * Stopping criterion (speed-dependent; make it a parameter). Options:
+      (a) up to 50% of area (covers both 30x30 and half-earth frameworks),
+      (b) until >=95% of PD is captured under ALL methods,
+      (c) full coverage.
+    Start with whichever is fast enough; the FD curve plateaus early so (a) may suffice.
+  * PA lock-in: seed all four curves with the SAME locked-in cells (cells containing
+    protected areas) so methods are compared on their marginal choices. Use only certain
+    WDPA classes - manuscript uses IUCN category I-II (following Zupan et al. 2014), with
+    1% and 10% cell-coverage thresholds. Confirm class set before wiring in.
+    - Bonus: the diversity captured by the locked-in set ALONE is a baseline estimate of how
+      much PD/FD is CURRENTLY protected (imperfect - crude 100 km scale overestimates
+      coverage; see the manuscript's own caveat). Report it as the curves' starting point
+      (area = fraction of land already in PAs; y = currently-protected PD/FD).
+
+  Reuse: reduce_traits_pca, robust_convhulln, get_aucs + surrogacy formula/$summary,
+  taxon x trait-set run structure and ncores_mammal/bird from 11.
+  New code:
+    R/build_cbs.R                 - cell x species occurrence (sparse) from tidy parquet [DRAFTED]
+    R/greedy_area_pd.R            - marginal-PD-gain greedy over cells (+ PA lock-in)     [DRAFTED]
+    R/greedy_area_fd.R            - marginal-hull-gain greedy over cells (interior pruning) [TODO]
+    R/area_fd_curve.R             - FD-vs-area for a given cell order                     [TODO]
+    R/calc_area_level_surrogacy.R - orchestrator mirroring calc_species_level_surrogacy  [TODO]
+    12_area_level_surrogacy.R     - driver (mammal/bird x shared/unique)                 [TODO]
+
+  Perf notes / open:
+  * max_fd_area is the risk; mitigate with PCA reduction + interior-point pruning + early
+    plateau. Prototype on one mammal replicate to time it before the full 4-way run.
+  * greedy PD can use LAZY greedy (Minoux) via a max-heap since marginal PD is submodular;
+    current draft recomputes each step (add lazy greedy if too slow).
+  * Reconcile with manuscript Case Study 2A numbers so they trace to this script.
   
 
 ## Surrogacy Simulations (11 and 12)
-
-  * Re-run Sim 3 with 100 phylogenies
 
   * Do surrogacy on sim data
     * In particular, sims varying sigma prime and the number of traits could be very useful
