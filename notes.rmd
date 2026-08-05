@@ -104,16 +104,23 @@
     R/greedy_area_pd.R            - marginal-PD-gain greedy over cells (+ PA lock-in)     [DRAFTED, tested on synthetic]
     R/greedy_area_fd.R            - marginal-hull-gain greedy over cells (interior pruning) [DRAFTED, tested on synthetic]
     R/area_fd_curve.R             - FD-vs-area for a given cell order                     [DRAFTED, tested on synthetic]
+    R/protected_area_cells.R      - WDPA -> protected cells (IUCN I-II) + cbs mapping     [DRAFTED, tested on synthetic]
     R/calc_area_level_surrogacy.R - orchestrator (builds cbs once; 4 orders -> 4 curves -> surrogacy) [DRAFTED, parses; untested on real data]
-    12_area_level_surrogacy.R     - driver (mammal/bird x shared/unique)                 [TODO]
+    12_area_level_surrogacy.R     - driver (mammal/bird x shared/unique, PA lock-in)     [DRAFTED, parses; untested on real data]
 
   Notes on the drafts:
-  * calc_area_level_surrogacy takes locked_cells as a parameter (indices into cbs$cells);
-    the WDPA -> locked-cell derivation is still TODO and needs the class-set decision.
+  * calc_area_level_surrogacy takes protected_cells (terra cell ids) and maps them to cbs
+    positions internally; the driver computes them ONCE via protected_area_cells().
   * cbs is built ONCE (replicate-invariant); trees/traits vary per replicate.
   * Reuses reduce_traits_pca (unique) and get_aucs + the exact surrogacy formula from 11.
-  * Before the driver: prototype greedy_area_fd on ONE mammal replicate to time it (the
-    per-candidate hull merges are the compute risk), then set max_area_frac / resolution.
+
+  Before running the driver for real (all pieces parse; all helpers unit-tested on synthetic
+  data, but NOT yet run on the real spatial data):
+  * Set wdpa_path in script 12 to the WDPA file; confirm IUCN class set (default I-II =
+    Ia/Ib/II) and coverage_threshold (0.10; also run 0.01 per the manuscript).
+  * PROTOTYPE greedy_area_fd on ONE mammal replicate (n_reps = 1) to time it - the
+    per-candidate hull merges are the compute risk - then set max_area_frac / pct_iter_area.
+  * Check build_cbs reads the right coverage column ("layer") from the tidy occurrence data.
 
   Perf notes / open:
   * max_fd_area is the risk; mitigate with PCA reduction + interior-point pruning + early

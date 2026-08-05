@@ -20,8 +20,8 @@
 #' @param trait_tree_dir Directory of trait-scaled trees (one .tre per replicate).
 #' @param trait_dir Directory of trait tables (one .rds per replicate).
 #' @param output_base_dir Where the four curve sub-folders are written.
-#' @param locked_cells Integer indices into cbs$cells to lock in first (protected-area cells);
-#'   NULL for from-scratch. Derived by the driver from the WDPA layer (deferred).
+#' @param protected_cells Terra cell ids (e.g. protected_area_cells()$cell) to lock in first;
+#'   mapped internally to positions in the cbs built here. NULL for from-scratch selection.
 #' @param pct_iter_area Area fractions at which FD is evaluated (ascending).
 #' @param max_area_frac Stop each greedy once this fraction of area is selected.
 #' @param pca_variance If not NULL, reduce traits to this fraction of variance before the FD
@@ -43,7 +43,7 @@ calc_area_level_surrogacy <- function(occurrence_folder,
                                       trait_tree_dir,
                                       trait_dir,
                                       output_base_dir,
-                                      locked_cells = NULL,
+                                      protected_cells = NULL,
                                       pct_iter_area = c(0.01,0.02,0.05,0.1,0.2,0.3,0.4,0.5),
                                       max_area_frac = 0.5,
                                       pca_variance = NULL,
@@ -57,6 +57,7 @@ calc_area_level_surrogacy <- function(occurrence_folder,
   source("R/greedy_area_fd.R")
   source("R/area_fd_curve.R")
   source("R/reduce_traits_pca.R")
+  source("R/protected_area_cells.R") # for locked_cells_from_pa()
   source("R/get_aucs.R")
 
   # --- files / replicate list ----------------------------------------------
@@ -74,6 +75,9 @@ calc_area_level_surrogacy <- function(occurrence_folder,
 
   tip_ref <- read.tree(trait_trees[1])$tip.label
   cbs <- build_cbs(occurrence_folder, tree_tips = tip_ref, min_coverage = min_coverage)
+
+  # map protected-area cell ids to positions in this cbs (dropping PA cells with no species)
+  locked_cells <- if(!is.null(protected_cells)) locked_cells_from_pa(protected_cells, cbs) else NULL
 
   curve_dirs <- c("random_fd_area", "max_fd_area", "max_pd_time_area", "max_pd_trait_area")
   for(d in curve_dirs){
