@@ -40,7 +40,8 @@ n_reps        <- NULL              # set to e.g. 1 for a quick prototype
 
 # WDPA polygons from protectedplanet.net. Keep IUCN category I-II (Zupan et al. 2014); the
 # manuscript also uses 1% and 10% cell-coverage thresholds - rerun with 0.01 for sensitivity.
-wdpa_path          <- "spatial_data/protected_areas/WDPA.gpkg" # <-- SET THIS
+# Run download_wdpa.R once to produce this file (automated download; git-ignored, large).
+wdpa_path          <- "spatial_data/protected_areas/wdpa_IUCN_I_II.gpkg"
 iucn_categories    <- c("Ia", "Ib", "II")
 coverage_threshold <- 0.10
 

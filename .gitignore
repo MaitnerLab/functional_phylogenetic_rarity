@@ -5,6 +5,7 @@
 /spatial_data/mammals
 /spatial_data/birds
 /spatial_data/countries
+/spatial_data/protected_areas
 *.Rproj
 trait_data/Amniote_trait_db
 trait_data/Avonet
