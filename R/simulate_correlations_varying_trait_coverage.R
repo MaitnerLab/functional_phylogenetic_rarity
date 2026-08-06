@@ -142,7 +142,7 @@ simulate_correlations_varying_trait_coverage <- function(coverage_vector = seq(f
 
       if(all(corr_data_im$species == rownames(corr_data_im))){
         corr_data_im <- corr_data_im %>%
-          select(-species)
+          dplyr::select(-species)
 
       }else(stop("rowname error"))
 

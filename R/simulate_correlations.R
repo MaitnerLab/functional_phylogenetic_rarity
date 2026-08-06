@@ -47,13 +47,19 @@ simulate_correlations <- function(max_measured = 10,
 
           edges_i <- tree_i$edge
 
-          rates_i <- apply(X = edges_i,
-                           MARGIN = 1,
-                           FUN = function(x){
+          # Per-branch evolutionary rate = midpoint of its parent and child node rates (the
+          # rate-as-a-trait BM process averaged along the branch). NOTE: the previous code used
+          # mean(a, b), but mean()'s 2nd argument is `trim`, so it silently returned a (the
+          # parent node rate) only.
+          branch_rates_i <- (node_rates_i[edges_i[, 1]] + node_rates_i[edges_i[, 2]]) / 2
 
-                             mean(node_rates_i[x[1]],node_rates_i[x[2]])
-
-                           })
+          # Encode rate heterogeneity as a rate-scaled tree, so per-branch BM variance =
+          # rate^2 * length. Multiplying element-wise with tree_i$edge.length keeps rates
+          # aligned to their branches, and simulating with a SCALAR sigma avoids rTraitCont
+          # re-indexing a per-branch sigma vector into postorder order (pbtree edge order !=
+          # postorder), which previously scrambled the rates across branches.
+          tree_rate_scaled_i <- tree_i
+          tree_rate_scaled_i$edge.length <- branch_rates_i^2 * tree_i$edge.length
 
           rm(edges_i,node_rates_i)
 
@@ -63,9 +69,9 @@ simulate_correlations <- function(max_measured = 10,
 
           for(j in 1:max_measured){
 
-            trait_j <- rTraitCont(phy = tree_i,
+            trait_j <- rTraitCont(phy = tree_rate_scaled_i,
                                   model = "BM",
-                                  sigma = rates_i)
+                                  sigma = 1)
 
             traits_measured <- cbind(traits_measured,trait_j)
 
@@ -208,7 +214,7 @@ simulate_correlations <- function(max_measured = 10,
 
             if(all(corr_data_im$species == rownames(corr_data_im))){
               corr_data_im <- corr_data_im %>%
-                select(-species)
+                dplyr::select(-species)
 
             }else(stop("rowname error"))
 

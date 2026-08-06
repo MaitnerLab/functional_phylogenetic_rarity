@@ -2,6 +2,38 @@
 
 1-10 run.
 
+## >>> RESUME HERE: area-based surrogacy (script 12) <<<   (paused ~early Aug 2026)
+
+STATUS: all script-12 code is DRAFTED and de-risked; nothing run on real data yet.
+  * All helpers unit-tested on synthetic data and fast at real scale:
+    build_cbs, cbs_cell_species, greedy_area_pd, greedy_area_fd (refactored to the
+    global-hull-vertex heuristic -> 0.13 s/replicate at 13k cells), area_fd_curve,
+    protected_area_cells, calc_area_level_surrogacy (orchestrator), 12_area_level_surrogacy.R
+    (driver), download_wdpa.R (automated WDPA download).
+
+BLOCKED ON: the tidy occurrence data (spatial_data/{mammals,birds}/{mammal,bird}_tidy) is NOT
+  on this machine (only template.tif). USER IS TRANSFERRING IT FROM ANOTHER COMPUTER ~next
+  week (mid-Aug 2026). build_cbs / script 12 need it; species-level (11) did not, which is why
+  11 ran without it.
+
+WHEN THE OCCURRENCE DATA IS BACK, do these in order:
+  1. Confirm the tidy data landed at spatial_data/mammals/mammal_tidy/ (and birds/bird_tidy/),
+     and that build_cbs reads its coverage column - the code filters on `layer` (matches
+     make_diversity_metric_rasters_fast); iucn_to_sparse writes `pct_cover`. Check the real
+     column name and fix build_cbs if needed.
+  2. Free RAM (restart the R sessions - species-level runs left ~2.6 GB free), then run
+     download_wdpa.R (or its memory-light variant) to fetch WDPA -> wdpa_IUCN_I_II.gpkg.
+  3. PROTOTYPE on ONE mammal replicate: set n_reps <- 1 in script 12 and run just the mammal
+     /shared block end-to-end (build_cbs on real occurrences is the first untested-on-real-data
+     step; then the 4 orders + curves + surrogacy). Sanity-check $summary.
+  4. Confirm WDPA class set (IUCN I-II) + coverage_threshold (0.10; also run 0.01), then the
+     full 4-way run (ncores_mammal=4 / ncores_bird=2; PA lock-in via protected_cells).
+  5. Watch: area-level FRic saturates fast (few cells hold all hull-defining species), so
+     area FD-surrogacy may be less discriminating than species-level - expected; note it.
+
+See the "Area-based (site-level) surrogacy (12)" section below for the full design, decisions,
+prototype numbers, and the file-by-file status.
+
 # re-run 4+
 * may have been an issue with traits not being scaled properly
 
@@ -114,12 +146,30 @@
   * cbs is built ONCE (replicate-invariant); trees/traits vary per replicate.
   * Reuses reduce_traits_pca (unique) and get_aucs + the exact surrogacy formula from 11.
 
-  Before running the driver for real (all pieces parse; all helpers unit-tested on synthetic
-  data, but NOT yet run on the real spatial data):
-  * Set wdpa_path in script 12 to the WDPA file; confirm IUCN class set (default I-II =
-    Ia/Ib/II) and coverage_threshold (0.10; also run 0.01 per the manuscript).
-  * PROTOTYPE greedy_area_fd on ONE mammal replicate (n_reps = 1) to time it - the
-    per-candidate hull merges are the compute risk - then set max_area_frac / pct_iter_area.
+  PROTOTYPE RESULTS (synthetic, ~13,000 cells x 5,726 species, 3-D reduced traits):
+  * greedy_area_fd as drafted (exact marginal gain, evaluate all cells each step) is
+    INFEASIBLE: ~5.7 s/step at 2k cells, ~13 s/step at 5k, ~90 min/replicate at 13k. x100
+    reps x4 runs = weeks. The vertex-tracking optimization (hull of a set == hull of its
+    vertices) is EXACT (validated identical) and makes each hull cheap, but the greedy still
+    scans ~all cells each step, so it doesn't fix the scaling.
+  * FIX (DONE): greedy_area_fd.R now selects max_fd cells by a vectorised max-coverage greedy
+    over the GLOBAL HULL VERTICES (the ~55 species that define max FD in 3-D) - each step picks
+    the cell covering the most uncovered vertices (cells x vertices submatrix; one tiny hull
+    per step to track FD). 0.13 s / replicate at 13k cells (vs ~90 min), reaches 100% of max
+    FD, monotone, lock-in works. Heuristic ceiling (fastest path to maximum FRic) but attains
+    the true maximum. (First refactor mistakenly scored candidates by volume = a hull each ->
+    slow; count-coverage scoring is the fast, correct version.)
+  * Scientific note: a handful of cells hold all hull-defining species, so FRic saturates
+    fast at the AREA level (random synthetic overstates this; real spatial turnover will
+    temper it, but area-level FD surrogacy may be less discriminating than species-level).
+
+  BLOCKERS before a real run:
+  * Occurrence data (spatial_data/*/*_tidy) is NOT on the machine - only template.tif. The
+    trait tables/trees (downstream) are present, so species-level ran, but build_cbs / script
+    12 need the species x cell tidy parquet. Restore/locate it.
+  * Free RAM was ~2.6 GB - global WDPA import (wdpa_fetch) will OOM; restart R sessions first,
+    or use the memory-light download path in download_wdpa.R.
+  * Set wdpa_path; confirm IUCN class set (I-II) and threshold (0.10; also 0.01).
   * Check build_cbs reads the right coverage column ("layer") from the tidy occurrence data.
 
   Perf notes / open:
