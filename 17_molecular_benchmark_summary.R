@@ -26,6 +26,8 @@ un_trait <- sort(list.files(un_trait_dir, full.names = TRUE))
 
 edcol <- function(tr) { e <- caper::ed.calc(tr, polytomy.cf = "none")$spp; setNames(e$ED, e$species) }
 
+rds_path <- "novelty_data/output/molecular_v_time_v_traits/mammal_novelty_comparisons.RDS"
+if(file.exists(rds_path)){ out <- readRDS(rds_path) } else {
 out <- NULL
 for(i in seq_len(min(n_reps, length(sh_tree)))){
   message("molecular benchmark: replicate ", i)
@@ -50,27 +52,35 @@ for(i in seq_len(min(n_reps, length(sh_tree)))){
     fu_shared = fu_s[keep], fu_unique = fu_u[keep]))
 }
 dir.create("novelty_data/output/molecular_v_time_v_traits", recursive = TRUE, showWarnings = FALSE)
-saveRDS(out, "novelty_data/output/molecular_v_time_v_traits/mammal_novelty_comparisons.RDS")
-
-# complete-case species (observed traits) from the Amniote database
-amn <- read.csv("trait_data/Amniote_trait_db/Data_Files/Amniote_Database_Aug_2015.csv", na.strings = "-999") %>%
-  filter(class == "Mammalia") %>% mutate(sp = gsub(" ", "_", paste(genus, species)))
-shared_traits <- c("adult_body_mass_g","litter_or_clutch_size_n")
-unique_traits  <- c("adult_body_mass_g","adult_svl_cm","female_maturity_d","gestation_d",
-                    "litter_or_clutch_size_n","litters_or_clutches_per_y","longevity_y","weaning_d")
-complete_shared <- amn$sp[stats::complete.cases(amn[, shared_traits])]
-complete_unique <- amn$sp[stats::complete.cases(amn[, unique_traits])]
+saveRDS(out, rds_path)
+}
 
 corr <- function(df) c(ed_time = cor(df$fu, df$ed_time), ed_molecular = cor(df$fu, df$ed_molecular),
                        ed_trait = cor(df$fu, df$ed_trait))
 rows <- rbind(
   data.frame(trait_set = "shared", subset = "all species",
              t(corr(transform(out, fu = fu_shared, ed_trait = ed_trait_shared)))),
-  data.frame(trait_set = "shared", subset = "complete cases",
-             t(corr(transform(out[out$species %in% complete_shared, ], fu = fu_shared, ed_trait = ed_trait_shared)))),
   data.frame(trait_set = "unique", subset = "all species",
-             t(corr(transform(out, fu = fu_unique, ed_trait = ed_trait_unique)))),
-  data.frame(trait_set = "unique", subset = "complete cases",
-             t(corr(transform(out[out$species %in% complete_unique, ], fu = fu_unique, ed_trait = ed_trait_unique)))))
+             t(corr(transform(out, fu = fu_unique, ed_trait = ed_trait_unique)))))
+
+# complete-case species (observed traits) require the raw Amniote database; add those rows if present
+amn_path <- "trait_data/Amniote_trait_db/Data_Files/Amniote_Database_Aug_2015.csv"
+if(file.exists(amn_path)){
+  amn <- read.csv(amn_path, na.strings = "-999") %>%
+    filter(class == "Mammalia") %>% mutate(sp = gsub(" ", "_", paste(genus, species)))
+  shared_traits <- c("adult_body_mass_g","litter_or_clutch_size_n")
+  unique_traits  <- c("adult_body_mass_g","adult_svl_cm","female_maturity_d","gestation_d",
+                      "litter_or_clutch_size_n","litters_or_clutches_per_y","longevity_y","weaning_d")
+  cs <- amn$sp[stats::complete.cases(amn[, shared_traits])]
+  cu <- amn$sp[stats::complete.cases(amn[, unique_traits])]
+  rows <- rbind(rows,
+    data.frame(trait_set = "shared", subset = "complete cases",
+               t(corr(transform(out[out$species %in% cs, ], fu = fu_shared, ed_trait = ed_trait_shared)))),
+    data.frame(trait_set = "unique", subset = "complete cases",
+               t(corr(transform(out[out$species %in% cu, ], fu = fu_unique, ed_trait = ed_trait_unique)))))
+} else {
+  message("Amniote database not found; complete-case rows omitted (all-species rows still written).")
+}
+rows <- rows[order(rows$trait_set, rows$subset), ]
 write.csv(rows, "tables/molecular_benchmark_summary.csv", row.names = FALSE)
 print(rows)
