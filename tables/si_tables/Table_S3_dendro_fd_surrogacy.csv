@@ -1,0 +1,5 @@
+"Taxon","Trait set","Surrogacy time","Surrogacy trait","Surrogacy richness","Trait gt time pct","Trait gt richness pct"
+"birds","shared",0.982,0.819,0.987,"0%","0%"
+"birds","unique",0.994,0.996,0.995,"100%","100%"
+"mammals","shared",0.971,0.662,0.977,"0%","0%"
+"mammals","unique",0.978,0.78,0.983,"0%","0%"

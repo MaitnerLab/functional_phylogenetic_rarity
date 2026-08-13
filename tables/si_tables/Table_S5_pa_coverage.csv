@@ -1,0 +1,21 @@
+"Taxon","Trait set","Metric","Mean coverage"
+"birds","shared","Species",0.905
+"birds","shared","FRic",1
+"birds","shared","Occbin",0.997
+"birds","shared","PD (time)",0.957
+"birds","shared","PD (trait)",0.958
+"birds","unique","Species",0.905
+"birds","unique","FRic",0.982
+"birds","unique","Occbin",0.988
+"birds","unique","PD (time)",0.957
+"birds","unique","PD (trait)",0.95
+"mammals","shared","Species",0.861
+"mammals","shared","FRic",0.997
+"mammals","shared","Occbin",1
+"mammals","shared","PD (time)",0.941
+"mammals","shared","PD (trait)",0.932
+"mammals","unique","Species",0.861
+"mammals","unique","FRic",0.981
+"mammals","unique","Occbin",0.985
+"mammals","unique","PD (time)",0.941
+"mammals","unique","PD (trait)",0.936
