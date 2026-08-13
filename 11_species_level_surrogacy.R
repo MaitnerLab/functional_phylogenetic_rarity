@@ -291,3 +291,54 @@ combined_surrogacy_summary
 #          row.names = FALSE)
 
 
+
+
+# =========================================================================
+# FD-COVERAGE METRICS (fric / occbin / repcov)  -- the "better metrics" analysis
+# =========================================================================
+# The surrogacy above uses convex-hull FRic (Mazel-comparable), which is set by the hull
+# VERTICES only and so ignores interior species. calc_species_level_metric_surrogacy() repeats
+# the species-level surrogacy for FRic PLUS occupied-bin richness (occbin) and functional-
+# representation coverage (repcov), to show trait-scaling's advantage is not a FRic artifact.
+# Unique traits are reduced to 4 PCA axes (FD literature: 3-5 dims). repcov is deferred until
+# the memory-light radius-NN version is in (currently builds a full distance matrix); run
+# fric+occbin now, add "repcov" after that fix.
+
+source("R/calc_species_level_metric_surrogacy.R")
+
+# FRic (extremes) and occbin (breadth of occupied functional strategies) both reward capturing
+# DISTINCT function, which is the prioritization goal. repcov (representation of typical species)
+# rewards redundancy - the opposite of prioritizing the irreplaceable - so it is left out of the
+# main analysis (the code still supports metrics = c(..., "repcov") if a reviewer asks).
+metric_set  <- c("fric", "occbin")
+occbin_bins <- 4
+
+run_metric_surrogacy <- function(trait_set, taxon, trait_dir, time_trees, trait_tree_dir, out_dir, axes){
+  calc_species_level_metric_surrogacy(
+    trait_dir = trait_dir, time_trees = time_trees, trait_tree_dir = trait_tree_dir,
+    output_base_dir = out_dir, pca_axes = axes, metrics = metric_set, occbin_bins = occbin_bins,
+    n_reps = n_reps, ncores = if(taxon == "mammals") ncores_mammal else ncores_bird,
+    overwrite = overwrite)
+}
+
+mammal_shared_metric <- run_metric_surrogacy("shared","mammals","trait_data/output/shared_traits/mammals/",
+  "phylogenies/mammal_trees.rds","phylogenies/output/shared_traits/mammals/","surrogacy_metric/mammals/shared/", NULL)
+mammal_unique_metric <- run_metric_surrogacy("unique","mammals","trait_data/output/unique_traits/mammals/",
+  "phylogenies/mammal_trees.rds","phylogenies/output/unique_traits/mammals/","surrogacy_metric/mammals/unique/", 4)
+bird_shared_metric   <- run_metric_surrogacy("shared","birds","trait_data/output/shared_traits/birds/",
+  "phylogenies/bird_trees.rds","phylogenies/output/shared_traits/birds/","surrogacy_metric/birds/shared/", NULL)
+bird_unique_metric   <- run_metric_surrogacy("unique","birds","trait_data/output/unique_traits/birds/",
+  "phylogenies/bird_trees.rds","phylogenies/output/unique_traits/birds/","surrogacy_metric/birds/unique/", 4)
+
+combined_metric_surrogacy_summary <-
+  dplyr::bind_rows(
+    cbind(taxon = "mammals", trait_set = "shared", mammal_shared_metric$summary),
+    cbind(taxon = "mammals", trait_set = "unique", mammal_unique_metric$summary),
+    cbind(taxon = "birds",   trait_set = "shared", bird_shared_metric$summary),
+    cbind(taxon = "birds",   trait_set = "unique", bird_unique_metric$summary)
+  )
+
+combined_metric_surrogacy_summary
+
+# write.csv(x = combined_metric_surrogacy_summary,
+#          file = "tables/species_level_metric_surrogacy_summary.csv", row.names = FALSE)
