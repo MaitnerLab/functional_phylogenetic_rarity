@@ -1,42 +1,34 @@
-# Area-based (site-level) surrogacy driver (script 12). DRAFT - wiring is complete but this
-# has NOT been run against real data; prototype greedy_area_fd on one replicate first.
+# Area-based (site-level) surrogacy driver (script 12), for MULTIPLE FD-coverage metrics.
 #
 # Area analogue of calc_species_level_surrogacy(): the unit of selection is the grid cell.
-# For each replicate it builds four cell orders and measures the FD (convex-hull volume of the
-# accumulated species' traits) captured vs. fraction of AREA:
-#   random_fd_area     - random cell order (floor)
-#   max_fd_area        - greedy_area_fd  (FD ceiling)
-#   max_pd_time_area   - greedy_area_pd on the time-scaled tree
-#   max_pd_trait_area  - greedy_area_pd on the trait-scaled tree
-# surrogacy = (AUC_maxPD - AUC_random)/(AUC_maxFD - AUC_random), for time and trait.
+# For each replicate it builds cell orders and measures how much functional diversity is
+# captured vs. fraction of AREA, for random / max-metric / max-PD(time) / max-PD(trait) orders,
+# all seeded with the same locked-in protected-area cells. Surrogacy is computed PER METRIC:
+#   surrogacy = (AUC_maxPD - AUC_random) / (AUC_maxMETRIC - AUC_random).
 #
-# The cell x species occurrence (cbs) is replicate-invariant (same species set / ranges), so
-# it is built ONCE. Trees and (imputed) traits differ per replicate. All four orders start
-# from the SAME locked-in cells, so methods are compared on their marginal (complementary)
-# choices and the locked set's FD is a currently-protected baseline.
+# Metrics (see R/area_fd_metrics.R): "fric" (convex-hull FRic, Mazel-comparable but saturates
+# at the hull vertices), "occbin" (occupied-bin richness, rewards interior filling), "repcov"
+# (functional-representation coverage, fraction of species with a protected species within eps).
+# Each metric has its OWN ceiling order (greedy that maximises that metric via greedy_area_
+# coverage); random and the two max-PD orders are shared across metrics.
 #
-#' @param occurrence_folder Tidy occurrence parquet (species, cell, layer).
-#' @param time_trees RDS path to a multiPhylo of time-scaled trees.
-#' @param trait_tree_dir Directory of trait-scaled trees (one .tre per replicate).
-#' @param trait_dir Directory of trait tables (one .rds per replicate).
-#' @param output_base_dir Where the four curve sub-folders are written.
-#' @param protected_cells Terra cell ids (e.g. protected_area_cells()$cell) to lock in first;
-#'   mapped internally to positions in the cbs built here. NULL for from-scratch selection.
-#' @param pct_iter_area Area fractions at which FD is evaluated (ascending).
-#' @param max_area_frac Stop each greedy once this fraction of area is selected.
-#' @param pca_variance If not NULL, reduce traits to this fraction of variance before the FD
-#'   hull (unique-trait runs); NULL keeps raw traits (shared runs).
-#' @param min_coverage Cell-coverage threshold for build_cbs().
-#' @param n_reps Optional cap on replicates (numerically-first), as in the species-level fn.
-#' @param ncores PSOCK workers (memory-bound; see script 11 notes).
-#' @param overwrite Regenerate curve parquets that already exist.
-#' @return list(aucs, surrogacy_scores, summary), mirroring calc_species_level_surrogacy().
+# cbs is built ONCE (replicate-invariant); trees/traits vary per replicate. Traits are reduced
+# to n_axes leading PCA axes for the FD space (default via pca_axes; FD literature favours ~4).
+#
+#' @param protected_cells Terra cell ids to lock in first (mapped to cbs positions internally).
+#' @param pca_axes / pca_variance Reduce traits to a fixed number of axes (pca_axes, preferred)
+#'   or to a variance fraction, before the FD metrics. NULL/NULL keeps raw traits.
+#' @param metrics Which FD-coverage metrics to compute (subset of fric/occbin/repcov).
+#' @param occbin_bins,repcov_epsilon Metric parameters (see make_metric_context()).
+#' @return list(surrogacy_scores, summary), each with a `metric` column.
 
 library(parallel)
 library(foreach)
 library(doParallel)
 library(ape)
 library(arrow)
+library(Matrix)
+library(geometry)
 
 calc_area_level_surrogacy <- function(occurrence_folder,
                                       time_trees,
@@ -44,9 +36,13 @@ calc_area_level_surrogacy <- function(occurrence_folder,
                                       trait_dir,
                                       output_base_dir,
                                       protected_cells = NULL,
-                                      pct_iter_area = c(0.01,0.02,0.05,0.1,0.2,0.3,0.4,0.5),
+                                      pct_iter_area = c(0.0002,0.0005,0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.25,0.5),
                                       max_area_frac = 0.5,
                                       pca_variance = NULL,
+                                      pca_axes = NULL,
+                                      metrics = c("fric","occbin","repcov"),
+                                      occbin_bins = 4,
+                                      repcov_epsilon = NULL,
                                       min_coverage = 0.01,
                                       n_reps = NULL,
                                       ncores = 2,
@@ -54,13 +50,12 @@ calc_area_level_surrogacy <- function(occurrence_folder,
 
   source("R/build_cbs.R")
   source("R/greedy_area_pd.R")
-  source("R/greedy_area_fd.R")
-  source("R/area_fd_curve.R")
+  source("R/greedy_area_coverage.R")
+  source("R/greedy_fric_ceiling.R")
+  source("R/area_fd_metrics.R")
   source("R/reduce_traits_pca.R")
-  source("R/protected_area_cells.R") # for locked_cells_from_pa()
-  source("R/get_aucs.R")
-
-  # --- files / replicate list ----------------------------------------------
+  source("R/protected_area_cells.R") # locked_cells_from_pa()
+  source("R/get_aucs.R")             # .trapz_auc()
 
   trait_files <- list.files(trait_dir, pattern = ".rds", full.names = TRUE)
   trait_trees <- list.files(trait_tree_dir, pattern = ".tre", full.names = TRUE)
@@ -71,119 +66,117 @@ calc_area_level_surrogacy <- function(occurrence_folder,
     trait_files <- utils::head(trait_files, n_reps)
   }
 
-  # --- cbs is replicate-invariant: build once from the first tree's tips ----
-
+  # cbs is replicate-invariant: build once from the first tree's tips
   tip_ref <- read.tree(trait_trees[1])$tip.label
   cbs <- build_cbs(occurrence_folder, tree_tips = tip_ref, min_coverage = min_coverage)
-
-  # map protected-area cell ids to positions in this cbs (dropping PA cells with no species)
   locked_cells <- if(!is.null(protected_cells)) locked_cells_from_pa(protected_cells, cbs) else NULL
 
-  curve_dirs <- c("random_fd_area", "max_fd_area", "max_pd_time_area", "max_pd_trait_area")
-  for(d in curve_dirs){
-    if(!dir.exists(file.path(output_base_dir, d))){
-      dir.create(file.path(output_base_dir, d), recursive = TRUE)
-    }
+  # one output sub-folder per cell order: shared (random + 2 max-PD) + one ceiling per metric
+  order_types <- c("random_area", "max_pd_time_area", "max_pd_trait_area",
+                   paste0("max_", metrics, "_area"))
+  for(d in order_types){
+    if(!dir.exists(file.path(output_base_dir, d))) dir.create(file.path(output_base_dir, d), recursive = TRUE)
   }
+
+  # per-replicate tasks carry only that replicate's time tree (do not export the full multiphylo)
+  tasks <- lapply(seq_along(trait_files), function(f){
+    it <- readr::parse_number(basename(trait_files[f]))
+    list(iter            = it,
+         trait_file      = trait_files[f],
+         trait_tree_file = paste(unlist(strsplit(trait_trees[f], split = "[0-9]+")),
+                                 collapse = as.character(it)),
+         time_tree       = time_trees[[it]])
+  })
+  rm(time_trees)
 
   cl <- makePSOCKcluster(ncores)
   registerDoParallel(cl)
   on.exit(try(parallel::stopCluster(cl), silent = TRUE), add = TRUE)
 
-  # --- per replicate: four orders -> four FD-vs-area curves -----------------
-
   `%dopar%` <- foreach::`%dopar%`
 
-  foreach(f = seq_along(trait_files), .packages = c("ape","arrow","Matrix","geometry")) %dopar% {
+  foreach(task = tasks, .packages = c("ape","arrow","Matrix","geometry","FNN")) %dopar% {
 
-    source("R/build_cbs.R"); source("R/greedy_area_pd.R"); source("R/greedy_area_fd.R")
-    source("R/area_fd_curve.R"); source("R/reduce_traits_pca.R"); source("R/robust_convhulln.R")
+    source("R/build_cbs.R"); source("R/greedy_area_pd.R"); source("R/greedy_area_coverage.R")
+    source("R/greedy_fric_ceiling.R"); source("R/area_fd_metrics.R"); source("R/reduce_traits_pca.R")
+    source("R/robust_convhulln.R")
 
-    i <- readr::parse_number(basename(trait_files[f]))
-
-    done <- file.exists(file.path(output_base_dir, curve_dirs,
-                                  paste0(curve_dirs, i, ".gz.parquet")))
+    i <- task$iter
+    done <- file.exists(file.path(output_base_dir, order_types, paste0(order_types, i, ".gz.parquet")))
     if(all(done) && !overwrite) return(invisible(NULL))
 
-    traits_i <- readRDS(trait_files[f])
-    if(!is.null(pca_variance)){
-      traits_i <- reduce_traits_pca(traits_i, variance_retained = pca_variance)
+    traits_i <- readRDS(task$trait_file)
+    traits_i <- if(!is.null(pca_axes)) reduce_traits_pca(traits_i, n_axes = pca_axes)
+                else if(!is.null(pca_variance)) reduce_traits_pca(traits_i, variance_retained = pca_variance)
+                else traits_i
+    traits_i <- traits_i[cbs$species, , drop = FALSE] # align FD space to the selectable species
+
+    ctx <- make_metric_context(traits_i, metrics = metrics,
+                               occbin_bins = occbin_bins, repcov_epsilon = repcov_epsilon)
+
+    # cell orders (all seeded with locked_cells)
+    orders <- list()
+    ro <- c(as.integer(locked_cells), sample(setdiff(seq_len(cbs$n_cells), locked_cells)))
+    orders[["random_area"]]       <- ro[seq_len(min(length(ro), floor(max_area_frac * cbs$n_cells)))]
+    orders[["max_pd_time_area"]]  <- greedy_area_pd(task$time_tree, cbs, locked_cells = locked_cells,
+                                                    max_area_frac = max_area_frac)$order
+    orders[["max_pd_trait_area"]] <- greedy_area_pd(read.tree(task$trait_tree_file), cbs,
+                                                    locked_cells = locked_cells, max_area_frac = max_area_frac)$order
+    for(m in metrics){
+      orders[[paste0("max_", m, "_area")]] <- if(m == "fric")
+        greedy_fric_ceiling(traits_i, cbs, locked_cells = locked_cells, max_area_frac = max_area_frac)$order
+      else greedy_area_coverage(metric_incidence(m, cbs, ctx), locked_cells = locked_cells,
+                                max_area_frac = max_area_frac)$order
     }
 
-    time_phy_i  <- time_trees[[i]]
-    trait_phy_i <- read.tree(
-      paste(unlist(strsplit(trait_trees[f], split = "[0-9]+")), collapse = as.character(i)))
-
-    # cell orders (all start from locked_cells)
-    rand_order  <- c(as.integer(locked_cells),
-                     sample(setdiff(seq_len(cbs$n_cells), locked_cells)))
-    rand_order  <- rand_order[seq_len(min(length(rand_order),
-                                          floor(max_area_frac * cbs$n_cells)))]
-
-    fd_order    <- greedy_area_fd(traits_i, cbs, locked_cells = locked_cells,
-                                  max_area_frac = max_area_frac)$order
-    pdt_order   <- greedy_area_pd(time_phy_i, cbs, locked_cells = locked_cells,
-                                  max_area_frac = max_area_frac)$order
-    pdtr_order  <- greedy_area_pd(trait_phy_i, cbs, locked_cells = locked_cells,
-                                  max_area_frac = max_area_frac)$order
-
-    # FD-vs-area for each order at common breakpoints (same response for all four)
-    area_fd_curve(rand_order, cbs, traits_i, pct_iter_area,
-                  output_dir = file.path(output_base_dir, "random_fd_area"),
-                  base_file_name = paste0("random_fd_area", i))
-    area_fd_curve(fd_order, cbs, traits_i, pct_iter_area,
-                  output_dir = file.path(output_base_dir, "max_fd_area"),
-                  base_file_name = paste0("max_fd_area", i))
-    area_fd_curve(pdt_order, cbs, traits_i, pct_iter_area,
-                  output_dir = file.path(output_base_dir, "max_pd_time_area"),
-                  base_file_name = paste0("max_pd_time_area", i))
-    area_fd_curve(pdtr_order, cbs, traits_i, pct_iter_area,
-                  output_dir = file.path(output_base_dir, "max_pd_trait_area"),
-                  base_file_name = paste0("max_pd_trait_area", i))
+    # one walk per order returns ALL metric values vs area; write one parquet per order
+    for(ot in names(orders)){
+      crv <- area_metrics_curve(orders[[ot]], cbs, traits_i, ctx, pct_iter_area)
+      arrow::write_parquet(crv, file.path(output_base_dir, ot, paste0(ot, i, ".gz.parquet")))
+    }
 
     return(invisible(NULL))
   }
 
-  # --- AUCs + surrogacy (same machinery as the species-level pipeline) ------
+  # --- AUCs + surrogacy, per metric ----------------------------------------
 
-  auc_of <- function(sub){
-    get_aucs(list.files(file.path(output_base_dir, sub), pattern = sub, full.names = TRUE))
+  # AUC of metric column `m` (integrated over area_frac) for every replicate of an order type
+  auc_of <- function(order_dir, m){
+    files <- list.files(file.path(output_base_dir, order_dir), pattern = order_dir, full.names = TRUE)
+    do.call(rbind, lapply(files, function(f){
+      d <- as.data.frame(arrow::read_parquet(f))
+      data.frame(iteration = readr::parse_number(basename(f)),
+                 AUC = .trapz_auc(d[["area_frac"]], d[[m]]))
+    }))
   }
-  random_aucs   <- auc_of("random_fd_area")
-  max_fd_aucs   <- auc_of("max_fd_area")
-  max_pdt_aucs  <- auc_of("max_pd_time_area")
-  max_pdtr_aucs <- auc_of("max_pd_trait_area")
 
-  all_aucs <-
-    random_aucs   |> dplyr::select(iteration, random_fd_AUC    = AUC) |>
-    dplyr::left_join(max_fd_aucs   |> dplyr::select(iteration, max_fd_AUC       = AUC), by = "iteration") |>
-    dplyr::left_join(max_pdt_aucs  |> dplyr::select(iteration, max_pd_time_AUC  = AUC), by = "iteration") |>
-    dplyr::left_join(max_pdtr_aucs |> dplyr::select(iteration, max_pd_trait_AUC = AUC), by = "iteration")
+  all_scores <- NULL
+  for(m in metrics){
+    r  <- auc_of("random_area", m);       names(r)[2]  <- "random_AUC"
+    pt <- auc_of("max_pd_time_area", m);  names(pt)[2] <- "pd_time_AUC"
+    pr <- auc_of("max_pd_trait_area", m); names(pr)[2] <- "pd_trait_AUC"
+    mx <- auc_of(paste0("max_", m, "_area"), m); names(mx)[2] <- "max_AUC"
 
-  surrogacy_scores <-
-    all_aucs |>
-    dplyr::mutate(
-      surrogacy_time_for_fd  = (max_pd_time_AUC  - random_fd_AUC) / (max_fd_AUC - random_fd_AUC),
-      surrogacy_trait_for_fd = (max_pd_trait_AUC - random_fd_AUC) / (max_fd_AUC - random_fd_AUC)
-    )
+    j <- Reduce(function(a, b) merge(a, b, by = "iteration"), list(r, pt, pr, mx))
+    j$metric <- m
+    denom <- j$max_AUC - j$random_AUC
+    j$surrogacy_time_for_fd  <- (j$pd_time_AUC  - j$random_AUC) / denom
+    j$surrogacy_trait_for_fd <- (j$pd_trait_AUC - j$random_AUC) / denom
+    all_scores <- rbind(all_scores, j)
+  }
 
-  st <- surrogacy_scores$surrogacy_time_for_fd
-  sr <- surrogacy_scores$surrogacy_trait_for_fd
-  surrogacy_summary <-
-    data.frame(
-      n_replicates           = nrow(surrogacy_scores),
-      mean_surrogacy_time    = mean(st, na.rm = TRUE),
-      mean_surrogacy_trait   = mean(sr, na.rm = TRUE),
-      median_surrogacy_time  = median(st, na.rm = TRUE),
-      median_surrogacy_trait = median(sr, na.rm = TRUE),
-      max_surrogacy_time     = max(st, na.rm = TRUE),
-      max_surrogacy_trait    = max(sr, na.rm = TRUE),
-      pct_trait_better_than_time = mean(sr > st, na.rm = TRUE) * 100,
-      pct_trait_over_maxfd   = mean(sr > 1, na.rm = TRUE) * 100,
-      pct_time_over_maxfd    = mean(st > 1, na.rm = TRUE) * 100
-    )
+  # per-metric summary across replicates
+  agg <- function(df){
+    st <- df$surrogacy_time_for_fd; sr <- df$surrogacy_trait_for_fd
+    data.frame(metric = df$metric[1], n_replicates = nrow(df),
+               mean_surrogacy_time = mean(st, na.rm = TRUE), mean_surrogacy_trait = mean(sr, na.rm = TRUE),
+               median_surrogacy_time = median(st, na.rm = TRUE), median_surrogacy_trait = median(sr, na.rm = TRUE),
+               max_surrogacy_trait = max(sr, na.rm = TRUE),
+               pct_trait_better_than_time = mean(sr > st, na.rm = TRUE) * 100,
+               pct_trait_over_max = mean(sr > 1, na.rm = TRUE) * 100)
+  }
+  summary <- do.call(rbind, lapply(split(all_scores, all_scores$metric), agg))
+  rownames(summary) <- NULL
 
-  list(aucs             = all_aucs,
-       surrogacy_scores = surrogacy_scores,
-       summary          = surrogacy_summary)
+  list(surrogacy_scores = all_scores, summary = summary)
 }

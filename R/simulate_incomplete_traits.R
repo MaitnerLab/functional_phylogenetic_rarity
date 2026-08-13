@@ -1,0 +1,88 @@
+# Simulations with INCOMPLETE trait data: does trait-scaling's advantage hold when the tree is
+# scaled from only the MEASURED traits but functional diversity is evaluated on the TRUE (full)
+# trait space? On real data we can only evaluate against measured traits, which understates
+# trait-scaling (its premise, after Owen et al. 2019, is that branch lengths proxy ALL evolved
+# features, measured + unmeasured). Here we know the full trait space, so we can test the fair case.
+#
+# Generative model (as in simulate_metric_surrogacy): pure-birth tree rescaled to n_years; rate
+# heterogeneity as a rate-as-a-trait BM (sigma); n_total BM traits on the rate-scaled tree. The
+# trait tree is scaled from the first n_measured traits only. Surrogacy of max-PD(time) and
+# max-PD(trait, measured) is then evaluated for FRic, occbin (extent) and dendrogram FD
+# (representation), against BOTH the measured-only space and the full space.
+
+library(phytools); library(ape); library(traittree); library(Matrix); library(geometry)
+source("R/reduce_traits_pca.R"); source("R/robust_convhulln.R")
+source("R/greedy_area_pd.R"); source("R/greedy_area_coverage.R"); source("R/greedy_fric_ceiling.R")
+source("R/area_fd_metrics.R"); source("R/get_aucs.R")
+source("R/spatial_endemism.R"); source("R/endemism_surrogacy.R")  # functional_dendrogram, tree_branch_context, endemism_captured_curve
+
+.identity_cbs <- function(species){
+  n <- length(species)
+  list(matrix = Matrix::sparseMatrix(i = seq_len(n), j = seq_len(n), x = 1,
+                                     dims = c(n, n), dimnames = list(species, species)),
+       species = species, cells = species, n_cells = n, n_species = n)
+}
+
+#' One replicate: tree + rate-heterogeneous traits, measured subset, trait tree from measured.
+simulate_incomplete_one <- function(n_tips = 200, n_total = 8, n_measured = 4,
+                                    sigma = 0.05, n_years = 1000, seed = NULL){
+  if(!is.null(seed)) set.seed(seed)
+  tree <- phytools::pbtree(n = n_tips)
+  tree$edge.length <- tree$edge.length * (n_years / mean(diag(ape::vcv.phylo(tree))))
+  node_rates <- ape::rTraitCont(tree, model = "BM", sigma = sigma, root.value = 0.1, ancestor = TRUE)
+  br <- (node_rates[tree$edge[, 1]] + node_rates[tree$edge[, 2]]) / 2
+  tree_rs <- tree; tree_rs$edge.length <- br^2 * tree$edge.length
+  traits <- vapply(seq_len(n_total), function(j) ape::rTraitCont(tree_rs, model = "BM", sigma = 1), numeric(n_tips))
+  rownames(traits) <- tree$tip.label; colnames(traits) <- paste0("t", seq_len(n_total))
+  measured <- traits[, seq_len(n_measured), drop = FALSE]
+  trait_tree <- traittree::scale_branches_multidimensional(
+    tree = tree, traits = data.frame(species = rownames(measured), measured, check.names = FALSE))
+  list(time_tree = tree, trait_tree = trait_tree, traits_full = traits, traits_measured = measured)
+}
+
+#' Surrogacy of fric/occbin/fd_dendro for one eval trait set, given fixed cell orders.
+.eval_surrogacy <- function(cbs, orders, eval_traits, pca_axes = 4, occbin_bins = 4,
+                            pct_iter = seq(0.05, 1, by = 0.05)){
+  species <- cbs$species
+  et <- if(!is.null(pca_axes) && ncol(eval_traits) > pca_axes) reduce_traits_pca(eval_traits, n_axes = pca_axes) else eval_traits
+  et <- et[species, , drop = FALSE]
+
+  # fric + occbin (extent): reuse area_fd_metrics machinery
+  ctx <- make_metric_context(et, metrics = c("fric","occbin"), occbin_bins = occbin_bins)
+  ord <- c(orders, list(
+    max_fric   = greedy_fric_ceiling(et, cbs, max_area_frac = 1)$order,
+    max_occbin = greedy_area_coverage(metric_incidence("occbin", cbs, ctx), max_area_frac = 1)$order))
+  curves <- lapply(ord, function(o) area_metrics_curve(o, cbs, et, ctx, pct_iter))
+
+  # fd_dendro (representation): weighted dendrogram-branch coverage
+  fdend  <- functional_dendrogram(et)
+  fd_ctx <- tree_branch_context(fdend, cbs, weight_by_range = FALSE)
+  ord_fd <- greedy_area_pd(fdend, cbs, max_area_frac = 1)$order
+  fd_auc <- sapply(c(orders, list(max_fd = ord_fd)), function(o){
+    crv <- endemism_captured_curve(o, fd_ctx, pct_iter, cbs$n_cells); .trapz_auc(crv$area_frac, crv$captured_frac) })
+
+  surr <- function(aucs, ceil) c(time  = (aucs[["max_pd_time"]]  - aucs[["random"]]) / (aucs[[ceil]] - aucs[["random"]]),
+                                  trait = (aucs[["max_pd_trait"]] - aucs[["random"]]) / (aucs[[ceil]] - aucs[["random"]]))
+  a_fric   <- vapply(curves, function(cv) .trapz_auc(cv$area_frac, cv$fric),   numeric(1))
+  a_occbin <- vapply(curves, function(cv) .trapz_auc(cv$area_frac, cv$occbin), numeric(1))
+  rbind(
+    data.frame(metric = "fric",      t(surr(as.list(a_fric),   "max_fric"))),
+    data.frame(metric = "occbin",    t(surr(as.list(a_occbin), "max_occbin"))),
+    data.frame(metric = "fd_dendro", t(surr(as.list(fd_auc),   "max_fd")))
+  )
+}
+
+#' One replicate evaluated on BOTH measured-only and the full trait space.
+incomplete_surrogacy_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.05,
+                                     pca_axes = 4, occbin_bins = 4, seed = NULL){
+  sim <- simulate_incomplete_one(n_tips, n_total, n_measured, sigma, seed = seed)
+  cbs <- .identity_cbs(rownames(sim$traits_full))
+  orders <- list(random       = sample(cbs$n_cells),
+                 max_pd_time   = greedy_area_pd(sim$time_tree,  cbs, max_area_frac = 1)$order,
+                 max_pd_trait  = greedy_area_pd(sim$trait_tree, cbs, max_area_frac = 1)$order)
+  meas <- .eval_surrogacy(cbs, orders, sim$traits_measured, pca_axes, occbin_bins); meas$eval <- "measured"
+  full <- .eval_surrogacy(cbs, orders, sim$traits_full,     pca_axes, occbin_bins); full$eval <- "full"
+  out <- rbind(meas, full)
+  out$n_measured <- n_measured; out$n_total <- n_total; out$sigma <- sigma
+  out
+}

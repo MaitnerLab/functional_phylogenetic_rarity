@@ -18,14 +18,17 @@
 #' @param min_axes Minimum number of axes to keep (>= 2 so a convex hull is well defined).
 #' @return A matrix of PCA scores (species x retained axes), rownames preserved, with
 #'   attributes "n_axes" and "variance_explained".
-reduce_traits_pca <- function(traits, variance_retained = 0.70, min_axes = 2){
+reduce_traits_pca <- function(traits, variance_retained = 0.70, min_axes = 2, n_axes = NULL){
 
   # traits are already log-transformed and z-scaled upstream, so center only
   pca <- prcomp(traits, center = TRUE, scale. = FALSE)
 
   cum_var <- cumsum(pca$sdev^2) / sum(pca$sdev^2)
 
-  k <- which(cum_var >= variance_retained)[1]
+  # n_axes (a fixed number of leading axes) takes precedence over variance_retained. The FD
+  # literature favours 3-5 dimensions (Maire et al. 2015; Mammola & Cardoso 2020), so the
+  # area/species FD runs pass n_axes = 4.
+  k <- if(!is.null(n_axes)) n_axes else which(cum_var >= variance_retained)[1]
   k <- max(k, min_axes)
   k <- min(k, ncol(pca$x))
 

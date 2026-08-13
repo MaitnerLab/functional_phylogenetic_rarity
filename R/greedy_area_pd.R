@@ -31,12 +31,18 @@
 
 library(ape)
 
+#' @param weight_by_range If TRUE, weight each branch by 1/(number of cells it occurs in) as well
+#'   as its length, i.e. use L_b / R_b instead of L_b. The greedy then maximises PHYLOGENETIC
+#'   ENDEMISM (Rosauer et al. 2009) rather than PD, and on a trait dendrogram it maximises
+#'   FUNCTIONAL ENDEMISM (Skeels & Yaxley 2023). Ranges R_b are computed internally after the
+#'   tree is aligned to cbs, so the weights stay aligned to the (possibly re-indexed) edges.
 greedy_area_pd <- function(tree,
                            cbs,
                            locked_cells = NULL,
                            max_area_frac = 1,
                            target_pd_frac = NULL,
                            fill_remaining = TRUE,
+                           weight_by_range = FALSE,
                            verbose = FALSE){
 
   # --- align tree to the cbs species ---------------------------------------
@@ -76,6 +82,15 @@ greedy_area_pd <- function(tree,
     sort(unique(unlist(tip_edges[tip_of_species[sp_idx]], use.names = FALSE)))
   })
 
+  # endemism weighting: divide each branch length by its range R_b (number of cells the branch
+  # occurs in). L_b/R_b turns the "max PD" greedy into a "max phylogenetic/functional endemism"
+  # greedy. Branches in no cell keep R_b = 1 (harmless; they add zero anyway).
+  if(weight_by_range){
+    R <- tabulate(unlist(cell_edges, use.names = FALSE), nbins = n_edge)
+    R[R == 0L] <- 1L
+    edge_len <- edge_len / R
+  }
+
   total_pd <- sum(edge_len)
 
   # --- greedy accumulation --------------------------------------------------
@@ -97,34 +112,52 @@ greedy_area_pd <- function(tree,
   }
   baseline_pd <- if(n_locked > 0) sum(edge_len[covered]) else 0
 
-  remaining <- setdiff(seq_len(cbs$n_cells), order)
+  # LAZY (Minoux) greedy: marginal PD is submodular, so a cell's gain only decreases as more
+  # cells are selected. Cache each cell's last-computed gain (an upper bound on its current
+  # gain) and only recompute it when it rises to the top of the queue. Exact, but avoids the
+  # O(n_cells) recompute every step (the naive full scan is ~0.15 s/step at 16k cells).
+  selected  <- logical(cbs$n_cells); selected[order] <- TRUE
+  cached    <- vapply(seq_len(cbs$n_cells), marginal_pd, numeric(1)) # one full pass to seed
+  cached[selected] <- -Inf
+  last_eval <- integer(cbs$n_cells) # version at which cached[c] was computed
+  version   <- 0L
+  cur_pd    <- sum(edge_len[covered])
 
   repeat {
-    if(length(order) >= max_cells || length(remaining) == 0) break
-    if(!is.null(target_pd_frac) && sum(edge_len[covered]) / total_pd >= target_pd_frac) break
+    if(length(order) >= max_cells) break
+    if(!is.null(target_pd_frac) && cur_pd / total_pd >= target_pd_frac) break
 
-    gains <- vapply(remaining, marginal_pd, numeric(1))
-    best  <- which.max(gains)
+    # pop the best cell, refreshing stale cached gains until the top is current
+    repeat {
+      c_star <- which.max(cached)
+      if(cached[c_star] <= 0) break                 # nothing left that adds PD
+      if(last_eval[c_star] == version) break         # top is fresh -> it is the true best
+      cached[c_star] <- marginal_pd(c_star)          # stale -> recompute and re-queue
+      last_eval[c_star] <- version
+    }
 
-    if(gains[best] <= 0){
-      # PD saturated: no cell adds new branch length
+    if(cached[c_star] <= 0){                          # PD saturated (all branches covered)
       if(fill_remaining){
-        take <- remaining[seq_len(min(length(remaining), max_cells - length(order)))]
+        rem  <- which(!selected)
+        take <- rem[seq_len(min(length(rem), max_cells - length(order)))]
+        selected[take] <- TRUE
         order  <- c(order, take)
-        pd_cum <- c(pd_cum, rep(sum(edge_len[covered]), length(take)))
+        pd_cum <- c(pd_cum, rep(cur_pd, length(take)))
       }
       break
     }
 
-    c_star <- remaining[best]
+    gain <- cached[c_star]                            # exact (fresh) marginal gain
     covered[cell_edges[[c_star]]] <- TRUE
-    order  <- c(order, c_star)
-    pd_cum <- c(pd_cum, sum(edge_len[covered]))
-    remaining <- remaining[-best]
+    selected[c_star] <- TRUE
+    cached[c_star]   <- -Inf
+    cur_pd  <- cur_pd + gain
+    version <- version + 1L
+    order   <- c(order, c_star)
+    pd_cum  <- c(pd_cum, cur_pd)
 
     if(verbose && length(order) %% 25 == 0){
-      message("selected ", length(order), " cells; PD ",
-              round(100 * sum(edge_len[covered]) / total_pd, 1), "%")
+      message("selected ", length(order), " cells; PD ", round(100 * cur_pd / total_pd, 1), "%")
     }
   }
 
