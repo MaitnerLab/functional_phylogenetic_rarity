@@ -1,6 +1,16 @@
-"Model","fd time","fd trait","fu time","fu trait"
-"BM (variable rate)",0.103,0.744,0.454,0.902
-"OU",0.107,0.577,0.402,0.732
-"Early burst",0.241,0.444,0.775,0.816
-"Lognormal",0.131,0.712,0.509,0.897
-"Brownie (two-rate)",0.172,0.456,0.719,0.804
+"Model","Metric","Surrogacy time","Surrogacy trait","Surrogacy direct FD","Trait best pct","Direct FD best pct"
+"Brownian motion","FRic",0.121,0.389,0.433,"34%","62%"
+"Brownian motion","Occupied bins",0.263,0.359,-0.089,"63%","5%"
+"Brownian motion","Dendrogram FD",0.57,0.669,0.573,"46%","32%"
+"Ornstein-Uhlenbeck","FRic",-0.005,0.273,0.382,"33%","64%"
+"Ornstein-Uhlenbeck","Occupied bins",0.15,0.271,-0.089,"71%","7%"
+"Ornstein-Uhlenbeck","Dendrogram FD",0.41,0.551,0.442,"62%","27%"
+"Early burst","FRic",0.236,0.456,0.424,"38%","56%"
+"Early burst","Occupied bins",0.339,0.414,-0.104,"60%","4%"
+"Early burst","Dendrogram FD",0.676,0.739,0.665,"40%","33%"
+"Two-rate","FRic",0.093,0.574,0.541,"44%","56%"
+"Two-rate","Occupied bins",0.199,0.524,0.121,"91%","7%"
+"Two-rate","Dendrogram FD",0.424,0.76,0.704,"65%","35%"
+"Rate-as-a-trait BM","FRic",0.076,0.684,0.634,"44%","56%"
+"Rate-as-a-trait BM","Occupied bins",0.152,0.632,0.238,"91%","4%"
+"Rate-as-a-trait BM","Dendrogram FD",0.322,0.819,0.782,"57%","40%"
