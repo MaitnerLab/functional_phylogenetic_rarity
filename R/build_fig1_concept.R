@@ -3,6 +3,7 @@
 # Branch length in the trait-scaled tree = |trait difference| between the two nodes it connects,
 # so a large colour change across a branch becomes a long branch on the right.
 suppressMessages(library(ape))
+source("R/palette.R")
 
 topo <- "((A:2,B:2):2,(C:2,D:2):2);"                 # fixed ultrametric topology
 tr   <- read.tree(text=topo)

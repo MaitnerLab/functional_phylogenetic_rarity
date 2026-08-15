@@ -16,6 +16,7 @@
 # imputed traits, NO occurrence/spatial filter, for both trait sets and both taxa. Non-spatial
 # comparisons use every species regardless of range-data availability.
 suppressMessages({library(dplyr); library(tidyr); library(ggplot2); library(patchwork); library(readr)})
+source("R/palette.R")
 
 # ---------- load both trait sets into one long frame with a trait_set column ----------
 full_d <- read.csv("tables/full_edfu.csv")
@@ -50,7 +51,7 @@ panel_fu <- function(d, tag=NULL){
     geom_smooth(method="lm", se=FALSE, linewidth=0.9)+
     geom_text(data=ann, aes(x=-Inf, y=y, label=lab), hjust=-0.05, size=3.5, show.legend=FALSE)+
     facet_wrap(~taxon, scales="free_y")+
-    scale_colour_manual(values=c("Trait-scaled"="#1f78b4","Time-scaled"="#6a3d9a"))+
+    scale_colour_manual(values=pal_named("Time-scaled","Trait-scaled", fd_lab=NULL))+
     labs(x="Evolutionary distinctiveness (standardized)", y="Functional uniqueness", colour=NULL, tag=tag)+
     theme_bw(base_size=11)+ theme(legend.position="bottom")
 }

@@ -25,19 +25,40 @@ source("R/spatial_endemism.R"); source("R/endemism_surrogacy.R")  # functional_d
 
 #' One replicate: tree + rate-heterogeneous traits, measured subset, trait tree from measured.
 simulate_incomplete_one <- function(n_tips = 200, n_total = 8, n_measured = 4,
-                                    sigma = 0.05, n_years = 1000, seed = NULL){
+                                    sigma = 0.05, n_years = 1000, seed = NULL,
+                                    rate_model = c("lognormal", "bm_rate_trait")){
+  rate_model <- match.arg(rate_model)
   if(!is.null(seed)) set.seed(seed)
   tree <- phytools::pbtree(n = n_tips)
   tree$edge.length <- tree$edge.length * (n_years / mean(diag(ape::vcv.phylo(tree))))
-  node_rates <- ape::rTraitCont(tree, model = "BM", sigma = sigma, root.value = 0.1, ancestor = TRUE)
-  br <- (node_rates[tree$edge[, 1]] + node_rates[tree$edge[, 2]]) / 2
-  tree_rs <- tree; tree_rs$edge.length <- br^2 * tree$edge.length
+  # Per-branch rate multipliers r_b; ALL traits on a branch share this rate (the mechanism by which
+  # measured traits inform unmeasured ones). Default is an uncorrelated lognormal relaxed clock
+  # (sigma = SD of log-rate, mean-1 scaling), the standard divergence-dating rate model: rate
+  # heterogeneity is then in portable units and can reach realistic magnitudes. The legacy
+  # "bm_rate_trait" model (rate = squared rate-as-a-trait BM) is kept for reference.
+  if(rate_model == "lognormal"){
+    r_b <- if(sigma <= 0) rep(1, nrow(tree$edge))
+           else stats::rlnorm(nrow(tree$edge), meanlog = -sigma^2 / 2, sdlog = sigma)
+  } else {
+    node_rates <- ape::rTraitCont(tree, model = "BM", sigma = sigma, root.value = 0.1, ancestor = TRUE)
+    r_b <- ((node_rates[tree$edge[, 1]] + node_rates[tree$edge[, 2]]) / 2)^2
+  }
+  r_b <- pmax(r_b, .Machine$double.eps)
+  tree_rs <- tree; tree_rs$edge.length <- r_b * tree$edge.length
+  # Realized among-branch rate heterogeneity, length-weighted by time-branch length (matches the
+  # real-data estimator and is robust to very short branches). rate_cv (CV of rates) is the figure's
+  # x-axis; rate_sd (SD of log-rate) is stored in case a reviewer prefers the relaxed-clock parameter.
+  w  <- tree$edge.length; wm <- sum(w * r_b) / sum(w)
+  rate_cv <- sqrt(sum(w * (r_b - wm)^2) / sum(w)) / wm
+  lr <- log(r_b); lwm <- sum(w * lr) / sum(w)
+  rate_sd <- sqrt(sum(w * (lr - lwm)^2) / sum(w))
   traits <- vapply(seq_len(n_total), function(j) ape::rTraitCont(tree_rs, model = "BM", sigma = 1), numeric(n_tips))
   rownames(traits) <- tree$tip.label; colnames(traits) <- paste0("t", seq_len(n_total))
   measured <- traits[, seq_len(n_measured), drop = FALSE]
   trait_tree <- traittree::scale_branches_multidimensional(
     tree = tree, traits = data.frame(species = rownames(measured), measured, check.names = FALSE))
-  list(time_tree = tree, trait_tree = trait_tree, traits_full = traits, traits_measured = measured)
+  list(time_tree = tree, trait_tree = trait_tree, traits_full = traits, traits_measured = measured,
+       rate_cv = rate_cv, rate_sd = rate_sd)
 }
 
 #' Surrogacy of fric/occbin/fd_dendro for one eval trait set, given fixed cell orders.

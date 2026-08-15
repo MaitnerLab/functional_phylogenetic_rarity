@@ -3,6 +3,7 @@
 #  b: functional uniqueness vs evolutionary distinctiveness, time- vs trait-scaled
 #     (trait-scaled ED tracks functional uniqueness far better)
 suppressMessages({library(dplyr); library(tidyr); library(ggplot2); library(patchwork)})
+source("R/palette.R")
 
 read_nov <- function(path, taxon){
   read.csv(path) %>% transmute(taxon=taxon, species,
@@ -39,7 +40,7 @@ p_b <- ggplot(dl, aes(ed_z, fu, colour=tree))+
   geom_smooth(method="lm", se=FALSE, linewidth=0.8)+
   geom_text(data=ann_b, aes(x=-Inf, y=y, label=lab), hjust=-0.05, size=3.4, show.legend=FALSE)+
   facet_wrap(~taxon, scales="free_y")+
-  scale_colour_manual(values=c("Trait-scaled"="#1f78b4","Time-scaled"="#6a3d9a"))+
+  scale_colour_manual(values=pal_named("Time-scaled","Trait-scaled", fd_lab=NULL))+
   labs(x="Evolutionary distinctiveness (standardized)",
        y="Functional uniqueness", colour=NULL, tag="b")+
   theme_bw(base_size=11)+ theme(legend.position="bottom")

@@ -1,6 +1,7 @@
 # Build Fig 3 (surrogacy): FD accumulation curves + surrogacy scores, birds + mammals.
 # Reads the per-taxon x trait-set curve parquets and surrogacy_output.RDS under surrogacy/.
 suppressMessages({library(arrow); library(dplyr); library(tidyr); library(ggplot2); library(patchwork)})
+source("R/palette.R")
 
 sets <- expand.grid(taxon=c("mammals","birds"), traitset=c("shared","unique"),
                     stringsAsFactors=FALSE)
@@ -25,8 +26,8 @@ for(i in seq_len(nrow(sets))){
   acc <- bind_rows(acc, d)
 }
 acc$curve <- factor(acc$curve, levels=unname(curves))
-pal <- c("Random"="grey65","Maximum FD"="black",
-         "Max PD (time-scaled)"="#6a3d9a","Max PD (trait-scaled)"="#1f78b4")
+pal <- c(pal_named("Max PD (time-scaled)", "Max PD (trait-scaled)", fd_lab = NULL, random_lab = "Random"),
+         "Maximum FD" = "black")
 lty <- c("Random"="dashed","Maximum FD"="solid",
          "Max PD (time-scaled)"="solid","Max PD (trait-scaled)"="solid")
 
@@ -57,7 +58,7 @@ p_b <- ggplot(sl, aes(mean, panel, color=tree))+
   geom_errorbarh(aes(xmin=pmax(mean-sd,-0.6), xmax=pmin(mean+sd,1.05)), height=0.18,
                  position=position_dodge(width=0.5))+
   geom_point(size=2.6, position=position_dodge(width=0.5))+
-  scale_color_manual(values=c("Trait-scaled"="#1f78b4","Time-scaled"="#6a3d9a"))+
+  scale_color_manual(values=pal_named("Time-scaled","Trait-scaled", fd_lab=NULL))+
   labs(x="Surrogacy for functional diversity\n(1 = as good as maximizing FD directly, 0 = random)",
        y=NULL, color=NULL, tag="b")+
   theme_bw(base_size=11)+ theme(legend.position="bottom")

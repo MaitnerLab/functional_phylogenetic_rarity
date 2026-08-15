@@ -3,6 +3,7 @@
 #   shared  -> computed fresh from the shared trait-scaled trees (full species set, few reps)
 suppressMessages({library(ape); library(caper); library(funrar); library(dplyr); library(tidyr);
                   library(tibble); library(readr); library(tools); library(ggplot2); library(patchwork)})
+source("R/palette.R")
 
 # ---- per-species ED / FU for a taxon x trait set (full species set, no occurrence filter) ----
 compute_edfu <- function(taxon, traitset, nrep){
@@ -51,7 +52,7 @@ plot_fig5 <- function(d, out, subtitle){
     geom_point(alpha=0.08, size=0.4)+ geom_smooth(method="lm", se=FALSE, linewidth=0.8)+
     geom_text(data=ann_b, aes(x=-Inf,y=y,label=lab), hjust=-0.05, size=3.4, show.legend=FALSE)+
     facet_wrap(~taxon, scales="free_y")+
-    scale_colour_manual(values=c("Trait-scaled"="#1f78b4","Time-scaled"="#6a3d9a"))+
+    scale_colour_manual(values=pal_named("Time-scaled","Trait-scaled", fd_lab=NULL))+
     labs(x="Evolutionary distinctiveness (standardized)", y="Functional uniqueness", colour=NULL, tag="b")+
     theme_bw(base_size=11)+ theme(legend.position="bottom")
   fig <- p_a / p_b + plot_layout(heights=c(1,1.1)) + plot_annotation(subtitle=subtitle)
