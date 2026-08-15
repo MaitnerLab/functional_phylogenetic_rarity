@@ -1,6 +1,7 @@
 # Build all Supplementary Tables (S1-S10) from committed result CSVs. Writes one tidy, presentation-
 # ready CSV per table to tables/si_tables/ . Every input traces to a committed analysis script:
-#   S1 <- 11 ; S2,S5 <- 12 ; S4 <- 13 ; S3 <- 14 ; S8 <- 15 ; S6,S7 <- 16 ; S10 <- 17 ; S9 <- Fig 2 sim.
+#   S1 <- 11 ; S2,S5 <- 12 ; S4 <- 13 ; S3 <- 14 ; S6,S7 <- 16 ; S10 <- 17 ;
+#   S8 <- three-way sim (15c/15d adapt, Fig 2 companion) ; S9 <- three-way model sim (15f, Fig S1 companion).
 # Re-running this script reproduces every table; missing inputs are skipped with a warning.
 
 options(stringsAsFactors = FALSE)
@@ -63,31 +64,50 @@ if(!is.null(d)) wr(data.frame(Linkage = d$linkage, `Surrogacy time` = rnd(d$surr
   `Surrogacy trait` = rnd(d$surrogacy_trait), `Surrogacy richness` = rnd(d$surrogacy_richness),
   check.names = FALSE), "Table_S7_dendro_linkage.csv")
 
-# S8 incomplete-traits sim (full-space eval, mean over n_measured)
-d <- rd("tables/sim_incomplete_traits_summary.csv")
-if(!is.null(d)){
-  d <- d[d$eval == "full", ]
-  a <- aggregate(cbind(time, trait, pct_trait_win) ~ metric + sigma, data = d, FUN = mean)
-  a <- a[order(a$metric, a$sigma), ]
-  wr(data.frame(Metric = a$metric, Sigma = a$sigma, `Surrogacy time` = rnd(a$time),
-    `Surrogacy trait` = rnd(a$trait), `Trait gt time pct` = pctc(a$pct_trait_win), check.names = FALSE),
-    "Table_S8_incomplete_traits_sim.csv")
+# Surrogacy of each tool in the three-way sim, matching Fig 2 / Fig S1: fraction of the full-space
+# accumulation captured relative to random (0) and the full-trait greedy ceiling (1), clipped to [-1,2].
+.three_way_surrogacy <- function(d){
+  clip <- function(x, lo = -1, hi = 2) pmin(pmax(x, lo), hi)
+  den  <- d$auc_ceil - d$auc_random
+  d <- d[is.finite(den) & den > 0, ]; den <- d$auc_ceil - d$auc_random
+  d$s_time  <- clip((d$auc_time  - d$auc_random) / den)
+  d$s_trait <- clip((d$auc_trait - d$auc_random) / den)
+  d$s_fd    <- clip((d$auc_fd    - d$auc_random) / den)
+  best <- max.col(as.matrix(d[, c("s_time","s_trait","s_fd")]), ties.method = "first")  # 1 time, 2 trait, 3 fd
+  d$trait_best <- best == 2; d$fd_best <- best == 3; d$trait_gt_time <- d$s_trait > d$s_time
+  d$metric <- factor(c(fric = "FRic", occbin = "Occupied bins", fd_dendro = "Dendrogram FD")[d$metric],
+                     levels = c("FRic","Occupied bins","Dendrogram FD"))
+  d
 }
 
-# S9 alternative-model sim (ED, full trait coverage, mean over rate params)
-d <- rd("tables/model_comparison_summary.csv")
+# S8 three-way simulation surrogacy vs rate heterogeneity (Fig 2 companion; Brownian trait model, adaptive sample)
+d <- rd("tables/sim_three_way_random_adapt.csv")
 if(!is.null(d)){
-  d <- d[d$metric == "ED" & d$target %in% c("fd_all", "fu_all"), ]
-  d$nt <- as.numeric(d$n_traits_measured)
-  d <- do.call(rbind, lapply(split(d, d$model), function(g) g[g$nt == max(g$nt), ]))
-  a <- aggregate(cor ~ model + target + scale, data = d, FUN = mean)
-  gv <- function(m, tg, sc){ v <- a$cor[a$model == m & a$target == tg & a$scale == sc]; if(length(v)) rnd(v[1]) else NA }
-  labm <- c(BMvar = "BM (variable rate)", OU = "OU", EB = "Early burst", lognormal = "Lognormal", Brownie = "Brownie (two-rate)")
-  ms <- intersect(c("BMvar","OU","EB","lognormal","Brownie"), unique(a$model))
-  wr(data.frame(Model = labm[ms],
-    `fd time` = sapply(ms, gv, "fd_all", "time-scaled"), `fd trait` = sapply(ms, gv, "fd_all", "trait-scaled"),
-    `fu time` = sapply(ms, gv, "fu_all", "time-scaled"), `fu trait` = sapply(ms, gv, "fu_all", "trait-scaled"),
-    check.names = FALSE, row.names = NULL), "Table_S9_altmodel_sim.csv")
+  d <- .three_way_surrogacy(d)
+  labb <- c("< 0.25 (near-clock)", "0.25 to 1", "1 to 3", "> 3")
+  d$bin <- factor(labb[findInterval(d$rate_cv, c(0.25, 1, 3)) + 1], levels = labb)
+  a <- aggregate(cbind(s_time, s_trait, s_fd, trait_best, fd_best, trait_gt_time) ~ metric + bin, data = d, FUN = mean)
+  n <- aggregate(s_time ~ metric + bin, data = d, FUN = length); names(n)[3] <- "n"
+  a <- merge(a, n, by = c("metric","bin")); a <- a[order(a$metric, a$bin), ]
+  wr(data.frame(Metric = a$metric, `Rate CV` = as.character(a$bin), n = a$n,
+    `Surrogacy time` = rnd(a$s_time), `Surrogacy trait` = rnd(a$s_trait), `Surrogacy direct FD` = rnd(a$s_fd),
+    `Trait best pct` = pctc(100 * a$trait_best), `Direct FD best pct` = pctc(100 * a$fd_best),
+    `Trait gt time pct` = pctc(100 * a$trait_gt_time), check.names = FALSE), "Table_S8_sim_surrogacy_by_rate.csv")
+}
+if(file.exists("tables/si_tables/Table_S8_incomplete_traits_sim.csv"))
+  file.remove("tables/si_tables/Table_S8_incomplete_traits_sim.csv")   # superseded by the new three-way sim
+
+# S9 three-way simulation under alternative trait-evolution models (Fig S1 companion; pooled over the sampled plane)
+d <- rd("tables/sim_three_way_models_raw.csv")
+if(!is.null(d)){
+  d <- .three_way_surrogacy(d)
+  d$model <- factor(d$model, levels = c("Brownian motion","Ornstein-Uhlenbeck","Early burst","Two-rate","Rate-as-a-trait BM"))
+  a <- aggregate(cbind(s_time, s_trait, s_fd, trait_best, fd_best) ~ model + metric, data = d, FUN = mean)
+  a <- a[order(a$model, a$metric), ]
+  wr(data.frame(Model = a$model, Metric = a$metric,
+    `Surrogacy time` = rnd(a$s_time), `Surrogacy trait` = rnd(a$s_trait), `Surrogacy direct FD` = rnd(a$s_fd),
+    `Trait best pct` = pctc(100 * a$trait_best), `Direct FD best pct` = pctc(100 * a$fd_best),
+    check.names = FALSE), "Table_S9_altmodel_sim.csv")
 }
 
 # S10 molecular benchmark
