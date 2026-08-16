@@ -1,7 +1,8 @@
 # Build all Supplementary Tables (S1-S10) from committed result CSVs. Writes one tidy, presentation-
 # ready CSV per table to tables/si_tables/ . Every input traces to a committed analysis script:
 #   S1 <- 11 ; S2,S5 <- 12 ; S4 <- 13 ; S3 <- 14 ; S6,S7 <- 16 ; S10 <- 17 ;
-#   S8 <- three-way sim (15c/15d adapt, Fig 2 companion) ; S9 <- three-way model sim (15f, Fig S1 companion).
+#   S8 <- three-way sim (15c/15d adapt, Fig 2 companion) ; S9 <- three-way model sim (15f, Fig S1 companion) ;
+#   S11 <- 19 (latitudinal-gradient slopes).
 # Re-running this script reproduces every table; missing inputs are skipped with a warning.
 
 options(stringsAsFactors = FALSE)
@@ -115,5 +116,15 @@ d <- rd("tables/molecular_benchmark_summary.csv")
 if(!is.null(d)) wr(data.frame(`Trait set` = d$trait_set, `Species subset` = d$subset,
   `ED time` = rnd(d$ed_time, 2), `ED molecular` = rnd(d$ed_molecular, 2), `ED trait` = rnd(d$ed_trait, 2),
   check.names = FALSE), "Table_S10_molecular_benchmark.csv")
+
+# S11 latitudinal-gradient slopes (PD and PDI vs distance from equator), time vs trait, both trait sets
+d <- rd("tables/latitude_gradient_slopes.csv")
+if(!is.null(d)){
+  d <- d[order(d$taxon, d$trait_set), ]
+  wr(data.frame(Taxon = d$taxon, `Trait set` = d$trait_set,
+    `PD slope time` = rnd(d$PD_time), `PD slope trait` = rnd(d$PD_trait),
+    `PDI slope time` = rnd(d$PDI_time), `PDI slope trait` = rnd(d$PDI_trait),
+    check.names = FALSE), "Table_S11_latitude_slopes.csv")
+}
 
 cat("Wrote:", paste(list.files("tables/si_tables"), collapse = ", "), "\n")
