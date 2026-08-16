@@ -23,8 +23,9 @@ source("R/simulate_incomplete_traits.R")   # simulate_incomplete_one, .identity_
 
 three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.05,
                           pca_axes = 4, occbin_bins = 4, pct_iter = seq(0.05, 1, by = 0.05), seed = NULL,
-                          rate_model = "lognormal"){
-  sim <- simulate_incomplete_one(n_tips, n_total, n_measured, sigma, seed = seed, rate_model = rate_model)
+                          rate_model = "lognormal", trait_model = "BM"){
+  sim <- simulate_incomplete_one(n_tips, n_total, n_measured, sigma, seed = seed,
+                                 rate_model = rate_model, trait_model = trait_model)
   cbs <- .identity_cbs(rownames(sim$traits_full)); species <- cbs$species
 
   # full-trait functional space = the evaluation target

@@ -58,7 +58,7 @@ p <- ggplot(G, aes(rate_cv, frac_measured)) +
   scale_fill_manual(values = tool_cols, name = "Preferred tool", drop = FALSE) +
   scale_x_continuous(expand = c(0, 0)) +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1), expand = c(0, 0)) +
-  labs(x = "Rate heterogeneity (CV of among-branch rates)", y = "Functional traits measured") +
+  labs(x = "Trait-evolution rate heterogeneity (CV among branches)", y = "Functional traits measured") +
   theme_bw(base_size = 11) +
   theme(legend.position = "bottom", panel.grid = element_blank(),
         strip.background = element_rect(fill = "grey92"), strip.text = element_text(face = "bold", size = 9.5))

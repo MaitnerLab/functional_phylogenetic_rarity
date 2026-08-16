@@ -3,7 +3,8 @@
 # yet leaves most interior species functionally unrepresented. Two panels over the same point cloud.
 
 library(ggplot2); library(patchwork)
-source("R/palette.R")
+# Colourful schematic, but deliberately NOT the shared method palette: this illustrates hull vertices
+# vs interior species (red = extremes, blue = hull), which are NOT the time/trait/functional methods.
 
 set.seed(7)
 n <- 230
@@ -28,17 +29,18 @@ circ <- do.call(rbind, lapply(seq_len(nrow(vx)), function(i){
 base <- theme_void(base_size = 11) + theme(plot.title = element_text(size = 11, hjust = 0.5),
         plot.margin = margin(6,6,6,6), panel.border = element_rect(colour="grey70", fill=NA))
 
+HULL_COL <- "#2166AC"; VERT_COL <- "#D7301F"   # blue hull, red extreme (vertex) species
 pA <- ggplot() +
-  geom_polygon(data = hull, aes(x, y), fill = PAL[["time"]], alpha = 0.12, colour = PAL[["time"]]) +
-  geom_point(data = subset(pts, !vertex), aes(x, y), colour = "grey55", size = 1.6) +
-  geom_point(data = subset(pts,  vertex), aes(x, y), colour = PAL[["trait"]], size = 3) +
+  geom_polygon(data = hull, aes(x, y), fill = HULL_COL, alpha = 0.12, colour = HULL_COL) +
+  geom_point(data = subset(pts, !vertex), aes(x, y), colour = "grey60", size = 1.6) +
+  geom_point(data = subset(pts,  vertex), aes(x, y), colour = VERT_COL, size = 3) +
   ggtitle("Protect the trait-space extremes\n(convex-hull FRic = 100%)") + base
 
 pB <- ggplot() +
-  geom_polygon(data = circ, aes(x, y, group = id), fill = PAL[["trait"]], alpha = 0.08, colour = NA) +
-  geom_point(data = subset(pts, !represented), aes(x, y), colour = "grey55", size = 1.6) +
-  geom_point(data = subset(pts,  represented & !vertex), aes(x, y), colour = PAL[["trait"]], size = 1.6) +
-  geom_point(data = subset(pts,  vertex), aes(x, y), colour = PAL[["trait"]], size = 3) +
+  geom_polygon(data = circ, aes(x, y, group = id), fill = VERT_COL, alpha = 0.08, colour = NA) +
+  geom_point(data = subset(pts, !represented), aes(x, y), colour = "grey60", size = 1.6) +
+  geom_point(data = subset(pts,  represented & !vertex), aes(x, y), colour = VERT_COL, size = 1.6) +
+  geom_point(data = subset(pts,  vertex), aes(x, y), colour = VERT_COL, size = 3) +
   ggtitle(sprintf("...but only %d%% of species have a\nprotected functional counterpart", pct_repr)) + base
 
 p <- pA + pB

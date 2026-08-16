@@ -26,8 +26,10 @@ source("R/spatial_endemism.R"); source("R/endemism_surrogacy.R")  # functional_d
 #' One replicate: tree + rate-heterogeneous traits, measured subset, trait tree from measured.
 simulate_incomplete_one <- function(n_tips = 200, n_total = 8, n_measured = 4,
                                     sigma = 0.05, n_years = 1000, seed = NULL,
-                                    rate_model = c("lognormal", "bm_rate_trait")){
+                                    rate_model = c("lognormal", "bm_rate_trait"),
+                                    trait_model = c("BM", "OU", "EB", "two_rate")){
   rate_model <- match.arg(rate_model)
+  trait_model <- match.arg(trait_model)
   if(!is.null(seed)) set.seed(seed)
   tree <- phytools::pbtree(n = n_tips)
   tree$edge.length <- tree$edge.length * (n_years / mean(diag(ape::vcv.phylo(tree))))
@@ -52,7 +54,33 @@ simulate_incomplete_one <- function(n_tips = 200, n_total = 8, n_measured = 4,
   rate_cv <- sqrt(sum(w * (r_b - wm)^2) / sum(w)) / wm
   lr <- log(r_b); lwm <- sum(w * lr) / sum(w)
   rate_sd <- sqrt(sum(w * (lr - lwm)^2) / sum(w))
-  traits <- vapply(seq_len(n_total), function(j) ape::rTraitCont(tree_rs, model = "BM", sigma = 1), numeric(n_tips))
+  # Trait evolution model on the rate-scaled tree (tree_rs). BM: Brownian motion (main Fig 2). OU: pull
+  # toward an optimum. EB: rate declines through (original) time. two_rate: one clade evolves faster.
+  # OU/EB/two_rate are layered on the same rate backbone so the rate-CV axis stays comparable across
+  # models (this figure asks whether the phase diagram is robust to the trait-evolution process).
+  tt <- tree_rs
+  if(trait_model == "EB"){
+    dep  <- ape::node.depth.edgelength(tree)                 # time from root (original dated tree)
+    tmid <- (dep[tree$edge[, 1]] + dep[tree$edge[, 2]]) / 2
+    eb_a <- log(0.1) / max(dep)                              # rate at tips = 0.1x rate at root
+    tt$edge.length <- tt$edge.length * exp(eb_a * tmid)
+  } else if(trait_model == "two_rate"){
+    csize <- ape::node.depth(tree)                           # tips descending from each node
+    internal <- (n_tips + 1):(n_tips + tree$Nnode)
+    focal <- internal[which.min(abs(csize[internal] - n_tips / 3))]
+    kids <- split(tree$edge[, 2], tree$edge[, 1]); keep <- focal; st <- focal
+    while(length(st)){ cur <- st[1]; st <- st[-1]
+      ch <- kids[[as.character(cur)]]; if(!is.null(ch)){ keep <- c(keep, ch); st <- c(st, ch) } }
+    inclade <- tree$edge[, 2] %in% keep
+    tt$edge.length[inclade] <- tt$edge.length[inclade] * 4   # focal clade evolves 4x faster
+  }
+  if(trait_model == "OU"){
+    alpha <- 1.5 / max(ape::node.depth.edgelength(tt))       # ~2 phylogenetic half-lives over tree height
+    traits <- vapply(seq_len(n_total), function(j)
+      ape::rTraitCont(tt, model = "OU", sigma = 1, alpha = alpha, theta = 0, root.value = 0), numeric(n_tips))
+  } else {
+    traits <- vapply(seq_len(n_total), function(j) ape::rTraitCont(tt, model = "BM", sigma = 1), numeric(n_tips))
+  }
   rownames(traits) <- tree$tip.label; colnames(traits) <- paste0("t", seq_len(n_total))
   measured <- traits[, seq_len(n_measured), drop = FALSE]
   trait_tree <- traittree::scale_branches_multidimensional(
