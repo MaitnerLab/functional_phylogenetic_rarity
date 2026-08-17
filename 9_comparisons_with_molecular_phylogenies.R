@@ -10,6 +10,9 @@ library(tidyverse)
 if(!file.exists("novelty_data/output/molecular_v_time_v_traits/mammal_novelty_comparisons.RDS")){
 
 
+# Source: Upham, Esselstyn & Jetz (2019, PLOS Biology) DNA-only mammal phylogeny (VertLife), 4099
+# species with genetic data, branch lengths in molecular substitutions (non-ultrametric). Same study
+# as the completed/node-dated trees (5911 sp) that back the time-scaled trees below (rtrees mammal backbone).
 mammal_tree_molecular <- read.tree("phylogenies/mammal_molecular_tree.newick")
 mammal_tree_time <- readRDS("phylogenies/mammal_trees.rds")
 mammal_tree_shared_traits_folder <- "phylogenies/output/shared_traits/mammals/"
