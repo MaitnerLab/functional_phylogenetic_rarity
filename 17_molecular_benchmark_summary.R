@@ -10,6 +10,9 @@ library(ape); library(caper); library(funrar); library(dplyr); library(tidyr); l
 
 n_reps <- 20   # replicate trait/tree reconstructions to pool over (full analysis: 100)
 
+# Source: Upham, Esselstyn & Jetz (2019, PLOS Biology) DNA-only mammal phylogeny (VertLife), 4099
+# species with genetic data, branch lengths in molecular substitutions (non-ultrametric). Same study
+# as the completed/node-dated trees (5911 sp) used for the time-scaled analysis (via rtrees backbone).
 mol <- read.tree("phylogenies/mammal_molecular_tree.newick")
 mol$tip.label <- vapply(strsplit(mol$tip.label, "_"),
                         function(x) paste(x[1:2], collapse = "_"), character(1))
