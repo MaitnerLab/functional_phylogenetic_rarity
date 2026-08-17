@@ -27,12 +27,54 @@ source("R/spatial_endemism.R"); source("R/endemism_surrogacy.R")  # functional_d
 simulate_incomplete_one <- function(n_tips = 200, n_total = 8, n_measured = 4,
                                     sigma = 0.05, n_years = 1000, seed = NULL,
                                     rate_model = c("lognormal", "bm_rate_trait"),
-                                    trait_model = c("BM", "OU", "EB", "two_rate")){
+                                    trait_model = c("BM", "OU", "EB", "two_rate"),
+                                    among_trait_rho = 1,
+                                    tree_gen = c("yule", "birth_death", "high_turnover", "coalescent")){
   rate_model <- match.arg(rate_model)
   trait_model <- match.arg(trait_model)
+  tree_gen <- match.arg(tree_gen)
   if(!is.null(seed)) set.seed(seed)
-  tree <- phytools::pbtree(n = n_tips)
+  # Phylogeny-generating model (Supplementary Fig. for tree-model robustness). All are rescaled to a
+  # common root age below, so they differ only in SHAPE (node-depth and branch-length distribution):
+  # yule = pure birth (default, = every existing simulation); birth_death / high_turnover add extinction
+  # (mu/lambda = 0.5 and 0.9, the "pull of the present"); coalescent = very tippy (rcoal). yule keeps
+  # the exact original call so Fig 2, S1-S4 are unchanged.
+  tree <- switch(tree_gen,
+    yule          = phytools::pbtree(n = n_tips),
+    birth_death   = ape::rphylo(n = n_tips, birth = 1, death = 0.5),
+    high_turnover = ape::rphylo(n = n_tips, birth = 1, death = 0.9),
+    coalescent    = ape::rcoal(n_tips))
   tree$edge.length <- tree$edge.length * (n_years / mean(diag(ape::vcv.phylo(tree))))
+
+  # Among-trait rate variation (Supplementary Fig. S2). By default (among_trait_rho = 1) ALL traits
+  # on a branch share one per-branch rate, so the measured traits fully inform the rate of unmeasured
+  # ones. When among_trait_rho < 1, each trait gets its OWN per-branch rate pattern, correlated across
+  # traits at rho on the log scale (rho = 0 = independent per-trait rates). This branch assumes the
+  # lognormal relaxed clock and Brownian traits, and is kept separate so the rho = 1 path (and every
+  # existing simulation: Fig 2, S1, S4) is byte-for-byte unchanged.
+  if(among_trait_rho < 1){
+    stopifnot(rate_model == "lognormal", trait_model == "BM")
+    ne <- nrow(tree$edge); w <- tree$edge.length
+    s_shared <- stats::rnorm(ne)
+    traits <- matrix(NA_real_, n_tips, n_total)
+    cvs <- numeric(n_total); sds <- numeric(n_total)
+    for(j in seq_len(n_total)){
+      if(sigma <= 0){ r_bj <- rep(1, ne) } else {
+        lr   <- -sigma^2 / 2 + sigma * (sqrt(among_trait_rho) * s_shared + sqrt(1 - among_trait_rho) * stats::rnorm(ne))
+        r_bj <- pmax(exp(lr), .Machine$double.eps)
+      }
+      tj <- tree; tj$edge.length <- r_bj * tree$edge.length
+      traits[, j] <- ape::rTraitCont(tj, model = "BM", sigma = 1)
+      wm <- sum(w * r_bj) / sum(w); cvs[j] <- sqrt(sum(w * (r_bj - wm)^2) / sum(w)) / wm
+      lrb <- log(r_bj); lwm <- sum(w * lrb) / sum(w); sds[j] <- sqrt(sum(w * (lrb - lwm)^2) / sum(w))
+    }
+    rownames(traits) <- tree$tip.label; colnames(traits) <- paste0("t", seq_len(n_total))
+    measured <- traits[, seq_len(n_measured), drop = FALSE]
+    trait_tree <- traittree::scale_branches_multidimensional(
+      tree = tree, traits = data.frame(species = rownames(measured), measured, check.names = FALSE))
+    return(list(time_tree = tree, trait_tree = trait_tree, traits_full = traits, traits_measured = measured,
+                rate_cv = mean(cvs), rate_sd = mean(sds)))
+  }
   # Per-branch rate multipliers r_b; ALL traits on a branch share this rate (the mechanism by which
   # measured traits inform unmeasured ones). Default is an uncorrelated lognormal relaxed clock
   # (sigma = SD of log-rate, mean-1 scaling), the standard divergence-dating rate model: rate
