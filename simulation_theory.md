@@ -53,39 +53,34 @@ over which trait divergence accumulates.
 
 ---
 
-## 3. Rate heterogeneity: rate as an evolving character
+## 3. Rate heterogeneity across branches
 
-Rather than a strict molecular/morphological clock (constant rate), the rate of trait
-evolution is itself modelled as a continuous character evolving by Brownian motion (BM) along
-$\mathcal{T}$. With root rate $r_0=0.1$ and dispersion $\sigma_r$,
+The wedge between time and phenotype is driven by **among-branch variation in the rate of trait
+evolution**. The study spans a *family* of evolutionary models that generate such variation
+(§9); the theory below (§4–5) is deliberately model-agnostic, and one of the models serves as
+the baseline.
+
+**Baseline: a relaxed clock (rate as an evolving character).** The rate is itself a continuous
+character evolving by Brownian motion (BM) along $\mathcal{T}$, with root rate $r_0=0.1$ and
+dispersion $\sigma_r$,
 
 $$r_u \mid r_{\mathrm{pa}(u)} \;\sim\; \mathcal{N}\!\big(r_{\mathrm{pa}(u)},\ \sigma_r^{2}\,\ell_{(\mathrm{pa}(u),\,u)}\big),
 \qquad r_{\text{root}} = r_0,$$
 
-yielding node-level rates $\{r_u\}$ (`rTraitCont(model="BM", ancestor=TRUE)`). Each branch is
-then assigned the midpoint of its endpoint rates,
+with each branch taking the midpoint of its endpoint rates,
+$\rho_e = \tfrac12\big(r_{\mathrm{pa}(e)} + r_{\mathrm{ch}(e)}\big)$. This is an autocorrelated
+relaxed clock (Thorne, Kishino & Painter 1998; Kishino, Thorne & Bruno 2001) / variable-rates BM
+(O'Meara et al. 2006; Eastman et al. 2011, *auteur*; Venditti, Meade & Pagel 2011): rates vary
+across the tree but close relatives evolve at similar rates. $\sigma_r=0$ recovers the strict
+clock (constant-rate BM); larger $\sigma_r$ means more heterogeneity.
 
-$$\boxed{\;\rho_e = \tfrac12\big(r_{\mathrm{pa}(e)} + r_{\mathrm{ch}(e)}\big).\;}$$
-
-This is a **relaxed-clock / variable-rates BM** model in the tradition of autocorrelated-rate
-relaxed clocks (Thorne, Kishino & Painter 1998; Kishino, Thorne & Bruno 2001), variable-rates
-BM (O'Meara et al. 2006; Eastman et al. 2011, *auteur*; Venditti, Meade & Pagel 2011): rates
-vary across the tree but are phylogenetically autocorrelated, so close relatives evolve at
-similar rates. $\sigma_r=0$ recovers the strict clock (constant-rate BM); increasing $\sigma_r$
-increases among-branch rate heterogeneity.
-
-> **Modelling notes / caveats.**
-> (i) Because the rate character evolves on its natural scale, $r_u$ can be negative; only
-> $\rho_e^2$ enters the trait process (§4), so a negative rate acts as its absolute value. A
-> strictly positive alternative is the **lognormal relaxed clock**, $\log r_u \sim \text{BM}$
-> (geometric BM), examined as a robustness model.
-> (ii) Two implementation bugs in the original code assigned $\rho_e = r_{\mathrm{pa}(e)}$
-> (parent only, because `mean(a,b)` returns `a`) and misaligned the per-branch rate vector with
-> the tree's postorder edge order inside `rTraitCont`, partially scrambling rates across
-> branches. Both are corrected in the current code by building $\tilde{\mathcal T}$ directly
-> (§4) and simulating with a scalar diffusion. The corrected code *strengthens* the trait-scaled
-> surrogacy results relative to the buggy version (correlations higher by $\sim0.05$–$0.13$);
-> no qualitative conclusion changes.
+**The baseline is not privileged.** It is chosen because it isolates the mechanism of interest —
+rate variation *uncorrelated with time* — in a single tunable parameter. §9 re-runs the whole
+comparison under a **lognormal relaxed clock** (strictly positive rates, $\log r_u \sim \text{BM}$),
+**single-optimum Ornstein–Uhlenbeck**, **Early-Burst/ACDC**, and a **two-rate (Brownie)** process,
+and the surrogacy conclusions carry across them. What matters for §4–5 is not the particular model
+but that traits evolve as BM on *some* rescaled tree — a tree whose branch lengths equal expected
+phenotypic variance; the models differ only in how that rescaling relates to time.
 
 ---
 
@@ -303,10 +298,11 @@ robustness supplements to the primary BM results, not replacements.
 
 ## One-paragraph summary
 
-A Yule tree is scaled to depth $T$; evolutionary rate is an autocorrelated BM character with
-dispersion $\sigma_r$, giving branch rates $\rho_e$ and a rate-scaled tree
-$\tilde{\mathcal T}$ with branch lengths $\tilde\ell_e=\rho_e^2\ell_e$. Traits are BM on
-$\tilde{\mathcal T}$, so squared functional distance satisfies
+A Yule tree is scaled to depth $T$; in the baseline model (one of several — §3, §9) the
+evolutionary rate is an autocorrelated BM character with dispersion $\sigma_r$, giving branch
+rates $\rho_e$ and a rate-scaled tree $\tilde{\mathcal T}$ with branch lengths
+$\tilde\ell_e=\rho_e^2\ell_e$. Traits are BM on $\tilde{\mathcal T}$ (and, under the alternative
+models, on their own rate-scaled trees), so squared functional distance satisfies
 $d_{ik}^2=\tilde\delta_{ik}\,\chi^2_m$: trait-scaled phylogenetic distance is expected
 functional distance, sampled functional distance converges to it at rate $1/\sqrt m$, and
 time-scaled distance is correct only when $\sigma_r=0$. The experiments manipulate rate
