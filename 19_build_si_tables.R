@@ -1,8 +1,8 @@
-# Build all Supplementary Tables (S1-S10) from committed result CSVs. Writes one tidy, presentation-
+# Build all Supplementary Tables (S1-S11) from committed result CSVs. Writes one tidy, presentation-
 # ready CSV per table to tables/si_tables/ . Every input traces to a committed analysis script:
-#   S1 <- 11 ; S2,S5 <- 12 ; S4 <- 13 ; S3 <- 14 ; S6,S7 <- 16 ; S10 <- 17 ;
-#   S8 <- three-way sim (15c/15d adapt, Fig 2 companion) ; S9 <- three-way model sim (15f, Fig S1 companion) ;
-#   S11 <- 19 (latitudinal-gradient slopes).
+#   S1 <- 10 ; S2,S5 <- 11 ; S4 <- 12 ; S3 <- 13 ; S6,S7 <- 16 ; S10 <- 17 ;
+#   S8 <- three-way sim (18c/18d adapt, Fig 2 companion) ; S9 <- three-way model sim (18f, Fig S1 companion) ;
+#   S11 <- 14 (latitudinal-gradient slopes).
 # Re-running this script reproduces every table; missing inputs are skipped with a warning.
 
 options(stringsAsFactors = FALSE)

@@ -1,3 +1,9 @@
+# Species-level surrogacy: how efficiently does maximizing PD (on the time- vs. trait-scaled tree)
+# capture functional diversity, following Mazel et al. (2018)? For mammals + birds x shared + unique
+# traits, builds random / max-FD / max-PD(time) / max-PD(trait) convex-hull accumulation curves per
+# replicate and reports surrogacy = (AUC_maxPD - AUC_random)/(AUC_maxFD - AUC_random) via
+# R/calc_species_level_surrogacy.R. Writes summaries to tables/ and n_penalty tuning to surrogacy/tuning/.
+
 library(FD)
 library(parallel)
 library(foreach)
