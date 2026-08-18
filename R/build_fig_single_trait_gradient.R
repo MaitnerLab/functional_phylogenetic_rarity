@@ -1,6 +1,6 @@
 # SI figure: sensitivity of the latitudinal PD/PDI gradient to WHICH single trait rescales the tree.
 # For each taxon and each individual trait, the tree was rescaled by that one trait (20 reps) and the
-# slope of z-scored PD (and raw PDI) on distance from the equator was recomputed (20_single_trait_
+# slope of z-scored PD (and raw PDI) on distance from the equator was recomputed (15_single_trait_
 # gradient.R -> tables/single_trait_gradient_slopes.csv). Points are the single-trait slopes; dashed
 # blue line = time-scaled baseline, solid red line = all-traits (unique) trait-scaled baseline, both
 # from the main analysis (tables/latitude_gradient_slopes.csv). Shows the poleward PDI shift is not

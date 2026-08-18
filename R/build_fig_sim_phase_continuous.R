@@ -1,5 +1,5 @@
 # Continuous Figure 2: inferred method-preference regions over rate heterogeneity (CV of among-branch
-# rates, x) x trait sampling completeness (y), from the broad random sample (15c). For each functional
+# rates, x) x trait sampling completeness (y), from the broad random sample (18c). For each functional
 # metric we smooth each tool's surrogacy with a GAM tensor spline, take the preferred tool as the
 # argmax of the fitted surfaces, and draw boundary curves where the leading two surfaces cross.
 # Regions within ~1 SE of a tie are faded (boundary uncertainty). Real bird/mammal rate-CV (if
@@ -24,7 +24,7 @@ d <- read.csv(sprintf("tables/sim_three_way_random_%s.csv", tag)) %>%
 d <- d[is.finite(d$surr_time) & is.finite(d$surr_trait) & is.finite(d$surr_fd) & d$denom > 0, ]
 
 # fixed axis cap: covers the real data (CV ~1.8-3.1) plus the method transitions, and the high-CV
-# extension (15e) makes this range data-supported. Beyond ~5 is biologically extreme and sparse.
+# extension (18e) makes this range data-supported. Beyond ~5 is biologically extreme and sparse.
 xmax <- 5.5
 grid <- expand.grid(rate_cv = seq(0, xmax, length.out = 200),
                     frac_measured = seq(min(d$frac_measured), 1, length.out = 200))

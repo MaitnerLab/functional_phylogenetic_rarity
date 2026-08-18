@@ -1,6 +1,6 @@
 # SI robustness figure: continuous preferred-tool phase diagram (rate heterogeneity x sampling
 # completeness) per functional metric (columns) and per trait-evolution model (rows). Same GAM-inferred
-# boundaries and palette as the main continuous Fig 2, faceted model x metric. Data: 15f_sim_three_way_
+# boundaries and palette as the main continuous Fig 2, faceted model x metric. Data: 18f_sim_three_way_
 # models.R -> tables/sim_three_way_models_raw.csv. Output: figures/FigS_sim_phase_models.png.
 
 suppressMessages({ library(dplyr); library(ggplot2); library(mgcv); library(scales) })

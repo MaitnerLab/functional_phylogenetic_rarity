@@ -1,7 +1,7 @@
 # Supplementary Fig. S2: preferred-tool phase diagram (rate heterogeneity x sampling completeness,
 # per functional-metric column) with one ROW per pattern of rate variation ACROSS TRAITS (among_trait
 # _rho: 1 = all traits share a per-branch rate pattern, the main model; 0 = independent per-trait
-# rates). Same GAM-inferred boundaries and palette as Fig 2. Data: 15h -> tables/sim_three_way_
+# rates). Same GAM-inferred boundaries and palette as Fig 2. Data: 18h -> tables/sim_three_way_
 # ratecorr_raw.csv. Output: figures/FigS_sim_phase_ratecorr.png.
 
 suppressMessages({ library(dplyr); library(ggplot2); library(mgcv); library(scales) })

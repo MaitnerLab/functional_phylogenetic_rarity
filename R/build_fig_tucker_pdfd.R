@@ -1,7 +1,7 @@
 # SI figure: PD-vs-FD convergence as the number of traits grows, time-scaled vs trait-scaled trees,
 # across levels of rate heterogeneity. Reproduces Tucker et al. (2018) for the time-scaled tree under
 # near-clock evolution and shows the convergence stalls under rate heterogeneity while the trait-scaled
-# tree keeps tracking FD. Data: 15k -> tables/tucker_pdfd_raw.csv. Output: figures/FigS_tucker_pdfd.png.
+# tree keeps tracking FD. Data: 18k -> tables/tucker_pdfd_raw.csv. Output: figures/FigS_tucker_pdfd.png.
 
 suppressMessages({ library(dplyr); library(tidyr); library(ggplot2); library(scales) })
 source("R/palette.R")

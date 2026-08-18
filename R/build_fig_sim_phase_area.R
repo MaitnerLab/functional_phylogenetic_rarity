@@ -1,6 +1,6 @@
 # Area-level (spatial) SI companion to Figure 2: inferred preferred-tool regions over rate
 # heterogeneity (CV of among-branch rates, x) x trait sampling completeness (y), per functional
-# metric, when four tools select GRID CELLS over simulated species ranges (15g): time-scaled PD,
+# metric, when four tools select GRID CELLS over simulated species ranges (18g): time-scaled PD,
 # trait-scaled PD, direct functional diversity (measured), and a strict species-richness selection.
 # The richness tool is the baseline that exposes the richness confound on representation-type metrics.
 # Same GAM-smoothed argmax / boundary construction and palette as the main continuous Fig 2. Real

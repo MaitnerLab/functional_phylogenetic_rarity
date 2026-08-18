@@ -2,7 +2,7 @@
 # sampling completeness, per functional-metric column) with one ROW per number of retained PCA axes,
 # including no reduction (all 6 traits). Total pool = 6 traits so the no-PCA convex hull is tractable;
 # the coverage axis is therefore coarse (6 levels), so the GAM uses a smaller basis in that dimension.
-# Data: 15l -> tables/sim_three_way_pca_raw.csv. Output: figures/FigS_sim_phase_pca.png.
+# Data: 18l -> tables/sim_three_way_pca_raw.csv. Output: figures/FigS_sim_phase_pca.png.
 
 suppressMessages({ library(dplyr); library(ggplot2); library(mgcv); library(scales) })
 source("R/palette.R")

@@ -1,7 +1,7 @@
 # Supplementary Fig. (tree-model robustness): preferred-tool phase diagram (rate heterogeneity x
 # sampling completeness, per functional-metric column) with one ROW per phylogeny-generating model
 # (Yule, birth-death, high-turnover birth-death, coalescent). Same GAM boundaries / palette as Fig 2.
-# Data: 15j -> tables/sim_three_way_treegen_raw.csv. Output: figures/FigS_sim_phase_treegen.png.
+# Data: 18j -> tables/sim_three_way_treegen_raw.csv. Output: figures/FigS_sim_phase_treegen.png.
 
 suppressMessages({ library(dplyr); library(ggplot2); library(mgcv); library(scales) })
 source("R/palette.R")

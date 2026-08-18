@@ -1,7 +1,7 @@
 # Supplementary Fig. S3: preferred-tool phase diagram (rate heterogeneity x sampling completeness,
 # per functional-metric column) with one ROW per size of the total trait pool (n_total). Fig 2 uses
 # 32 traits; this checks that the boundaries do not depend on pool size. Metrics are computed on 4 PCA
-# axes so the convex hull stays 4-dimensional. Data: 15i -> tables/sim_three_way_ntraits_raw.csv.
+# axes so the convex hull stays 4-dimensional. Data: 18i -> tables/sim_three_way_ntraits_raw.csv.
 # Output: figures/FigS_sim_phase_ntraits.png.
 
 suppressMessages({ library(dplyr); library(ggplot2); library(mgcv); library(scales) })

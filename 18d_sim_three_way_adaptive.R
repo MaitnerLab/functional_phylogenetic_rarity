@@ -1,5 +1,5 @@
 # Phase B: ADAPTIVE refinement of the continuous Figure 2. Seeds from the broad random sample
-# (15c -> ..._logn.csv) and adds points where the preferred-tool boundary is most uncertain (the
+# (18c -> ..._logn.csv) and adds points where the preferred-tool boundary is most uncertain (the
 # leading two tools' smoothed surrogacy surfaces are closest), so the GAM has dense data along the
 # boundaries and the inferred curves stop wiggling. A fraction of each batch is placed uniformly so
 # global coverage is maintained.
