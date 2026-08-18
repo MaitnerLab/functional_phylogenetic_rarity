@@ -52,10 +52,14 @@ Two contrasts run through the whole analysis:
    Distinctiveness)? Finding: spatial priorities shift moderately; species priorities
    shift dramatically, and trait-scaled ED tracks functional uniqueness far better than
    time-scaled ED.
-3. **When are phylogenetic surrogates good enough (simulations)?** Under controlled
-   birth–death simulations, when traits are only sparsely measured, trait- and even
-   time-scaled phylogenetic metrics can recover "true" total functional rarity as well as
-   or better than the incompletely-sampled functional metrics themselves.
+3. **When is each prioritization tool preferable (simulations)?** Controlled simulations
+   map which tool — time-scaled PD, trait-scaled PD, or direct functional diversity — best
+   recovers the *true* (full) functional space across two axes any study faces: how strongly
+   trait-evolution rates vary among branches, and how completely traits are measured. When
+   traits are sparsely measured, trait- and even time-scaled phylogenetic metrics can recover
+   total functional diversity as well as, or better than, the incompletely-sampled functional
+   metric itself; the result is robust to the evolutionary model, tree shape, trait number,
+   and a spatial (area-level) formulation (Fig. 2, Supplementary Figs. S1–S7).
 
 ### Metrics used
 
@@ -82,25 +86,24 @@ purely functional metrics.
 
 ```
 functional_phylogenetic_rarity/
-├── 1_prep_spatial_data.R          # Numbered driver scripts — run in order
-├── 2_prep_phylogenies.R
-├── 3_prep_traits.R
-├── 4_prep_trait_scaled_phylogenies.R
-├── 5_make_diversity_metric_rasters.R
-├── 6_analyze_spatial_data.R
-├── 7_species_level_prioritization.R
-├── 8_analyze_species_prioritizations.R
-├── 9_comparisons_with_molecular_phylogenies.R
-├── 10_unmeasured_characters.R
-├── 11_species_level_surrogacy.R
-├── R/                             # Helper functions sourced by the drivers
+├── 1_prep_spatial_data.R … 11_species_level_surrogacy.R   # Empirical pipeline (run in order)
+├── 12_… 13_… 14_area_*_surrogacy.R    # Area-level surrogacy (FRic/occbin, endemism, dendrogram FD)
+├── 15_… through 15l_*.R               # Simulation suite (Fig. 2 + Supplementary Figs. S1–S7)
+├── 16_si_sensitivity_analyses.R       # Metric-sensitivity checks
+├── 17_molecular_benchmark_summary.R   # Molecular-tree benchmark
+├── 18_build_si_tables.R               # Builds all Supplementary Tables
+├── 19_latitude_gradient.R             # Latitudinal gradient + Fig. 4 panels
+├── 20_single_trait_gradient.R         # Single-trait robustness of the poleward shift
+├── 21_package_citations.R             # renv lockfile + package citations
+├── R/                             # Helper functions sourced by the drivers (incl. download_wdpa.R)
+├── superseded/                    # Retired scripts kept for provenance only (not part of the pipeline)
 ├── phylogenies/                   # Time-scaled & trait-scaled trees (see gitignore note)
 ├── trait_data/                    # Trait tables (raw DBs are gitignored)
 ├── spatial_data/                  # Range maps → tidy species×cell parquet (raw gitignored)
-├── simulation_outputs/            # Cached .RDS from the simulation experiments
+├── simulation_outputs/            # Cached .RDS from the earlier simulation experiments
 ├── surrogacy/                     # Accumulation-curve parquets, + tuning/ (n_penalty sweeps)
-├── figures/                       # Manuscript figures (.jpg / .svg / .png)
-├── tables/                        # Correlation / summary tables (.csv)
+├── figures/                       # Manuscript figures (.jpg / .svg / .png / .pdf)
+├── tables/                        # Correlation / summary / simulation tables (.csv), package .bib
 ├── LICENSE
 └── README.md
 ```
@@ -134,7 +137,7 @@ processed, for both the **shared** and **unique** trait sets.
 | **7_species_level_prioritization.R** | For every species compute ED, MPD, NND (time & trait), plus functional uniqueness and distinctiveness, across all replicates, via `R/calculate_novelty.R`. Writes per-species Parquet to `novelty_data/output/`. |
 | **8_analyze_species_prioritizations.R** | **Species part of Case Study 2.** Average and rank the species metrics; correlate functional vs. phylogenetic rankings (Pearson + Spearman, full and complete-case) → `tables/*_novelty_*correlations*.csv`, `tables/mean_*_novelty.csv`; density plots of FU vs ED and FD vs MPD; highlight species where phylogeny is a poor functional surrogate. Uses `R/get_rank_variation.R`. |
 | **9_comparisons_with_molecular_phylogenies.R** | Benchmark time- and trait-scaled trees against a **true molecular** mammal tree (`phylogenies/mammal_molecular_tree.newick`) as functional surrogates, restricted to overlapping species with no imputation. Caches to `novelty_data/output/molecular_v_time_v_traits/`. |
-| _(superseded)_ | An earlier simulation experiment and a model-comparison simulation were superseded by the `15*` suite (below) and renamed `X_old_unmeasured_characters.R` and `X_old_model_comparison.R`; they are kept only for provenance. |
+| _(superseded)_ | An earlier simulation experiment and a model-comparison simulation were superseded by the `15*` suite (below) and moved to `superseded/` (`X_old_unmeasured_characters.R`, `X_old_model_comparison.R`); they are kept only for provenance. |
 | **11_species_level_surrogacy.R** | Quantify how efficiently maximizing PD captures functional diversity (surrogacy, following Mazel et al. 2018) via `R/calc_species_level_surrogacy.R`, for mammals + birds × shared + unique traits, plus a combined summary. For each replicate it builds four FD (convex-hull) accumulation curves — random, maximum-FD, and max-PD on the time and trait trees — and computes surrogacy = (AUC_maxPD − AUC_random)/(AUC_maxFD − AUC_random). The maximum-FD curve is the **upper envelope** of `GreedyFD` over `n_penalty` penalty pairs; `n_penalty` is not hard-coded but chosen by a tuning sweep (`R/tune_n_penalty.R`), tuned **separately for each taxon × trait-set** (mammal/bird × shared/unique — four sweeps), since the plateau depends on species count and dimensionality. Unique-trait hulls are computed in a PCA-reduced space (`R/reduce_traits_pca.R`, 70% variance) because convex-hull FRic is intractable in high dimensions. Outputs curve parquets + per-sweep tuning tables/plots under `surrogacy/tuning/`. |
 | **12–14_area_\*_surrogacy.R** | **Area-level surrogacy.** Greedily select 100 km grid cells (each contributing its whole assemblage) to maximize PD on the time- vs. trait-scaled tree, from scratch, with a World Database on Protected Areas (WDPA) coverage baseline. **12** scores against convex-hull and occupied-bin functional richness; **13** against functional endemism in hotspot and complementarity framings (`R/spatial_endemism.R`); **14** against a trait-dendrogram functional-diversity metric with a species-richness baseline that exposes the richness confound. Use `R/greedy_area_pd.R`, `R/greedy_area_coverage.R`, `R/area_fd_metrics.R`, `R/build_cbs.R`. |
 | **15_… through 15l_… (simulation suite)** | The controlled simulations behind **Figure 2** and Supplementary Figs. S1–S7. Engines `R/simulate_incomplete_traits.R` and `R/simulate_three_way.R`; drivers sample the rate-variation × sampling-completeness plane and the `R/build_fig_sim_phase_*.R` builders render the phase diagrams. See **Simulations** below. All resumable (checkpoint to `tables/sim_three_way_*_raw.csv`). |
@@ -197,7 +200,7 @@ All drivers are deterministic and resumable (per-chunk checkpoints), writing raw
 - `simulate_three_way.R` — wraps the engine into one three-way replicate (time-PD vs trait-PD vs direct-FD scored by full-space AUC).
 - `simulate_three_way_area.R` — the spatial twin: simulate ranges on a grid (phylo-structured centroids following Rangel et al. 2007) and score cell-selection tools, including a strict richness comparator.
 - `simulate_tucker_pdfd.R` — community-level phylogenetic-vs-functional dispersion correlation as a function of trait count (script 15k).
-- _Superseded:_ `simulate_correlations*.R` and `simulate_correlation_gradient*.R` powered the earlier `X_old_unmeasured_characters.R` experiments and are retained for provenance only.
+- _Superseded:_ `simulate_correlations*.R` and `simulate_correlation_gradient*.R` powered the earlier experiments now in `superseded/` and are retained in `R/` for provenance only.
 
 **Figure builders**
 - `build_fig_sim_phase_{continuous,models,ratecorr,ntraits,treegen,pca,area}.R` — render the phase-diagram figures (main Fig. 2 and Supplementary Figs. S1–S6) from the cached `sim_three_way_*` rows.
@@ -257,11 +260,14 @@ GitHub Gist at run time, so an internet connection is needed for the surrogacy a
    project root).
 2. Obtain the raw data listed above and place them in the `spatial_data/` and
    `trait_data/` locations expected by scripts 1 and 3.
-3. Run the numbered scripts `1_…` → `11_…` in order. Most scripts skip work that is
-   already done (they check for existing output files), so partial re-runs are cheap; pass
-   `overwrite = TRUE` to force recomputation.
-4. Simulation-only results (script 10) and their figures can be regenerated from cached
-   `simulation_outputs/*.RDS` without the empirical data.
+3. Run the numbered scripts `1_…` → `21_…` in order. Scripts 1–11 are the empirical
+   pipeline; 12–14 add the area-level analyses; 15–17, 19–20 add the simulations, benchmark,
+   and gradient; 18 assembles the SI tables and 21 records package versions/citations. Most
+   scripts skip work that is already done (they check for existing output files), so partial
+   re-runs are cheap; pass `overwrite = TRUE` to force recomputation.
+4. The simulations (`15*`) are self-contained: each driver is deterministic and resumable and
+   writes raw rows to `tables/sim_three_way_*_raw.csv`, so Fig. 2 and Supplementary Figs.
+   S1–S7 can be regenerated (via the `R/build_fig_*` builders) without the empirical data.
 
 The pipeline is computationally heavy (100 tree replicates × global 100 km grids). Several
 steps expose parallel and memory options (`future::plan`, `options(future.globals.maxSize=…)`,
@@ -282,18 +288,18 @@ steps expose parallel and memory options (`future::plan`, `options(future.global
 - **`n_penalty` must match the trait space it was tuned in.** It is tuned separately for
   shared (raw 2-D) and unique (PCA-reduced) traits; re-tune (delete the relevant
   `surrogacy/tuning/*_n_penalty_tuning.rds`) if the trait set or `pca_variance` changes.
-- **Manuscript vs. code scope.** The manuscript draft describes the mammal case study in
-  detail; the code here has since been extended to cover **both birds and mammals**,
-  multiple trait sets, a molecular-tree benchmark, and the full simulation suite. See
-  [notes.Rmd](notes.Rmd) for manuscript updates flagged by the surrogacy work (PCA/PCoA
-  scoping; re-running surrogacy numbers under the corrected maximum-FD envelope).
+- **Manuscript vs. code scope.** The code covers **both birds and mammals**, multiple trait
+  sets, a molecular-tree benchmark, and the full simulation suite; the manuscript draft
+  evolves alongside it and may lag the code at any given moment. See [notes.rmd](notes.rmd)
+  for manuscript updates flagged by the surrogacy work (PCA/PCoA scoping; re-running
+  surrogacy numbers under the corrected maximum-FD envelope).
 - **Trait coverage & imputation.** Results depend on which traits are included and on
   ancestral-state / missing-data imputation (`Rphylopars`); this is examined directly in
-  the simulations (script 10) and the complete-case re-analyses (scripts 8–9).
+  the simulations (`15*`) and the complete-case re-analyses (scripts 8–9).
 
 ---
 
 ## Citation
 
 If you use this code, please cite the manuscript (in prep.) and the `traittree` package.
-Analysis code is released under the MIT License (© 2025 MaitnerLab).
+Analysis code is released under the MIT License (© 2026 MaitnerLab).
