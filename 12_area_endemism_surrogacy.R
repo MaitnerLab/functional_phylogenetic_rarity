@@ -1,5 +1,5 @@
 # Endemism surrogacy (area level): does prioritising cells by endemism on the TRAIT-scaled tree
-# capture FUNCTIONAL endemism better than on the TIME-scaled tree? Analogue of script 12 for
+# capture FUNCTIONAL endemism better than on the TIME-scaled tree? Analogue of script 11 for
 # endemism instead of FD amount. See R/endemism_surrogacy.R for the three framings reported:
 #   A_hotspot   - rank cells by per-cell endemism, accumulate per-cell functional-endemism value
 #                 (the standard endemism-mapping usage).
@@ -8,7 +8,7 @@
 #   C_repr_PD   - complementarity with the SAME max-PD orders as the main FRic/occbin analysis.
 # Prototyping (mammal unique) showed trait-scaling wins for A (hotspots) but not for B/C
 # (representation is dominated by species range, which is tree-independent). All three are run and
-# reported honestly. From scratch (no PA lock-in), matching script 12.
+# reported honestly. From scratch (no PA lock-in), matching script 11.
 
 library(parallel); library(foreach); library(doParallel); library(ape); library(Matrix)
 source("R/endemism_surrogacy.R")

@@ -1,5 +1,5 @@
 # Molecular-phylogeny benchmark (Supplementary Table S10). Reproducible version of the analysis
-# sketched in 9_comparisons_with_molecular_phylogenies.R: compares evolutionary distinctiveness on
+# sketched in 09_comparisons_with_molecular_phylogenies.R: compares evolutionary distinctiveness on
 # a TIME-scaled, a MOLECULAR, and TRAIT-scaled (shared and unique) mammal phylogeny, and asks which
 # best predicts functional uniqueness. Species are restricted to those in the molecular tree, and
 # functional uniqueness is computed from OBSERVED (non-imputed) traits, so any trait-scaling

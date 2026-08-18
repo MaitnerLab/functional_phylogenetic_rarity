@@ -5,7 +5,7 @@
 # unmeasured) trait pool, the fair comparison the empirical area analysis cannot make. Broad random
 # sample; boundaries inferred by GAM in build_fig_sim_phase_area.R.
 # RESUMABLE: one job = one point; checkpointed per chunk to tables/sim_three_way_area_raw.csv and
-# skipped on restart. Usage: Rscript 15g_sim_three_way_area.R [n_points] [ncores]
+# skipped on restart. Usage: Rscript 18g_sim_three_way_area.R [n_points] [ncores]
 
 library(parallel); library(foreach); library(doParallel)
 source("R/simulate_three_way_area.R")

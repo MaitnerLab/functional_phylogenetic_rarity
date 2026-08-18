@@ -238,4 +238,3 @@ library(readxl)
   avonet %>%
     select(scientific_name = Species1, all_of(avonet_traits)) %>%
     saveRDS(file = "trait_data/unique_traits/birds.rds")
-

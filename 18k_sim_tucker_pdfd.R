@@ -3,7 +3,7 @@
 # mean pairwise distance with functional MPD, as a function of the number of traits. We extend them by
 # (1) adding rate heterogeneity (lognormal relaxed clock, sigma) and (2) using the trait-scaled tree as
 # well as the time-scaled one. Grid: sigma x n_traits x replicate trees; means/SE summarised in the
-# figure. RESUMABLE: one job = (sigma, n_traits, rep). Usage: Rscript 15k_sim_tucker_pdfd.R [ncores]
+# figure. RESUMABLE: one job = (sigma, n_traits, rep). Usage: Rscript 18k_sim_tucker_pdfd.R [ncores]
 
 library(parallel); library(foreach); library(doParallel)
 source("R/simulate_tucker_pdfd.R")

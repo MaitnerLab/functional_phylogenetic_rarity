@@ -1,4 +1,4 @@
-# Area-based (site-level) surrogacy - the spatial analogue of script 11.
+# Area-based (site-level) surrogacy - the spatial analogue of script 10.
 #
 # Unit of selection is the 100 km grid CELL; each cell brings its whole assemblage. We greedily
 # accumulate cells FROM SCRATCH (complementarity) and measure FD captured vs. fraction of AREA,
@@ -35,7 +35,7 @@ source("R/pa_coverage.R")
 
 template <- terra::rast("spatial_data/template/template.tif")
 
-# Per-run worker counts. Memory-bound (see script 11 notes). The UNIQUE runs build 4-D convex
+# Per-run worker counts. Memory-bound (see script 10 notes). The UNIQUE runs build 4-D convex
 # hulls per replicate and accumulate memory in the long-lived PSOCK workers, so they use FEWER
 # cores than the light 2-trait SHARED runs: a first full run at 4 mammal cores OOM-killed midway
 # through mammal-unique (~rep 96/100), so unique runs are throttled to 2.

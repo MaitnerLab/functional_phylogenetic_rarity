@@ -7,7 +7,7 @@
 # resolution is scaled so trait sets of differing dimensionality use a comparable total (~256 bins),
 # as in the empirical analysis, isolating the effect of dimensionality from the effect of bin count.
 # RESUMABLE: one job = (pca_axes, point); checkpoints to tables/sim_three_way_pca_raw.csv.
-# Usage: Rscript 15l_sim_three_way_pca.R [n_points] [ncores]
+# Usage: Rscript 18l_sim_three_way_pca.R [n_points] [ncores]
 
 library(parallel); library(foreach); library(doParallel)
 source("R/simulate_three_way.R")

@@ -4,7 +4,7 @@
 # preferred-tool boundaries do not depend on pool size. Functional metrics are still computed on 4 PCA
 # axes, so the convex hull stays 4-dimensional and tractable regardless of n_total.
 # RESUMABLE: one job = (n_total, point); checkpointed per chunk to tables/sim_three_way_ntraits_raw.csv.
-# Usage: Rscript 15i_sim_three_way_ntraits.R [n_points] [ncores]
+# Usage: Rscript 18i_sim_three_way_ntraits.R [n_points] [ncores]
 
 library(parallel); library(foreach); library(doParallel)
 source("R/simulate_three_way.R")

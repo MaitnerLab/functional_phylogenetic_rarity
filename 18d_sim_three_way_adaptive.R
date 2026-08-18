@@ -8,7 +8,7 @@
 # between batches on the growing sample). Each batch runs in chunks and CHECKPOINTS after every chunk,
 # so an interruption loses at most one chunk; on restart it counts adaptive points already cached and
 # continues to the target (no over-sampling). Render with build_fig_sim_phase_continuous.R adapt.
-# Usage: Rscript 15d_sim_three_way_adaptive.R [target_adaptive] [batch_size] [ncores]
+# Usage: Rscript 18d_sim_three_way_adaptive.R [target_adaptive] [batch_size] [ncores]
 
 library(parallel); library(foreach); library(doParallel); library(dplyr); library(mgcv)
 source("R/simulate_three_way.R")

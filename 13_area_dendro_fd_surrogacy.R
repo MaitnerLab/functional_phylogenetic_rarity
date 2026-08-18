@@ -1,8 +1,8 @@
 # Dendrogram-FD surrogacy (area level), with a species-RICHNESS baseline ordering, for all four
-# taxon x trait-set combos. Third functional-amount metric alongside FRic/occbin (script 12), and
+# taxon x trait-set combos. Third functional-amount metric alongside FRic/occbin (script 11), and
 # the richness baseline tests whether any apparent "time wins" is really a richness effect
 # (time-scaled PD is richness-correlated; dendrogram FD is terminal-branch = richness-like).
-# See R/dendro_fd_surrogacy.R. From scratch (no PA lock-in), matching scripts 12/13.
+# See R/dendro_fd_surrogacy.R. From scratch (no PA lock-in), matching scripts 11/13.
 
 library(parallel); library(foreach); library(doParallel); library(ape); library(Matrix)
 source("R/dendro_fd_surrogacy.R")

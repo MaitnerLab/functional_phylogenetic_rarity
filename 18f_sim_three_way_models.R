@@ -5,7 +5,7 @@
 # Uhlenbeck, early burst, two-rate, and the original rate-as-a-trait BM (different rate backbone).
 # Broad random sample per model; boundaries inferred by GAM in build_fig_sim_phase_models.R.
 # RESUMABLE: one job = (model, point); checkpointed per chunk to tables/sim_three_way_models_raw.csv
-# and skipped on restart. Usage: Rscript 15f_sim_three_way_models.R [n_points] [ncores]
+# and skipped on restart. Usage: Rscript 18f_sim_three_way_models.R [n_points] [ncores]
 
 library(parallel); library(foreach); library(doParallel)
 source("R/simulate_three_way.R")

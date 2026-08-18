@@ -1,4 +1,4 @@
-# 21_package_citations.R
+# 20_package_citations.R
 # Reproducibility bookkeeping for the manuscript. Two jobs:
 #   1) record the exact version of every R package used in this workflow (renv -> renv.lock), and
 #   2) enumerate every package the code loads and fetch its citation (citeR), written as BibTeX for

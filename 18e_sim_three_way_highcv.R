@@ -4,7 +4,7 @@
 # can run out further with real support rather than extrapolation. Appends to an existing cache
 # (default the adaptive one). RESUMABLE: high-CV points use ids >= 2001 and are checkpointed per chunk;
 # on restart it counts how many are already present and continues to the target.
-# Usage: Rscript 15e_sim_three_way_highcv.R [n_add] [ncores] [tag]
+# Usage: Rscript 18e_sim_three_way_highcv.R [n_add] [ncores] [tag]
 
 library(parallel); library(foreach); library(doParallel)
 source("R/simulate_three_way.R")

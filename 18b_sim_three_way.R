@@ -8,7 +8,7 @@
 # resumes where it stopped, and re-running with more reps or more sigma values simply fills the gaps.
 # Seeds are keyed to a FIXED, append-only master list of sigma values (SIGMA_CANON), so a given
 # (sigma, n_measured, rep) is reproducible regardless of the current grid. The per-cell summary is
-# always recomputed from the full cache. Usage: Rscript 15b_sim_three_way.R [reps] [ncores] [tag]
+# always recomputed from the full cache. Usage: Rscript 18b_sim_three_way.R [reps] [ncores] [tag]
 
 library(parallel); library(foreach); library(doParallel); library(dplyr)
 source("R/simulate_three_way.R")

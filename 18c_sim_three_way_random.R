@@ -13,7 +13,7 @@
 #   - one replicate per point (many points + smoothing beats few points + many reps for a surface).
 # The x-axis is the REALIZED coefficient of variation of among-branch rates (rate_cv, length-weighted),
 # recorded per point, comparable to real phylogenies. RESUMABLE: checkpoint per chunk by point id.
-# Usage: Rscript 15c_sim_three_way_random.R [n_points] [ncores] [tag]
+# Usage: Rscript 18c_sim_three_way_random.R [n_points] [ncores] [tag]
 
 library(parallel); library(foreach); library(doParallel)
 source("R/simulate_three_way.R")
