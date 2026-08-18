@@ -66,6 +66,11 @@ Two contrasts run through the whole analysis:
 - **MPD / NND** — mean and nearest-neighbour pairwise distance on a tree (per species).
 - **FU / FDist** — functional uniqueness (`Ui`) and global functional distinctiveness
   (`global_di`) from `funrar` (per species).
+- **Occupied-bin richness / dendrogram FD** — trait-space occupancy (filled bins per axis)
+  and the total branch length of a UPGMA trait dendrogram, the two additional functional-amount
+  metrics used in the area-level surrogacy analyses (scripts 12, 14).
+- **Functional / phylogenetic endemism** — range-weighted endemism used in the area-level
+  endemism surrogacy (script 13).
 
 Every phylogenetic metric is computed on both the time-scaled and the trait-scaled tree,
 so each species/cell gets a `_time` and a `_trait` value that can be compared against the
@@ -131,6 +136,33 @@ processed, for both the **shared** and **unique** trait sets.
 | **9_comparisons_with_molecular_phylogenies.R** | Benchmark time- and trait-scaled trees against a **true molecular** mammal tree (`phylogenies/mammal_molecular_tree.newick`) as functional surrogates, restricted to overlapping species with no imputation. Caches to `novelty_data/output/molecular_v_time_v_traits/`. |
 | _(superseded)_ | An earlier simulation experiment and a model-comparison simulation were superseded by the `15*` suite (below) and renamed `X_old_unmeasured_characters.R` and `X_old_model_comparison.R`; they are kept only for provenance. |
 | **11_species_level_surrogacy.R** | Quantify how efficiently maximizing PD captures functional diversity (surrogacy, following Mazel et al. 2018) via `R/calc_species_level_surrogacy.R`, for mammals + birds × shared + unique traits, plus a combined summary. For each replicate it builds four FD (convex-hull) accumulation curves — random, maximum-FD, and max-PD on the time and trait trees — and computes surrogacy = (AUC_maxPD − AUC_random)/(AUC_maxFD − AUC_random). The maximum-FD curve is the **upper envelope** of `GreedyFD` over `n_penalty` penalty pairs; `n_penalty` is not hard-coded but chosen by a tuning sweep (`R/tune_n_penalty.R`), tuned **separately for each taxon × trait-set** (mammal/bird × shared/unique — four sweeps), since the plateau depends on species count and dimensionality. Unique-trait hulls are computed in a PCA-reduced space (`R/reduce_traits_pca.R`, 70% variance) because convex-hull FRic is intractable in high dimensions. Outputs curve parquets + per-sweep tuning tables/plots under `surrogacy/tuning/`. |
+| **12–14_area_\*_surrogacy.R** | **Area-level surrogacy.** Greedily select 100 km grid cells (each contributing its whole assemblage) to maximize PD on the time- vs. trait-scaled tree, from scratch, with a World Database on Protected Areas (WDPA) coverage baseline. **12** scores against convex-hull and occupied-bin functional richness; **13** against functional endemism in hotspot and complementarity framings (`R/spatial_endemism.R`); **14** against a trait-dendrogram functional-diversity metric with a species-richness baseline that exposes the richness confound. Use `R/greedy_area_pd.R`, `R/greedy_area_coverage.R`, `R/area_fd_metrics.R`, `R/build_cbs.R`. |
+| **15_… through 15l_… (simulation suite)** | The controlled simulations behind **Figure 2** and Supplementary Figs. S1–S7. Engines `R/simulate_incomplete_traits.R` and `R/simulate_three_way.R`; drivers sample the rate-variation × sampling-completeness plane and the `R/build_fig_sim_phase_*.R` builders render the phase diagrams. See **Simulations** below. All resumable (checkpoint to `tables/sim_three_way_*_raw.csv`). |
+| **16_si_sensitivity_analyses.R** | Metric-sensitivity checks: occupied-bin resolution (bins per axis) and dendrogram clustering method. Writes `tables/occbin_bin_sensitivity.csv` and the dendrogram-robustness table. |
+| **17_molecular_benchmark_summary.R** | Molecular-tree benchmark: correlate evolutionary distinctiveness with functional uniqueness on the **time-scaled**, **molecular** (Upham et al. 2019 DNA-only mammal tree), and **trait-scaled** trees, over the overlapping species only. |
+| **18_build_si_tables.R** | Assemble every Supplementary Table (S1–S11) as presentation-ready CSVs from the committed result CSVs — the single place SI tables are generated. |
+| **19_latitude_gradient.R** | Latitudinal gradient: per-cell PD/PDI against distance from the equator on both trees; the slope table and the Fig. 4 latitude panels. |
+| **20_single_trait_gradient.R** | Robustness of the poleward functional-diversity shift to which single trait is used to rescale the tree (the single-trait-gradient SI figure). |
+| **21_package_citations.R** | Reproducibility bookkeeping: record exact installed package versions with `renv` (`renv.lock`) and generate BibTeX for every package used with `citeR` / `knitr::write_bib` (`tables/r_packages.bib`, `tables/r_packages_used.csv`). |
+
+### Simulations (`15*`)
+
+The simulation suite maps the *preferred prioritization tool* — time-scaled PD, trait-scaled
+PD, or direct functional diversity — across the two axes any real study faces: how strongly
+trait-evolution rates vary among branches, and how completely traits are measured. Each tool
+is scored by the area under its functional-accumulation curve in the **full** trait space,
+including traits that were never "measured", so a phylogenetic tool can win by standing in for
+the unmeasured dimensions.
+
+- **15c / 15d / 15e** — broad, adaptive, and high-CV sampling of the plane behind **Figure 2** (`R/build_fig_sim_phase_continuous.R`).
+- **15f** — robustness to the trait-evolution model (Brownian motion, Ornstein–Uhlenbeck, early burst, two-rate, rate-as-a-trait); `R/build_fig_sim_phase_models.R`.
+- **15h / 15i / 15j / 15l** — robustness to among-trait rate correlation, number of traits, phylogeny-generating model, and PCA-axis reduction; the matching `R/build_fig_sim_phase_{ratecorr,ntraits,treegen,pca}.R` builders.
+- **15g** — area-level (spatial) version with simulated ranges, following Rangel et al. (2007); `R/build_fig_sim_phase_area.R`.
+- **15k** — Tucker-style convergence of phylogenetic and functional dispersion as trait count grows; `R/build_fig_tucker_pdfd.R`.
+- **15b / 15** — earlier three-way prototype and the incomplete-traits grid the suite grew out of.
+
+All drivers are deterministic and resumable (per-chunk checkpoints), writing raw rows to
+`tables/sim_three_way_*_raw.csv`.
 
 ---
 
@@ -154,12 +186,24 @@ processed, for both the **shared** and **unique** trait sets.
 - `get_aucs.R` (used) / `calc_auc.R` (older, superseded) — area-under-curve integration.
 - `robust_convhulln.R` — convex-hull volume; muffles Qhull warnings (keeping the volume) and returns 0 when no hull exists.
 
-**Simulations**
-- `simulate_correlations.R` — core engine: simulate trees + BM traits with rate heterogeneity, compute all metrics, return pairwise correlations.
-- `simulate_correlation_gradient.R` — Sim 1 wrapper (over a `sigma` rate-heterogeneity gradient).
-- `simulate_correlation_gradient_sampling_density.R` — Sim 2 (trait-matrix completeness).
-- `simulate_correlation_gradient_phy_scale.R` — Sim 3 (clade size / age).
-- `simulate_correlations_fixed_n_traits.R`, `simulate_correlations_varying_trait_coverage.R` — supporting variants.
+**Area-level surrogacy** (scripts 12–14)
+- `build_cbs.R` — build the simulated/observed community-by-species matrix on the 100 km grid.
+- `greedy_area_pd.R`, `greedy_area_coverage.R` — greedy cell selection maximizing PD (time/trait tree) or raw coverage (the richness baseline).
+- `area_fd_metrics.R` — the functional-amount metrics a cell set is scored against (convex-hull FRic, occupied-bin richness, dendrogram FD).
+- `spatial_endemism.R` — phylogenetic and functional endemism used by script 13.
+
+**Simulations** (the `15*` suite)
+- `simulate_incomplete_traits.R` — the generative engine: simulate a tree and correlated BM traits under a chosen model with among-branch rate heterogeneity, hide a subset of traits, and evaluate each tool against the full trait space. Exposes `among_trait_rho` (cross-trait rate correlation) and `tree_gen` (tree-generating model) for the sensitivity runs.
+- `simulate_three_way.R` — wraps the engine into one three-way replicate (time-PD vs trait-PD vs direct-FD scored by full-space AUC).
+- `simulate_three_way_area.R` — the spatial twin: simulate ranges on a grid (phylo-structured centroids following Rangel et al. 2007) and score cell-selection tools, including a strict richness comparator.
+- `simulate_tucker_pdfd.R` — community-level phylogenetic-vs-functional dispersion correlation as a function of trait count (script 15k).
+- _Superseded:_ `simulate_correlations*.R` and `simulate_correlation_gradient*.R` powered the earlier `X_old_unmeasured_characters.R` experiments and are retained for provenance only.
+
+**Figure builders**
+- `build_fig_sim_phase_{continuous,models,ratecorr,ntraits,treegen,pca,area}.R` — render the phase-diagram figures (main Fig. 2 and Supplementary Figs. S1–S6) from the cached `sim_three_way_*` rows.
+- `build_fig_tucker_pdfd.R` — the Tucker convergence figure (Fig. S7).
+- `build_fig_saturation.R` — the functional-space saturation figure.
+- `palette.R` — the shared colour palette (time / trait / functional / richness) used across all figures.
 
 **Plotting**
 - `ggeulerr.R`, `format_for_euler.R` — area-proportional Euler diagrams of hotspot overlap.
@@ -186,11 +230,12 @@ processed, for both the **shared** and **unique** trait sets.
 
 R (≥ 4.1 recommended, for the native `|>` pipe). Key packages:
 
-- **Spatial/data:** `sf`, `terra`, `tidyterra`, `arrow`, `tidyverse` (`dplyr`, `readr`, `tidyr`, `ggplot2`), `readxl`
-- **Phylogenetics/traits:** `ape`, `caper`, `phytools`, `PhyloMeasures`, `funrar`, `fundiversity`, `FD`, `geometry`, `traittree` (+ its dependency `Rphylopars`)
+- **Spatial/data:** `sf`, `terra`, `tidyterra`, `wdpar`, `arrow`, `tidyverse` (`dplyr`, `readr`, `tidyr`, `ggplot2`), `readxl`
+- **Phylogenetics/traits:** `ape`, `caper`, `phytools`, `phangorn`, `PhyloMeasures`, `funrar`, `fundiversity`, `FD`, `geometry`, `FNN`, `mvMORPH`, `traittree` (+ its dependency `Rphylopars`)
 - **Trees & taxonomy:** `rtrees`, `clootl`
-- **Parallel/utility:** `parallel`, `foreach`, `doParallel`, `future`, `DescTools`
-- **Plotting extras:** `eulerr`, `ggforce`, `ggpubr`, `ggbump`, `colorspace`
+- **Statistics:** `mgcv` (GAM phase-diagram smoothing), `Matrix`
+- **Parallel/utility:** `parallel`, `foreach`, `doParallel`, `future`, `renv`, `citeR`
+- **Plotting extras:** `eulerr`, `ggforce`, `ggpubr`, `ggbump`, `patchwork`, `scales`, `colorspace`, `magick`
 
 Install the two non-CRAN packages first:
 
