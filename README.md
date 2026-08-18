@@ -96,7 +96,7 @@ functional_phylogenetic_rarity/
 ├── 19_build_si_tables.R                # Builds all Supplementary Tables (runs last, aggregates the rest)
 ├── 20_package_citations.R              # renv lockfile + package citations
 ├── R/                             # Helper functions sourced by the drivers (incl. download_wdpa.R)
-├── superseded/                    # Retired scripts kept for provenance only (not part of the pipeline)
+├── superseded/                    # Retired scripts + figures/ kept for provenance only (not in the pipeline)
 ├── phylogenies/                   # Time-scaled & trait-scaled trees (see gitignore note)
 ├── trait_data/                    # Trait tables (raw DBs are gitignored)
 ├── spatial_data/                  # Range maps → tidy species×cell parquet (raw gitignored)
