@@ -77,7 +77,7 @@ n_reps        <- NULL              # set to e.g. 1 for a quick prototype
 
 # WDPA polygons from protectedplanet.net. Keep IUCN category I-II (Zupan et al. 2014); the
 # manuscript also uses 1% and 10% cell-coverage thresholds - rerun with 0.01 for sensitivity.
-# Run download_wdpa.R once to produce this file (automated download; git-ignored, large).
+# Run R/download_wdpa.R once to produce this file (automated download; git-ignored, large).
 # These cells are used ONLY to report existing PA coverage (see below); the surrogacy runs are
 # from scratch (protected_cells = NULL passed to calc_area_level_surrogacy).
 wdpa_path          <- "spatial_data/protected_areas/wdpa_IUCN_I_II.gpkg"
