@@ -1,10 +1,9 @@
 # functional_phylogenetic_rarity
 
-Analysis code for the manuscript *"Age ain't nothing but a number: scaling phylogenies
-with traits"* (working title **Trait_branches_ms**), which introduces a method for
-re-scaling phylogenetic branch lengths to reflect **inferred amounts of phenotypic
-(trait) evolution** rather than time, and asks how that choice changes what we learn
-about biodiversity and how we prioritize it for conservation.
+Analysis code for a manuscript (in prep., targeted at *Nature Communications*) that introduces
+a method for re-scaling phylogenetic branch lengths to reflect **inferred amounts of phenotypic
+(trait) evolution** rather than time, and asks how that choice changes what we learn about
+biodiversity and how we prioritize it for conservation.
 
 - **Authors:** Brian S. Maitner, William Pearse, Cristian Roman-Palacios, Patrick
   Roehrdanz, Brian J. Enquist, Michael J. Sanderson
