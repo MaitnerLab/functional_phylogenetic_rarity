@@ -174,6 +174,7 @@ All drivers are deterministic and resumable (per-chunk checkpoints), writing raw
 **Data preparation**
 - `iucn_to_sparse.R`, `birdlife_to_sparse.R` — rasterize range maps to tidy species×cell Parquet.
 - `update_avonet_names.R` — reconcile AVONET/BirdLife names to the McTavish bird taxonomy.
+- `download_wdpa.R` — one-off download of the World Database on Protected Areas (run standalone; used by script 12's protected-area baseline).
 - `rescale_multiphylo.R` — turn a `multiPhylo` of time trees into trait-scaled trees (wraps `traittree`).
 
 **Metric computation**
@@ -200,7 +201,7 @@ All drivers are deterministic and resumable (per-chunk checkpoints), writing raw
 - `simulate_three_way.R` — wraps the engine into one three-way replicate (time-PD vs trait-PD vs direct-FD scored by full-space AUC).
 - `simulate_three_way_area.R` — the spatial twin: simulate ranges on a grid (phylo-structured centroids following Rangel et al. 2007) and score cell-selection tools, including a strict richness comparator.
 - `simulate_tucker_pdfd.R` — community-level phylogenetic-vs-functional dispersion correlation as a function of trait count (script 15k).
-- _Superseded:_ `simulate_correlations*.R` and `simulate_correlation_gradient*.R` powered the earlier experiments now in `superseded/` and are retained in `R/` for provenance only.
+- _Superseded:_ the earlier correlation-based simulation helpers (`simulate_correlations*.R`, `simulate_correlation_gradient*.R`, `simulate_metric_surrogacy.R`, `metric_surrogacy_from_trees.R`, `simulate_area_ranged.R`) are no longer part of the pipeline and now live in `superseded/` alongside the scripts that used them, for provenance only.
 
 **Figure builders**
 - `build_fig_sim_phase_{continuous,models,ratecorr,ntraits,treegen,pca,area}.R` — render the phase-diagram figures (main Fig. 2 and Supplementary Figs. S1–S6) from the cached `sim_three_way_*` rows.
