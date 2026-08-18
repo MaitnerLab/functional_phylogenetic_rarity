@@ -43,6 +43,6 @@ p <- ggplot(s, aes(sigma_f, pct_measured, fill = trait_minus_time)) +
         strip.text = element_text(face = "bold", size = 9.5),
         legend.title = element_text(size = 9))
 
-ggsave("figures/Fig_sim_phase.png", p, width = 11, height = 6, dpi = 300)
-ggsave("figures/Fig_sim_phase.pdf", p, width = 11, height = 6)
-cat("wrote figures/Fig_sim_phase.png/.pdf\n")
+ggsave("superseded/figures/Fig_sim_phase.png", p, width = 11, height = 6, dpi = 300)
+ggsave("superseded/figures/Fig_sim_phase.pdf", p, width = 11, height = 6)
+cat("wrote superseded/figures/Fig_sim_phase.png/.pdf\n")

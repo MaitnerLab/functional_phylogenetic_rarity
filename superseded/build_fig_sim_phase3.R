@@ -40,6 +40,6 @@ p <- ggplot(s, aes(sigma_f, pctm)) +
         strip.text = element_text(face = "bold", size = 9.5),
         legend.position = "bottom", legend.title = element_text(size = 9))
 
-ggsave(sprintf("figures/Fig_sim_phase3_%s.png", tag), p, width = 11, height = 4.2, dpi = 300)
-ggsave(sprintf("figures/Fig_sim_phase3_%s.pdf", tag), p, width = 11, height = 4.2)
-cat("wrote figures/Fig_sim_phase3_", tag, ".png/.pdf\n", sep = "")
+ggsave(sprintf("superseded/figures/Fig_sim_phase3_%s.png", tag), p, width = 11, height = 4.2, dpi = 300)
+ggsave(sprintf("superseded/figures/Fig_sim_phase3_%s.pdf", tag), p, width = 11, height = 4.2)
+cat("wrote superseded/figures/Fig_sim_phase3_", tag, ".png/.pdf\n", sep = "")
