@@ -1,4 +1,4 @@
-# Endemism surrogacy for the area-based analysis (script 12).
+# Endemism surrogacy for the area-based analysis (script 11).
 #
 # The functional/FRic surrogacy asks: does prioritising cells by PD capture the AMOUNT of function?
 # This asks the endemism analogue: does prioritising cells by PHYLOGENETIC ENDEMISM (PE) capture

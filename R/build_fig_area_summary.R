@@ -29,7 +29,7 @@ fric_occbin <- do.call(rbind, lapply(taxa, function(tx){
   }))
 }))
 
-## --- per-rep dendrogram-FD (script 14 rds) --------------------------------
+## --- per-rep dendrogram-FD (script 13 rds) --------------------------------
 dendro <- do.call(rbind, lapply(taxa, function(tx){
   fs <- list.files(file.path("surrogacy_area_dendrofd", tx, ts), pattern="\\.rds$", full.names=TRUE)
   do.call(rbind, lapply(fs, function(f){ r <- readRDS(f)
@@ -37,7 +37,7 @@ dendro <- do.call(rbind, lapply(taxa, function(tx){
                time=r$surrogacy_time_for_fd, trait=r$surrogacy_trait_for_fd, richness=r$surrogacy_richness_for_fd) }))
 }))
 
-## --- per-rep endemism hotspot + representation (script 13 rds) ------------
+## --- per-rep endemism hotspot + representation (script 12 rds) ------------
 endem <- do.call(rbind, lapply(taxa, function(tx){
   fs <- list.files(file.path("surrogacy_area_endemism", tx, ts), pattern="\\.rds$", full.names=TRUE)
   do.call(rbind, lapply(fs, function(f){ r <- readRDS(f)

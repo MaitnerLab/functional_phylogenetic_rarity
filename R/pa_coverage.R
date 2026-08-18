@@ -1,4 +1,4 @@
-# Descriptive baseline for area-based surrogacy (script 12): how much diversity the CURRENT
+# Descriptive baseline for area-based surrogacy (script 11): how much diversity the CURRENT
 # protected-area network already captures, at the 100 km grid scale.
 #
 # The surrogacy analysis itself is run FROM SCRATCH (no PA lock-in), because pre-seeding the

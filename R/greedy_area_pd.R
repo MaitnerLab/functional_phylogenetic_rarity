@@ -1,4 +1,4 @@
-# Complementarity-based greedy selection of grid cells that maximise Faith's PD (script 12).
+# Complementarity-based greedy selection of grid cells that maximise Faith's PD (script 11).
 #
 # DRAFT - not yet tested on real data. Produces the CELL ORDER for the max_pd_*_area curves:
 # at each step it adds the cell that adds the most NEW phylogenetic branch length (Faith's PD)

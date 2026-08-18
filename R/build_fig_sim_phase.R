@@ -5,7 +5,7 @@
 # % of replicates in which trait-scaling wins; heavy outline = time-scaling wins the majority of reps.
 # The contrast shows trait-scaling captures even unmeasured traits WHENEVER rates vary (sigma > 0);
 # only under a strict clock (sigma = 0) do the missing traits become uninformative and the edge fades.
-# Data: tables/sim_incomplete_traits_summary.csv (15_sim_incomplete_traits.R). Title lives in caption.
+# Data: tables/sim_incomplete_traits_summary.csv (18_sim_incomplete_traits.R). Title lives in caption.
 
 library(ggplot2); library(dplyr); library(scales)
 source("R/palette.R")

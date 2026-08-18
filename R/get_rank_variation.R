@@ -58,4 +58,3 @@ get_rank_variation <- function(parquet_folder){
 }
 
 
-

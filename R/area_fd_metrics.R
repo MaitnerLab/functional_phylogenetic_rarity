@@ -1,4 +1,4 @@
-# Functional-diversity coverage metrics for area-based surrogacy (script 12).
+# Functional-diversity coverage metrics for area-based surrogacy (script 11).
 #
 # Three metrics of "how much functional diversity a protected species set captures", reported
 # together so we can compare (and decide which go to the main text vs SI):

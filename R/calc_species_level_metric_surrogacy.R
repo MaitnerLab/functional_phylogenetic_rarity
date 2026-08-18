@@ -1,5 +1,5 @@
 # Species-level surrogacy for the FD-COVERAGE metrics (fric, occbin, repcov) - the metric
-# extension of the species-level analysis (script 11), and the counterpart of the area-level
+# extension of the species-level analysis (script 10), and the counterpart of the area-level
 # calc_area_level_surrogacy().
 #
 # The unit of selection is the SPECIES. We reuse the area machinery by treating each species as

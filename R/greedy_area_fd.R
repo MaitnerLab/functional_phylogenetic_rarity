@@ -1,5 +1,5 @@
 # Greedy selection of grid cells that maximise functional diversity (convex-hull volume) -
-# the FD ceiling for area-level surrogacy (script 12).
+# the FD ceiling for area-level surrogacy (script 11).
 #
 # The exact marginal-gain greedy (recompute hull(covered u cell) for every cell each step) is
 # intractable at ~13,000 cells (~90 min/replicate; see notes.Rmd prototype). This uses the key

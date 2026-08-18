@@ -254,4 +254,3 @@ birdlife_to_sparse <- function(input_directory = "spatial_data/birds/",
 
 }#end BirdLife to sparse fx
 
-

@@ -1,4 +1,4 @@
-# Generic max-coverage greedy over a cells x targets incidence matrix (script 12).
+# Generic max-coverage greedy over a cells x targets incidence matrix (script 11).
 #
 # Produces a cell ORDER that covers a target set as fast as possible: each step adds the cell
 # covering the most still-uncovered targets. This is the shared engine for every metric's

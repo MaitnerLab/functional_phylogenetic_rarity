@@ -1,4 +1,4 @@
-# Area-based (site-level) surrogacy driver (script 12), for MULTIPLE FD-coverage metrics.
+# Area-based (site-level) surrogacy driver (script 11), for MULTIPLE FD-coverage metrics.
 #
 # Area analogue of calc_species_level_surrogacy(): the unit of selection is the grid cell.
 # For each replicate it builds cell orders and measures how much functional diversity is

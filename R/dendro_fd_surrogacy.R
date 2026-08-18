@@ -1,5 +1,5 @@
 # Dendrogram-FD surrogacy (area level): a THIRD functional-amount response metric alongside
-# convex-hull FRic and occupied-bin richness (script 12).
+# convex-hull FRic and occupied-bin richness (script 11).
 #
 # Functional dendrogram FD (Petchey & Gaston 2002, 2006) is the functional twin of Faith's PD:
 # cluster the trait axes into a dendrogram and sum the branch lengths spanned by the protected

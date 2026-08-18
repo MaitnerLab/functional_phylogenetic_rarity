@@ -1,5 +1,5 @@
 # Derive the set of "protected" grid cells from WDPA polygons, for locking in as the starting
-# reserve network in area-based surrogacy (script 12). DRAFT - not yet tested against real
+# reserve network in area-based surrogacy (script 11). DRAFT - not yet tested against real
 # WDPA data.
 #
 # Follows the manuscript's approach (protectedplanet.net; Zupan et al. 2014): keep only

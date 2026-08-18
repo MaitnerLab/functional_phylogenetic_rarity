@@ -1,4 +1,4 @@
-# FD-vs-area accumulation curve for a given cell order (script 12). DRAFT - not yet tested
+# FD-vs-area accumulation curve for a given cell order (script 11). DRAFT - not yet tested
 # on real data.
 #
 # Given an ordered set of cells (from random / greedy_area_fd / greedy_area_pd), walk down
@@ -6,7 +6,7 @@
 # area breakpoint, record the functional diversity (convex-hull volume) of the accumulated
 # species. Run on ALL four cell orders with the SAME pct_iter_area so the curves share an
 # x-axis and their AUCs are comparable (this is the y-response for the area-level surrogacy,
-# analogous to how random/max_fd/max_pd all report FD in script 11).
+# analogous to how random/max_fd/max_pd all report FD in script 10).
 #
 # Column order of the output is (area_frac, FD, n_cells) so get_aucs() integrates FD over
 # area (its cols 1 and 2), matching the species-level pipeline's AUC convention.

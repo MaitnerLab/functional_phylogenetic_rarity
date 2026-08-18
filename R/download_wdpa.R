@@ -1,11 +1,11 @@
 # One-time download of the global WDPA protected-area data from Protected Planet
 # (https://www.protectedplanet.net/en/thematic-areas/wdpa) for the area-based surrogacy
-# analysis (script 12).
+# analysis (script 11).
 #
 # Output (git-ignored - large): spatial_data/protected_areas/
 #   - WDPA_<Mon><Year>_Public.zip      : the raw monthly global release, and
 #   - WDPA_<Mon><Year>_Public.gdb/     : the unzipped file geodatabase, and
-#   - wdpa_IUCN_I_II.gpkg              : the IUCN category I-II subset that script 12 reads.
+#   - wdpa_IUCN_I_II.gpkg              : the IUCN category I-II subset that script 11 reads.
 #
 # APPROACH. We download the current global release directly from Protected Planet's CloudFront
 # host, unzip the file geodatabase, and read ONLY the IUCN I-II polygons via a source-side SQL
@@ -52,7 +52,7 @@ poly_layer <- grep("poly", sf::st_layers(gdb)$name, ignore.case = TRUE, value = 
 q <- sprintf("SELECT * FROM \"%s\" WHERE IUCN_CAT IN ('Ia','Ib','II')", poly_layer)
 wdpa_I_II <- sf::st_read(gdb, query = q, quiet = TRUE)
 
-# --- 5. save the small subset that script 12 reads ------------------------
+# --- 5. save the small subset that script 11 reads ------------------------
 # protected_area_cells() reads this .gpkg directly (its default categories already match, so
 # the filter there is a harmless no-op).
 sf::st_write(wdpa_I_II, file.path(dest_dir, "wdpa_IUCN_I_II.gpkg"), delete_dsn = TRUE, quiet = TRUE)
@@ -60,7 +60,7 @@ sf::st_write(wdpa_I_II, file.path(dest_dir, "wdpa_IUCN_I_II.gpkg"), delete_dsn =
 message("Saved ", nrow(wdpa_I_II), " IUCN I-II protected areas to ",
         file.path(dest_dir, "wdpa_IUCN_I_II.gpkg"))
 
-# In 12_area_level_surrogacy.R set:
+# In 11_area_level_surrogacy.R set:
 #   wdpa_path <- "spatial_data/protected_areas/wdpa_IUCN_I_II.gpkg"
 
 

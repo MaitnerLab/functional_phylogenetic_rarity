@@ -3,7 +3,7 @@
 # trait-scaled PD, and direct FD (greedy on the MEASURED functional metric). Winner of a cell = the
 # tool most often best at capturing the TRUE full functional space (highest full-space AUC). Tile
 # colour = modal winner; label + opacity = win share (how consistently that tool wins; ~33% = 3-way
-# toss-up). Data: tables/sim_three_way_summary_<tag>.csv (15b_sim_three_way.R). Title in caption.
+# toss-up). Data: tables/sim_three_way_summary_<tag>.csv (18b_sim_three_way.R). Title in caption.
 # Usage: Rscript R/build_fig_sim_phase3.R [tag]
 
 library(ggplot2); library(dplyr)

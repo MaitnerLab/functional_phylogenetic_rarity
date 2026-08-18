@@ -1,4 +1,4 @@
-# Build a cell x species occurrence matrix for area-based (site-level) surrogacy (script 12).
+# Build a cell x species occurrence matrix for area-based (site-level) surrogacy (script 11).
 #
 # DRAFT - not yet tested against the real tidy occurrence data. Mirrors the cell-by-species
 # construction inside make_diversity_metric_rasters_fast(), but returns a SPARSE matrix

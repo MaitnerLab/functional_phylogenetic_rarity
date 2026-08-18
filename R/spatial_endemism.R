@@ -1,4 +1,4 @@
-# Phylogenetic and functional endemism per grid cell, for the area-based analysis (script 12).
+# Phylogenetic and functional endemism per grid cell, for the area-based analysis (script 11).
 #
 # Phylogenetic Endemism (PE, Rosauer et al. 2009): PD with each branch weighted by the inverse of
 # its geographic range. PE(cell) = sum over branches present in the cell of L_b / R_b, where L_b is
