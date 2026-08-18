@@ -294,7 +294,7 @@ steps expose parallel and memory options (`future::plan`, `options(future.global
   `surrogacy/tuning/*_n_penalty_tuning.rds`) if the trait set or `pca_variance` changes.
 - **Manuscript vs. code scope.** The code covers **both birds and mammals**, multiple trait
   sets, a molecular-tree benchmark, and the full simulation suite; the manuscript draft
-  evolves alongside it and may lag the code at any given moment. See [notes.rmd](notes.rmd)
+  evolves alongside it and may lag the code at any given moment. See [notes.md](notes.md)
   for manuscript updates flagged by the surrogacy work (PCA/PCoA scoping; re-running
   surrogacy numbers under the corrected maximum-FD envelope).
 - **Trait coverage & imputation.** Results depend on which traits are included and on
