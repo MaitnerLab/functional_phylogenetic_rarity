@@ -17,7 +17,7 @@
 #' @return data.frame(metric, surrogacy_time, surrogacy_trait, sigma, tree).
 
 library(phytools); library(ape); library(traittree); library(Matrix); library(geometry)
-source("R/metric_surrogacy_from_trees.R")
+source("superseded/metric_surrogacy_from_trees.R")
 
 simulate_metric_surrogacy <- function(sigma_vector = c(0, 0.001, 0.01, 0.1),
                                       max_measured = 10,

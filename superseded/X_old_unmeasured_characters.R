@@ -13,8 +13,8 @@
 
 
 ##############################################
-  source("R/simulate_correlations.R")
-  source("R/simulate_correlation_gradient.R")
+  source("superseded/simulate_correlations.R")
+  source("superseded/simulate_correlation_gradient.R")
 
 
   #
@@ -617,7 +617,7 @@ test <- data.frame(n_traits_output_100k$out_cor,
   # Sim 2
 
 
-source("R/simulate_correlation_gradient_sampling_density.R")
+source("superseded/simulate_correlation_gradient_sampling_density.R")
 
 
 if(!file.exists("simulation_outputs/sampling_density_output.RDS")){
@@ -757,7 +757,7 @@ ggsave(filename = "figures/combined_sampling_density_plot.svg",
 
 # Sim 3
 
-source("R/simulate_correlation_gradient_phy_scale.R")
+source("superseded/simulate_correlation_gradient_phy_scale.R")
 
 
 if(!file.exists("simulation_outputs/phy_scale_output.RDS")){

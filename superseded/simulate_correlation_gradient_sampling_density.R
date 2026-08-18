@@ -6,7 +6,7 @@ library(traittree)
 #' @param coverage_vector numeric (1 to 100). Vector of percentages to sample (Across all traits and species)
 #' @param max_attempts integer.  Maximum number of attempts to try fitting a phyolpars model.
 #' @param n_traits_total Total number of traits to simulate
-source("R/simulate_correlations_varying_trait_coverage.R")
+source("superseded/simulate_correlations_varying_trait_coverage.R")
 simulate_correlation_gradient_sampling_density <- function(n_traits_total = 20,
                                                            n_trees = 10,
                                                            n_tips = 1000,

@@ -6,7 +6,7 @@
 
 library(phytools); library(dplyr); library(tidyr); library(tibble)
 library(funrar); library(traittree); library(ape); library(mvMORPH); library(caper); library(phangorn)
-source("R/simulate_correlations_model.R")
+source("superseded/simulate_correlations_model.R")
 
 n_trees <- 10; n_tips <- 100; n_years <- 1000; seed <- 2005
 grid <- list(
