@@ -44,6 +44,6 @@ pB <- ggplot() +
   ggtitle(sprintf("...but only %d%% of species have a\nprotected functional counterpart", pct_repr)) + base
 
 p <- pA + pB
-ggsave("figures/FigS2_hull_saturation.png", p, width = 8.4, height = 4.3, dpi = 300)
-ggsave("figures/FigS2_hull_saturation.pdf", p, width = 8.4, height = 4.3)
-cat("wrote figures/FigS2_hull_saturation.png/.pdf  (represented =", pct_repr, "%)\n")
+ggsave("figures/FigS_hull_saturation.png", p, width = 8.4, height = 4.3, dpi = 300)
+ggsave("figures/FigS_hull_saturation.pdf", p, width = 8.4, height = 4.3)
+cat("wrote figures/FigS_hull_saturation.png/.pdf  (represented =", pct_repr, "%)\n")

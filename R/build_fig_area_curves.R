@@ -1,4 +1,4 @@
-# Figure: area-level accumulation curves with a species-richness baseline (main-text Fig 6 / Fig S1).
+# SI figure: area-level accumulation curves with a species-richness baseline (Fig. S9).
 # For one replicate, selects 100 km grid cells by random / max-PD(time) / max-PD(trait) / max-richness
 # / max-metric(ceiling), and plots the fraction of a functional metric captured vs fraction of area,
 # for an EXTENT metric (occupied-bin richness; trait-scaling wins) and a REPRESENTATION metric
@@ -91,6 +91,6 @@ p <- ggplot(dat, aes(area_frac, captured, colour = Order, linetype = Order)) +
        colour = NULL, linetype = NULL) +
   theme_bw(base_size = 11) + theme(legend.position = "bottom",
         strip.background = element_rect(fill = "grey95"), panel.grid.minor = element_blank())
-ggsave("figures/Fig6_area_curves.png", p, width = 9, height = 4.2, dpi = 300)
-ggsave("figures/Fig6_area_curves.pdf", p, width = 9, height = 4.2)
-cat("wrote figures/Fig6_area_curves.png/.pdf and tables/fig_area_curves_data.csv\n")
+ggsave("figures/FigS_area_curves.png", p, width = 9, height = 4.2, dpi = 300)
+ggsave("figures/FigS_area_curves.pdf", p, width = 9, height = 4.2)
+cat("wrote figures/FigS_area_curves.png/.pdf and tables/fig_area_curves_data.csv\n")
