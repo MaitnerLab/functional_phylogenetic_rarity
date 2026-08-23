@@ -51,6 +51,7 @@ source("R/simulate_three_way.R")   # .auc_full, three_way_one, and (via it) simu
 
 # One area-level replicate: identical to three_way_one() but selecting cells over simulated ranges.
 three_way_area_one <- function(n_tips = 200, n_total = 32, n_measured = 16, sigma = 0.05,
+                               include_blend = FALSE,
                                pca_axes = 4, occbin_bins = 4, pct_iter = seq(0.05, 1, by = 0.05),
                                seed = NULL, rate_model = "lognormal", trait_model = "BM",
                                grid = 16L, range_frac_mean = 0.05, phylo_spatial = TRUE){
@@ -90,6 +91,19 @@ three_way_area_one <- function(n_tips = 200, n_total = 32, n_measured = 16, sigm
                time     = greedy_area_pd(sim$time_tree,  cbs, max_area_frac = 1)$order,
                trait    = greedy_area_pd(sim$trait_tree, cbs, max_area_frac = 1)$order,
                richness = greedy_area_coverage(cbs$matrix, max_area_frac = 1)$order)
+  if(include_blend){
+    # the other route to combining: blend the pairwise distance matrices, then UPGMA so the result
+    # can drive the same greedy cell selection as every other arm
+    nm <- function(m) m / max(m)
+    spp     <- cbs$species
+    D_tr    <- nm(as.matrix(stats::dist(et_meas[spp, , drop = FALSE])))
+    D_time  <- nm(cophenetic.phylo(sim$time_tree))[spp, spp]
+    D_trait <- nm(cophenetic.phylo(sim$trait_tree))[spp, spp]
+    upgma_order <- function(D) greedy_area_pd(
+      ape::as.phylo(stats::hclust(stats::as.dist(D), method = "average")), cbs, max_area_frac = 1)$order
+    base$blend_time_a25  <- upgma_order(0.25 * D_time  + 0.75 * D_tr)
+    base$blend_trait_a25 <- upgma_order(0.25 * D_trait + 0.75 * D_tr)
+  }
   A <- .auc_full(cbs, base, et_full, ctx_full, fd_ctx_full, pct_iter)
 
   auc_full_of <- function(order, metric) if(metric == "fd_dendro"){
@@ -111,6 +125,8 @@ three_way_area_one <- function(n_tips = 200, n_total = 32, n_measured = 16, sigm
                auc_random = A[[mt]][["random"]],
                auc_time   = A[[mt]][["time"]],
                auc_trait  = A[[mt]][["trait"]],
+               auc_blend_time  = if(include_blend) A[[mt]][["blend_time_a25"]]  else NA_real_,
+               auc_blend_trait = if(include_blend) A[[mt]][["blend_trait_a25"]] else NA_real_,
                auc_rich   = A[[mt]][["richness"]],
                auc_fd     = auc_full_of(o_fd[[mt]],   mt),
                auc_ceil   = auc_full_of(o_ceil[[mt]], mt))

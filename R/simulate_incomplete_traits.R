@@ -28,7 +28,7 @@ simulate_incomplete_one <- function(n_tips = 200, n_total = 8, n_measured = 4,
                                     sigma = 0.05, n_years = 1000, seed = NULL,
                                     rate_model = c("lognormal", "bm_rate_trait"),
                                     trait_model = c("BM", "OU", "EB", "two_rate"),
-                                    among_trait_rho = 1,
+                                    among_trait_rho = 1, trait_cor = 0,
                                     tree_gen = c("yule", "birth_death", "high_turnover", "coalescent")){
   rate_model <- match.arg(rate_model)
   trait_model <- match.arg(trait_model)
@@ -122,6 +122,16 @@ simulate_incomplete_one <- function(n_tips = 200, n_total = 8, n_measured = 4,
       ape::rTraitCont(tt, model = "OU", sigma = 1, alpha = alpha, theta = 0, root.value = 0), numeric(n_tips))
   } else {
     traits <- vapply(seq_len(n_total), function(j) ape::rTraitCont(tt, model = "BM", sigma = 1), numeric(n_tips))
+  }
+  # Correlated traits. Simulated traits are independent by default, which makes an n_total-trait pool
+  # n_total independent axes. Real trait sets are nothing like that: the eight mammal traits used here
+  # have mean pairwise |r| = 0.69 and about 1.8 effective dimensions, the seven bird traits 0.57 and
+  # about 2.1. Multiplying independent Brownian traits by the Cholesky factor of an equicorrelation
+  # matrix leaves them multivariate Brownian, with cross-trait covariance trait_cor, and preserves
+  # per-trait variance, so this changes redundancy alone and nothing else.
+  if(trait_cor > 0 && n_total > 1){
+    R <- matrix(trait_cor, n_total, n_total); diag(R) <- 1
+    traits <- traits %*% chol(R)
   }
   rownames(traits) <- tree$tip.label; colnames(traits) <- paste0("t", seq_len(n_total))
   measured <- traits[, seq_len(n_measured), drop = FALSE]

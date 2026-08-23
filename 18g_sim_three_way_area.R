@@ -13,10 +13,14 @@ source("R/simulate_three_way_area.R")
 args   <- commandArgs(trailingOnly = TRUE)
 n_pts  <- if(length(args) >= 1) as.integer(args[1]) else 1200
 ncores <- if(length(args) >= 2) as.integer(args[2]) else 4
+# do_blend adds the two blended-distance arms (dated tree and rescaled tree, both at a mixing weight
+# of 0.25, converted to trees by UPGMA) and writes to a separate file so the existing SI area result
+# is left intact.
+do_blend <- if(length(args) >= 3) as.logical(args[3]) else FALSE
 
 n_total <- 32; n_tips <- 200; grid <- 16L
 
-raw_file <- "tables/sim_three_way_area_raw.csv"; tmp_file <- paste0(raw_file, ".tmp")
+raw_file <- if(do_blend) "tables/sim_area_blend_raw.csv" else "tables/sim_three_way_area_raw.csv"; tmp_file <- paste0(raw_file, ".tmp")
 checkpoint <- function(d){ write.csv(d, tmp_file, row.names = FALSE)
   if(file.exists(raw_file)) file.remove(raw_file); file.rename(tmp_file, raw_file) }
 cache <- if(file.exists(raw_file)) read.csv(raw_file, stringsAsFactors = FALSE) else
@@ -40,11 +44,12 @@ if(nrow(todo)){
   `%dopar%` <- foreach::`%dopar%`
   chunks <- split(seq_len(nrow(todo)), ceiling(seq_len(nrow(todo)) / max(ncores * 3L, 12L)))
   for(ci in seq_along(chunks)){ sub <- todo[chunks[[ci]], ]
-    res <- foreach(j = seq_len(nrow(sub)), .combine = rbind, .export = c("sub", "n_tips", "n_total", "grid"),
+    res <- foreach(j = seq_len(nrow(sub)), .combine = rbind, .export = c("sub", "n_tips", "n_total", "grid","do_blend"),
                    .packages = c("phytools","ape","traittree","Matrix","geometry")) %dopar% {
       source("R/simulate_three_way_area.R"); g <- sub[j, ]
       r <- tryCatch(three_way_area_one(n_tips = n_tips, n_total = n_total, n_measured = g$n_measured,
-                                       sigma = g$sigma, seed = g$seed, grid = grid),
+                                       sigma = g$sigma, seed = g$seed, grid = grid,
+                                       include_blend = do_blend),
                     error = function(e) NULL)
       if(!is.null(r)) r$point <- g$point
       r

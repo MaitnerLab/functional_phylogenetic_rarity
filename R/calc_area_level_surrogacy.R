@@ -46,6 +46,7 @@ calc_area_level_surrogacy <- function(occurrence_folder,
                                       min_coverage = 0.01,
                                       n_reps = NULL,
                                       ncores = 2,
+                                      blend_a = NULL,
                                       overwrite = FALSE){
 
   source("R/build_cbs.R")
@@ -72,7 +73,12 @@ calc_area_level_surrogacy <- function(occurrence_folder,
   locked_cells <- if(!is.null(protected_cells)) locked_cells_from_pa(protected_cells, cbs) else NULL
 
   # one output sub-folder per cell order: shared (random + 2 max-PD) + one ceiling per metric
+  # blend_a adds the other route to combining (Cadotte et al. 2013): mix the scaled patristic
+  # distances of the time-scaled and trait-scaled trees with the measured trait distances, then UPGMA
+  # so the result can drive the same greedy cell accumulation as every other order. Costs one
+  # species x species matrix per replicate, so it is off by default.
   order_types <- c("random_area", "max_pd_time_area", "max_pd_trait_area",
+                   if(!is.null(blend_a)) "max_pd_blend_area",
                    paste0("max_", metrics, "_area"))
   for(d in order_types){
     if(!dir.exists(file.path(output_base_dir, d))) dir.create(file.path(output_base_dir, d), recursive = TRUE)
@@ -120,6 +126,20 @@ calc_area_level_surrogacy <- function(occurrence_folder,
     orders[["random_area"]]       <- ro[seq_len(min(length(ro), floor(max_area_frac * cbs$n_cells)))]
     orders[["max_pd_time_area"]]  <- greedy_area_pd(task$time_tree, cbs, locked_cells = locked_cells,
                                                     max_area_frac = max_area_frac)$order
+    if(!is.null(blend_a)){
+      nm <- function(m) m / max(m)
+      spp <- cbs$species
+      tt_i <- read.tree(task$trait_tree_file)
+      D_trait <- nm(cophenetic.phylo(keep.tip(tt_i, spp)))[spp, spp]
+      D_tr    <- nm(as.matrix(stats::dist(traits_i[spp, , drop = FALSE])))
+      Dc <- blend_a * D_trait + (1 - blend_a) * D_tr
+      rm(D_trait, D_tr); gc()
+      blend_tree <- ape::as.phylo(stats::hclust(stats::as.dist(Dc), method = "average"))
+      rm(Dc); gc()
+      orders[["max_pd_blend_area"]] <- greedy_area_pd(blend_tree, cbs, locked_cells = locked_cells,
+                                                      max_area_frac = max_area_frac)$order
+      rm(blend_tree); gc()
+    }
     orders[["max_pd_trait_area"]] <- greedy_area_pd(read.tree(task$trait_tree_file), cbs,
                                                     locked_cells = locked_cells, max_area_frac = max_area_frac)$order
     for(m in metrics){
@@ -154,22 +174,28 @@ calc_area_level_surrogacy <- function(occurrence_folder,
   for(m in metrics){
     r  <- auc_of("random_area", m);       names(r)[2]  <- "random_AUC"
     pt <- auc_of("max_pd_time_area", m);  names(pt)[2] <- "pd_time_AUC"
+    pb <- if(!is.null(blend_a)){ z <- auc_of("max_pd_blend_area", m); names(z)[2] <- "pd_blend_AUC"; z } else NULL
     pr <- auc_of("max_pd_trait_area", m); names(pr)[2] <- "pd_trait_AUC"
     mx <- auc_of(paste0("max_", m, "_area"), m); names(mx)[2] <- "max_AUC"
 
-    j <- Reduce(function(a, b) merge(a, b, by = "iteration"), list(r, pt, pr, mx))
+    j <- Reduce(function(a, b) merge(a, b, by = "iteration"),
+                c(list(r, pt, pr), if(!is.null(pb)) list(pb), list(mx)))
     j$metric <- m
     denom <- j$max_AUC - j$random_AUC
     j$surrogacy_time_for_fd  <- (j$pd_time_AUC  - j$random_AUC) / denom
     j$surrogacy_trait_for_fd <- (j$pd_trait_AUC - j$random_AUC) / denom
+    if(!is.null(blend_a)) j$surrogacy_blend_for_fd <- (j$pd_blend_AUC - j$random_AUC) / denom
     all_scores <- rbind(all_scores, j)
   }
 
   # per-metric summary across replicates
   agg <- function(df){
     st <- df$surrogacy_time_for_fd; sr <- df$surrogacy_trait_for_fd
+    sb <- if(!is.null(blend_a)) df$surrogacy_blend_for_fd else NULL
     data.frame(metric = df$metric[1], n_replicates = nrow(df),
                mean_surrogacy_time = mean(st, na.rm = TRUE), mean_surrogacy_trait = mean(sr, na.rm = TRUE),
+               mean_surrogacy_blend = if(is.null(sb)) NA_real_ else mean(sb, na.rm = TRUE),
+               pct_trait_over_blend = if(is.null(sb)) NA_real_ else mean(sr > sb, na.rm = TRUE),
                median_surrogacy_time = median(st, na.rm = TRUE), median_surrogacy_trait = median(sr, na.rm = TRUE),
                max_surrogacy_trait = max(sr, na.rm = TRUE),
                pct_trait_better_than_time = mean(sr > st, na.rm = TRUE) * 100,

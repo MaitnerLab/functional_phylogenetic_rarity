@@ -10,7 +10,11 @@
 #   random     grey   - random / null baseline
 PAL <- c(
   time       = "#006D77",
+  time_sqrt  = "#6FC5CE",   # square-root-transformed dated tree: a lighter teal, so the two
+                            # dated-tree arms read as a family and are told apart by lightness
   trait      = "#FF4FA3",
+  blend      = "#4C6FD6",   # blended trait + phylogenetic distances: the OTHER route to combining,
+                            # a blue that sits apart from both the teal (time) and pink (trait) families
   functional = "#9D4EDD",
   richness   = "#E6C400",
   random     = "#8A8F98"

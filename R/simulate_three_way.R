@@ -21,13 +21,39 @@ source("R/simulate_incomplete_traits.R")   # simulate_incomplete_one, .identity_
                                             .trapz_auc(crv$area_frac, crv$captured_frac) }, numeric(1)))
 }
 
+# include_sqrt_time adds a FOURTH tool: greedy max-PD on a dated tree whose branch lengths have been
+# square-root transformed. Under Brownian motion the expected Euclidean phenotypic displacement over
+# a branch grows with the square root of its duration rather than linearly (Letten & Cornwell 2015),
+# so this arm asks whether correcting that functional form alone, using no trait data, is enough.
+# Defaults to FALSE so that the existing drivers and their cached outputs are unaffected.
+# include_blend adds the OTHER way of combining traits and phylogeny (Cadotte, Albert & Walker 2013):
+# blend the pairwise distance matrices, D = a * D_phylo + (1 - a) * D_trait, build a UPGMA tree from
+# the result, and select on that. Three arms are added: the blend built on the DATED tree at two
+# mixing weights, and the blend built on the TRAIT-SCALED tree, which asks whether rescaling helps
+# even when blending is the vehicle. Real-data versions of these comparisons (scripts 22 to 24) hold
+# rate heterogeneity fixed at whatever birds and mammals have and use a trait space of only 7 or 8
+# axes; running them here varies rate heterogeneity and scores against a large unmeasured space.
+# include_corr additionally scores every tool the way the REAL-DATA comparisons did: correlation
+# between the tool's nearest-neighbour distinctiveness and nearest-neighbour uniqueness in the full
+# trait space. Scoring both ways on identical data isolates whether the real-data and simulation
+# results disagree because of the target metric rather than the data.
+#
+# include_cv_blend adds a blend whose mixing weight is CROSS-VALIDATED within the measured traits:
+# each measured trait is held out in turn, the weight is chosen to predict it from the others plus
+# the phylogeny, and only then is the tuned blend scored against the full space. This is the weight a
+# practitioner could actually obtain. a_oracle_corr, chosen against the full space, is returned
+# alongside it so the cost of honest tuning is visible.
 three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.05,
                           pca_axes = 4, occbin_bins = 4, pct_iter = seq(0.05, 1, by = 0.05), seed = NULL,
                           rate_model = "lognormal", trait_model = "BM", among_trait_rho = 1,
-                          tree_gen = "yule"){
+                          tree_gen = "yule", trait_cor = 0,
+                          include_sqrt_time = FALSE, include_blend = FALSE,
+                          include_corr = FALSE, include_cv_blend = FALSE,
+                          a_grid = seq(0, 1, by = 0.125), max_folds = 6L){
   sim <- simulate_incomplete_one(n_tips, n_total, n_measured, sigma, seed = seed,
                                  rate_model = rate_model, trait_model = trait_model,
-                                 among_trait_rho = among_trait_rho, tree_gen = tree_gen)
+                                 among_trait_rho = among_trait_rho, trait_cor = trait_cor,
+                                 tree_gen = tree_gen)
   cbs <- .identity_cbs(rownames(sim$traits_full)); species <- cbs$species
 
   # full-trait functional space = the evaluation target
@@ -48,6 +74,25 @@ three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.0
   base <- list(random = sample(cbs$n_cells),
                time    = greedy_area_pd(sim$time_tree,  cbs, max_area_frac = 1)$order,
                trait   = greedy_area_pd(sim$trait_tree, cbs, max_area_frac = 1)$order)
+  if(include_sqrt_time){
+    sqrt_tree <- sim$time_tree; sqrt_tree$edge.length <- sqrt(sqrt_tree$edge.length)
+    base$time_sqrt <- greedy_area_pd(sqrt_tree, cbs, max_area_frac = 1)$order
+  }
+  if(include_blend){
+    nm <- function(m) m / max(m)
+    # the blend's trait component is the MEASURED functional space, exactly what the direct-FD tool
+    # sees, so no arm gets access to traits another arm cannot use
+    D_tr    <- nm(as.matrix(stats::dist(et_meas[species, , drop = FALSE])))
+    D_time  <- nm(cophenetic.phylo(sim$time_tree))[species, species]
+    D_trait <- nm(cophenetic.phylo(sim$trait_tree))[species, species]
+    upgma_order <- function(D){
+      ph <- ape::as.phylo(stats::hclust(stats::as.dist(D), method = "average"))
+      greedy_area_pd(ph, cbs, max_area_frac = 1)$order
+    }
+    base$blend_time_a12  <- upgma_order(0.125 * D_time  + 0.875 * D_tr)
+    base$blend_time_a25  <- upgma_order(0.250 * D_time  + 0.750 * D_tr)
+    base$blend_trait_a25 <- upgma_order(0.250 * D_trait + 0.750 * D_tr)
+  }
   A <- .auc_full(cbs, base, et_full, ctx_full, fd_ctx_full, pct_iter)
 
   # tool 3 (direct FD) orderings are metric-specific and built from MEASURED traits; score on full
@@ -57,18 +102,80 @@ three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.0
   o_fd  <- list(fric      = greedy_fric_ceiling(et_meas, cbs, max_area_frac = 1)$order,
                 occbin    = greedy_area_coverage(metric_incidence("occbin", cbs, ctx_meas), max_area_frac = 1)$order,
                 fd_dendro = greedy_area_pd(fdend_meas, cbs, max_area_frac = 1)$order)
+  # ---- correlation-style scoring, matching the real-data comparisons ------------------------------
+  CORR <- NULL; CVOUT <- NULL
+  if(include_corr || include_cv_blend){
+    nmz  <- function(m) m / max(m)
+    nnd  <- function(D){ diag(D) <- Inf; apply(D, 1, min) }
+    nn_x <- function(X){ D <- as.matrix(stats::dist(X)); diag(D) <- Inf; apply(D, 1, min) }
+    tgt      <- nn_x(et_full)                                    # truth, same space the AUC targets
+    D_time_m <- nmz(cophenetic.phylo(sim$time_tree))[species, species]
+    D_tr_m   <- nmz(as.matrix(stats::dist(et_meas[species, , drop = FALSE])))
+    if(include_corr){
+      nn_tree <- function(ph){ D <- nmz(cophenetic.phylo(ph))[species, species]; nnd(D) }
+      CORR <- list(time  = cor(nn_tree(sim$time_tree),  tgt),
+                   trait = cor(nn_tree(sim$trait_tree), tgt),
+                   fd    = cor(nn_x(et_meas[species, , drop = FALSE]), tgt))
+      if(include_sqrt_time){ st <- sim$time_tree; st$edge.length <- sqrt(st$edge.length)
+                             CORR$time_sqrt <- cor(nn_tree(st), tgt) }
+      CORR$blend_time_a12  <- cor(nnd(0.125 * D_time_m + 0.875 * D_tr_m), tgt)
+      CORR$blend_time_a25  <- cor(nnd(0.250 * D_time_m + 0.750 * D_tr_m), tgt)
+      D_trait_m <- nmz(cophenetic.phylo(sim$trait_tree))[species, species]
+      CORR$blend_trait_a25 <- cor(nnd(0.250 * D_trait_m + 0.750 * D_tr_m), tgt)
+    }
+    if(include_cv_blend){
+      meas <- sim$traits_measured[species, , drop = FALSE]       # raw measured traits, as a user has
+      k <- ncol(meas)
+      if(k >= 2){
+        folds <- if(k <= max_folds) seq_len(k) else sample.int(k, max_folds)
+        cvmat <- vapply(folds, function(j){
+          D_rest <- nmz(as.matrix(stats::dist(meas[, -j, drop = FALSE])))
+          held   <- nn_x(meas[, j, drop = FALSE])
+          vapply(a_grid, function(a) cor(nnd(a * D_time_m + (1 - a) * D_rest), held), numeric(1))
+        }, numeric(length(a_grid)))
+        a_cv <- a_grid[which.max(rowMeans(cvmat))]
+      } else a_cv <- NA_real_
+      # weight chosen against the full space, for comparison only
+      perf <- vapply(a_grid, function(a) cor(nnd(a * D_time_m + (1 - a) * D_tr_m), tgt), numeric(1))
+      CVOUT <- list(a_cv = a_cv, a_oracle_corr = a_grid[which.max(perf)],
+                    corr_cv = if(is.na(a_cv)) NA_real_ else perf[match(a_cv, a_grid)],
+                    corr_oracle = max(perf))
+      if(!is.na(a_cv))
+        base$blend_cv <- greedy_area_pd(
+          ape::as.phylo(stats::hclust(stats::as.dist(a_cv * D_time_m + (1 - a_cv) * D_tr_m),
+                                      method = "average")), cbs, max_area_frac = 1)$order
+    }
+  }
+  if(!is.null(CVOUT) && !is.null(base$blend_cv))
+    A <- .auc_full(cbs, base["blend_cv"], et_full, ctx_full, fd_ctx_full, pct_iter) |>
+         (\(z) { for(mt in names(A)) A[[mt]][["blend_cv"]] <- z[[mt]][["blend_cv"]]; A })()
+
   # full-trait greedy ceiling (reference/surrogacy denominator), per metric
   o_ceil <- list(fric      = greedy_fric_ceiling(et_full, cbs, max_area_frac = 1)$order,
                  occbin    = greedy_area_coverage(metric_incidence("occbin", cbs, ctx_full), max_area_frac = 1)$order,
                  fd_dendro = greedy_area_pd(fdend_full, cbs, max_area_frac = 1)$order)
 
   do.call(rbind, lapply(c("fric","occbin","fd_dendro"), function(mt){
-    data.frame(metric = mt, sigma = sigma, n_measured = n_measured, n_total = n_total,
+    out <- data.frame(metric = mt, sigma = sigma, n_measured = n_measured, n_total = n_total,
+               trait_cor = trait_cor,
                frac_measured = n_measured / n_total, rate_cv = sim$rate_cv, rate_sd = sim$rate_sd,
                auc_random = A[[mt]][["random"]],
                auc_time   = A[[mt]][["time"]],
                auc_trait  = A[[mt]][["trait"]],
                auc_fd     = auc_full_of(o_fd[[mt]],   mt),
                auc_ceil   = auc_full_of(o_ceil[[mt]], mt))
+    if(include_sqrt_time) out$auc_time_sqrt <- A[[mt]][["time_sqrt"]]
+    if(include_blend){
+      out$auc_blend_time_a12  <- A[[mt]][["blend_time_a12"]]
+      out$auc_blend_time_a25  <- A[[mt]][["blend_time_a25"]]
+      out$auc_blend_trait_a25 <- A[[mt]][["blend_trait_a25"]]
+    }
+    if(!is.null(CORR)) for(nm in names(CORR)) out[[paste0("corr_", nm)]] <- CORR[[nm]]
+    if(!is.null(CVOUT)){
+      out$a_cv <- CVOUT$a_cv; out$a_oracle_corr <- CVOUT$a_oracle_corr
+      out$corr_blend_cv <- CVOUT$corr_cv; out$corr_blend_oracle <- CVOUT$corr_oracle
+      out$auc_blend_cv <- if(!is.null(A[[mt]][["blend_cv"]])) A[[mt]][["blend_cv"]] else NA_real_
+    }
+    out
   }))
 }
