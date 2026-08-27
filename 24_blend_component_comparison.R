@@ -87,9 +87,14 @@ for (rep_i in seq_len(n_trees)) {
 
 raw <- do.call(rbind, res)
 write_csv(raw, sprintf("tables/blend_component_%s_raw.csv", taxon))
+# NOTE: the mean columns must NOT reuse the raw column names. summarise() evaluates left to right,
+# so best_dated = mean(best_dated) shadows the raw column and every later reference sees the SCALAR
+# mean. pct_rescaled_better was therefore comparing two numbers and returning exactly 0 or 1 for
+# every group, which read as "the rescaled component never wins". The true value is 6.3 percent.
 summ <- raw %>% group_by(taxon, k) %>%
-  summarise(n = n(), best_dated = mean(best_dated), best_rescaled = mean(best_rescaled),
+  summarise(n = n(), mean_dated = mean(best_dated), mean_rescaled = mean(best_rescaled),
             pct_rescaled_better = mean(best_rescaled > best_dated),
+            pct_rescaled_better_a25 = mean(rescaled_a025 > dated_a025),
             median_a_dated = median(a_best_dated), median_a_rescaled = median(a_best_rescaled),
             .groups = "drop")
 write_csv(summ, sprintf("tables/blend_component_%s_summary.csv", taxon))
