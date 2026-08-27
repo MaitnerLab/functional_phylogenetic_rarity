@@ -7,19 +7,29 @@
 #                  nearest-neighbour uniqueness in the complete trait space (what EDGE-like and
 #                  FUSE-like uses ask)
 # Only the functional form of the objective differs, so any difference between the panels is caused
-# by the question rather than by the data. Reads tables/sim_three_way_random_metriccv.csv (18m).
+# by the question rather than by the data.
+#
+# The two blend arms are tuned by CROSS-VALIDATION, each choosing its own mixing weight from the
+# measured traits alone (Methods). An earlier version scored both at a fixed weight of 0.25, which
+# confounded the choice of phylogenetic component with the choice of weight: the dated and the
+# rescaled component do not prefer the same weight, so whichever the fixed value happened to suit
+# won. At a fixed 0.25 the rescaled component appeared better in about 88 percent of scenarios;
+# letting each blend choose its own weight removes most of that gap, and the real mammal data
+# (24_blend_component_comparison.R) favours the dated component under either rule. Tuning is what a
+# practitioner can actually do, so it is what the figure now shows.
+# Reads tables/sim_three_way_random_metriccv2.csv (18m, uniform-CV design, 250 points, n_total 16).
 suppressMessages({library(dplyr); library(tidyr); library(ggplot2); library(readr)})
 source("R/palette.R")
 
-d <- read_csv("tables/sim_three_way_random_metriccv.csv", show_col_types = FALSE)
+d <- read_csv("tables/sim_three_way_random_metriccv2.csv", show_col_types = FALSE)
 
 arms <- tibble::tribble(
   ~arm,               ~auc,                     ~corr,                    ~lab,
   "traits",           "auc_fd",                 "corr_fd",                "Measured traits",
   "time",             "auc_time",               "corr_time",              "Dated tree",
   "time_sqrt",        "auc_time_sqrt",          "corr_time_sqrt",         "Dated tree, square-root",
-  "blend_dated",      "auc_blend_time_a25",     "corr_blend_time_a25",    "Blend, dated tree",
-  "blend_rescaled",   "auc_blend_trait_a25",    "corr_blend_trait_a25",   "Blend, rescaled tree",
+  "blend_dated",      "auc_blend_cv_time",      "corr_blend_cv_time",     "Blend, dated tree",
+  "blend_rescaled",   "auc_blend_cv_trait",     "corr_blend_cv_trait",    "Blend, rescaled tree",
   "trait",            "auc_trait",              "corr_trait",             "Trait-scaled tree")
 
 pal <- setNames(unname(PAL[c("functional", "time", "time_sqrt", "blend", "blend", "trait")]), arms$lab)

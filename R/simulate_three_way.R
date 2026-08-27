@@ -109,8 +109,9 @@ three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.0
     nnd  <- function(D){ diag(D) <- Inf; apply(D, 1, min) }
     nn_x <- function(X){ D <- as.matrix(stats::dist(X)); diag(D) <- Inf; apply(D, 1, min) }
     tgt      <- nn_x(et_full)                                    # truth, same space the AUC targets
-    D_time_m <- nmz(cophenetic.phylo(sim$time_tree))[species, species]
-    D_tr_m   <- nmz(as.matrix(stats::dist(et_meas[species, , drop = FALSE])))
+    D_time_m  <- nmz(cophenetic.phylo(sim$time_tree))[species, species]
+    D_trait_m <- nmz(cophenetic.phylo(sim$trait_tree))[species, species]
+    D_tr_m    <- nmz(as.matrix(stats::dist(et_meas[species, , drop = FALSE])))
     if(include_corr){
       nn_tree <- function(ph){ D <- nmz(cophenetic.phylo(ph))[species, species]; nnd(D) }
       CORR <- list(time  = cor(nn_tree(sim$time_tree),  tgt),
@@ -120,35 +121,56 @@ three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.0
                              CORR$time_sqrt <- cor(nn_tree(st), tgt) }
       CORR$blend_time_a12  <- cor(nnd(0.125 * D_time_m + 0.875 * D_tr_m), tgt)
       CORR$blend_time_a25  <- cor(nnd(0.250 * D_time_m + 0.750 * D_tr_m), tgt)
-      D_trait_m <- nmz(cophenetic.phylo(sim$trait_tree))[species, species]
       CORR$blend_trait_a25 <- cor(nnd(0.250 * D_trait_m + 0.750 * D_tr_m), tgt)
     }
     if(include_cv_blend){
+      # A blend needs a weight, and comparing two blends at ONE fixed weight confounds the choice of
+      # phylogenetic component with the choice of weight: the dated and the rescaled component do not
+      # want the same weight, so whichever the fixed value happens to suit will look better. Both
+      # components are therefore tuned separately, by the same rule a practitioner would use.
+      #
+      # The tuning criterion is the distance-structure ("Mantel-style") one the manuscript describes:
+      # hold out each measured trait in turn, rebuild the trait distances from the remaining traits,
+      # and pick the weight whose blended matrix best reproduces the held-out trait's own distance
+      # matrix over all pairs. Script 27 showed this is the stable choice: it lands within one grid
+      # step of the best weight in every real subset tested, against two thirds of the time for the
+      # nearest-neighbour criterion it replaces here.
       meas <- sim$traits_measured[species, , drop = FALSE]       # raw measured traits, as a user has
       k <- ncol(meas)
-      if(k >= 2){
+      lt <- lower.tri(D_time_m)                                  # fixed pair index, all pairs
+      tune_a <- function(D_phy){
+        if(k < 2) return(NA_real_)
         folds <- if(k <= max_folds) seq_len(k) else sample.int(k, max_folds)
         cvmat <- vapply(folds, function(j){
           D_rest <- nmz(as.matrix(stats::dist(meas[, -j, drop = FALSE])))
-          held   <- nn_x(meas[, j, drop = FALSE])
-          vapply(a_grid, function(a) cor(nnd(a * D_time_m + (1 - a) * D_rest), held), numeric(1))
+          Hv     <- nmz(as.matrix(stats::dist(meas[, j, drop = FALSE])))[lt]
+          vapply(a_grid, function(a) cor((a * D_phy + (1 - a) * D_rest)[lt], Hv), numeric(1))
         }, numeric(length(a_grid)))
-        a_cv <- a_grid[which.max(rowMeans(cvmat))]
-      } else a_cv <- NA_real_
-      # weight chosen against the full space, for comparison only
-      perf <- vapply(a_grid, function(a) cor(nnd(a * D_time_m + (1 - a) * D_tr_m), tgt), numeric(1))
-      CVOUT <- list(a_cv = a_cv, a_oracle_corr = a_grid[which.max(perf)],
-                    corr_cv = if(is.na(a_cv)) NA_real_ else perf[match(a_cv, a_grid)],
-                    corr_oracle = max(perf))
-      if(!is.na(a_cv))
-        base$blend_cv <- greedy_area_pd(
-          ape::as.phylo(stats::hclust(stats::as.dist(a_cv * D_time_m + (1 - a_cv) * D_tr_m),
-                                      method = "average")), cbs, max_area_frac = 1)$order
+        a_grid[which.max(rowMeans(cvmat, na.rm = TRUE))]
+      }
+      comp <- list(time = D_time_m, trait = D_trait_m)
+      CVOUT <- list()
+      for(nm_c in names(comp)){
+        D_phy <- comp[[nm_c]]
+        a_cv  <- tune_a(D_phy)
+        # the oracle weight is reported for comparison only; it is never used to tune
+        perf  <- vapply(a_grid, function(a) cor(nnd(a * D_phy + (1 - a) * D_tr_m), tgt), numeric(1))
+        CVOUT[[paste0("a_cv_", nm_c)]]          <- a_cv
+        CVOUT[[paste0("a_oracle_", nm_c)]]      <- a_grid[which.max(perf)]
+        CVOUT[[paste0("corr_cv_", nm_c)]]       <- if(is.na(a_cv)) NA_real_ else perf[match(a_cv, a_grid)]
+        CVOUT[[paste0("corr_oracle_", nm_c)]]   <- max(perf)
+        if(!is.na(a_cv))
+          base[[paste0("blend_cv_", nm_c)]] <- greedy_area_pd(
+            ape::as.phylo(stats::hclust(stats::as.dist(a_cv * D_phy + (1 - a_cv) * D_tr_m),
+                                        method = "average")), cbs, max_area_frac = 1)$order
+      }
     }
   }
-  if(!is.null(CVOUT) && !is.null(base$blend_cv))
-    A <- .auc_full(cbs, base["blend_cv"], et_full, ctx_full, fd_ctx_full, pct_iter) |>
-         (\(z) { for(mt in names(A)) A[[mt]][["blend_cv"]] <- z[[mt]][["blend_cv"]]; A })()
+  cv_arms <- intersect(c("blend_cv_time", "blend_cv_trait"), names(base))
+  if(!is.null(CVOUT) && length(cv_arms)){
+    z <- .auc_full(cbs, base[cv_arms], et_full, ctx_full, fd_ctx_full, pct_iter)
+    for(mt in names(A)) for(nm_c in cv_arms) A[[mt]][[nm_c]] <- z[[mt]][[nm_c]]
+  }
 
   # full-trait greedy ceiling (reference/surrogacy denominator), per metric
   o_ceil <- list(fric      = greedy_fric_ceiling(et_full, cbs, max_area_frac = 1)$order,
@@ -172,9 +194,15 @@ three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.0
     }
     if(!is.null(CORR)) for(nm in names(CORR)) out[[paste0("corr_", nm)]] <- CORR[[nm]]
     if(!is.null(CVOUT)){
-      out$a_cv <- CVOUT$a_cv; out$a_oracle_corr <- CVOUT$a_oracle_corr
-      out$corr_blend_cv <- CVOUT$corr_cv; out$corr_blend_oracle <- CVOUT$corr_oracle
-      out$auc_blend_cv <- if(!is.null(A[[mt]][["blend_cv"]])) A[[mt]][["blend_cv"]] else NA_real_
+      for(nm_c in c("time", "trait")){
+        out[[paste0("a_cv_", nm_c)]]        <- CVOUT[[paste0("a_cv_", nm_c)]]
+        out[[paste0("a_oracle_", nm_c)]]    <- CVOUT[[paste0("a_oracle_", nm_c)]]
+        out[[paste0("corr_blend_cv_", nm_c)]]     <- CVOUT[[paste0("corr_cv_", nm_c)]]
+        out[[paste0("corr_blend_oracle_", nm_c)]] <- CVOUT[[paste0("corr_oracle_", nm_c)]]
+        arm <- paste0("blend_cv_", nm_c)
+        out[[paste0("auc_blend_cv_", nm_c)]] <-
+          if(!is.null(A[[mt]][[arm]])) A[[mt]][[arm]] else NA_real_
+      }
     }
     out
   }))

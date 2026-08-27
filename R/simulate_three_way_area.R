@@ -52,6 +52,7 @@ source("R/simulate_three_way.R")   # .auc_full, three_way_one, and (via it) simu
 # One area-level replicate: identical to three_way_one() but selecting cells over simulated ranges.
 three_way_area_one <- function(n_tips = 200, n_total = 32, n_measured = 16, sigma = 0.05,
                                include_blend = FALSE,
+                               a_grid = seq(0, 1, by = 0.125), max_folds = 6L,
                                pca_axes = 4, occbin_bins = 4, pct_iter = seq(0.05, 1, by = 0.05),
                                seed = NULL, rate_model = "lognormal", trait_model = "BM",
                                grid = 16L, range_frac_mean = 0.05, phylo_spatial = TRUE){
@@ -91,6 +92,7 @@ three_way_area_one <- function(n_tips = 200, n_total = 32, n_measured = 16, sigm
                time     = greedy_area_pd(sim$time_tree,  cbs, max_area_frac = 1)$order,
                trait    = greedy_area_pd(sim$trait_tree, cbs, max_area_frac = 1)$order,
                richness = greedy_area_coverage(cbs$matrix, max_area_frac = 1)$order)
+  A_CV <- list()
   if(include_blend){
     # the other route to combining: blend the pairwise distance matrices, then UPGMA so the result
     # can drive the same greedy cell selection as every other arm
@@ -103,6 +105,33 @@ three_way_area_one <- function(n_tips = 200, n_total = 32, n_measured = 16, sigm
       ape::as.phylo(stats::hclust(stats::as.dist(D), method = "average")), cbs, max_area_frac = 1)$order
     base$blend_time_a25  <- upgma_order(0.25 * D_time  + 0.75 * D_tr)
     base$blend_trait_a25 <- upgma_order(0.25 * D_trait + 0.75 * D_tr)
+    # Both blends also get a weight chosen by CROSS-VALIDATION within the measured traits, the rule a
+    # practitioner can actually apply and the one the species-level analysis uses. Comparing the two
+    # phylogenetic components at one common fixed weight confounds the choice of component with the
+    # choice of weight, because the dated and the rescaled component do not prefer the same weight.
+    # Criterion is the distance-structure ("Mantel-style") one: hold out each measured trait, rebuild
+    # the trait distances from the rest, and take the weight whose blended matrix best reproduces the
+    # held-out trait's own distances over all pairs.
+    meas <- sim$traits_measured[spp, , drop = FALSE]
+    k    <- ncol(meas)
+    lt   <- lower.tri(D_time)
+    tune_a <- function(D_phy){
+      if(k < 2) return(NA_real_)
+      folds <- if(k <= max_folds) seq_len(k) else sample.int(k, max_folds)
+      cvmat <- vapply(folds, function(j){
+        D_rest <- nm(as.matrix(stats::dist(meas[, -j, drop = FALSE])))
+        Hv     <- nm(as.matrix(stats::dist(meas[,  j, drop = FALSE])))[lt]
+        vapply(a_grid, function(a) cor((a * D_phy + (1 - a) * D_rest)[lt], Hv), numeric(1))
+      }, numeric(length(a_grid)))
+      a_grid[which.max(rowMeans(cvmat, na.rm = TRUE))]
+    }
+    for(nm_c in c("time", "trait")){
+      D_phy <- if(nm_c == "time") D_time else D_trait
+      a_cv  <- tune_a(D_phy)
+      A_CV[[nm_c]] <- a_cv
+      if(!is.na(a_cv))
+        base[[paste0("blend_cv_", nm_c)]] <- upgma_order(a_cv * D_phy + (1 - a_cv) * D_tr)
+    }
   }
   A <- .auc_full(cbs, base, et_full, ctx_full, fd_ctx_full, pct_iter)
 
@@ -127,6 +156,10 @@ three_way_area_one <- function(n_tips = 200, n_total = 32, n_measured = 16, sigm
                auc_trait  = A[[mt]][["trait"]],
                auc_blend_time  = if(include_blend) A[[mt]][["blend_time_a25"]]  else NA_real_,
                auc_blend_trait = if(include_blend) A[[mt]][["blend_trait_a25"]] else NA_real_,
+               a_cv_time  = if(is.null(A_CV$time))  NA_real_ else A_CV$time,
+               a_cv_trait = if(is.null(A_CV$trait)) NA_real_ else A_CV$trait,
+               auc_blend_cv_time  = if(!is.null(A[[mt]][["blend_cv_time"]]))  A[[mt]][["blend_cv_time"]]  else NA_real_,
+               auc_blend_cv_trait = if(!is.null(A[[mt]][["blend_cv_trait"]])) A[[mt]][["blend_cv_trait"]] else NA_real_,
                auc_rich   = A[[mt]][["richness"]],
                auc_fd     = auc_full_of(o_fd[[mt]],   mt),
                auc_ceil   = auc_full_of(o_ceil[[mt]], mt))
