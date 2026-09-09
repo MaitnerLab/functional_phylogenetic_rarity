@@ -15,6 +15,7 @@ source("R/reduce_traits_pca.R"); source("R/robust_convhulln.R")
 source("R/greedy_area_pd.R"); source("R/greedy_area_coverage.R"); source("R/greedy_fric_ceiling.R")
 source("R/area_fd_metrics.R"); source("R/get_aucs.R")
 source("R/spatial_endemism.R"); source("R/endemism_surrogacy.R")  # functional_dendrogram, tree_branch_context, endemism_captured_curve
+source("R/collapse_resolution.R")   # collapse_to_resolution (phylogenetic-resolution SI figure)
 
 .identity_cbs <- function(species){
   n <- length(species)
@@ -29,7 +30,8 @@ simulate_incomplete_one <- function(n_tips = 200, n_total = 8, n_measured = 4,
                                     rate_model = c("lognormal", "bm_rate_trait"),
                                     trait_model = c("BM", "OU", "EB", "two_rate"),
                                     among_trait_rho = 1, trait_cor = 0,
-                                    tree_gen = c("yule", "birth_death", "high_turnover", "coalescent")){
+                                    tree_gen = c("yule", "birth_death", "high_turnover", "coalescent"),
+                                    phylo_resolution = 1){
   rate_model <- match.arg(rate_model)
   trait_model <- match.arg(trait_model)
   tree_gen <- match.arg(tree_gen)
@@ -135,6 +137,12 @@ simulate_incomplete_one <- function(n_tips = 200, n_total = 8, n_measured = 4,
   }
   rownames(traits) <- tree$tip.label; colnames(traits) <- paste0("t", seq_len(n_total))
   measured <- traits[, seq_len(n_measured), drop = FALSE]
+  # Phylogenetic resolution (Supplementary Fig.). Traits and the true (full) space were simulated on
+  # the fully resolved tree above; here we randomly collapse internal nodes to phylo_resolution before
+  # the phylogenetic tools ever see the tree, so both the time tree and the trait-scaled tree (rebuilt
+  # from measured traits on the collapsed topology) reflect a practitioner's incompletely resolved
+  # phylogeny. phylo_resolution = 1 (default) leaves every existing simulation unchanged.
+  if(phylo_resolution < 1) tree <- collapse_to_resolution(tree, phylo_resolution)
   trait_tree <- traittree::scale_branches_multidimensional(
     tree = tree, traits = data.frame(species = rownames(measured), measured, check.names = FALSE))
   list(time_tree = tree, trait_tree = trait_tree, traits_full = traits, traits_measured = measured,

@@ -46,14 +46,14 @@ source("R/simulate_incomplete_traits.R")   # simulate_incomplete_one, .identity_
 three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.05,
                           pca_axes = 4, occbin_bins = 4, pct_iter = seq(0.05, 1, by = 0.05), seed = NULL,
                           rate_model = "lognormal", trait_model = "BM", among_trait_rho = 1,
-                          tree_gen = "yule", trait_cor = 0,
+                          tree_gen = "yule", trait_cor = 0, phylo_resolution = 1,
                           include_sqrt_time = FALSE, include_blend = FALSE,
                           include_corr = FALSE, include_cv_blend = FALSE,
                           a_grid = seq(0, 1, by = 0.125), max_folds = 6L){
   sim <- simulate_incomplete_one(n_tips, n_total, n_measured, sigma, seed = seed,
                                  rate_model = rate_model, trait_model = trait_model,
                                  among_trait_rho = among_trait_rho, trait_cor = trait_cor,
-                                 tree_gen = tree_gen)
+                                 tree_gen = tree_gen, phylo_resolution = phylo_resolution)
   cbs <- .identity_cbs(rownames(sim$traits_full)); species <- cbs$species
 
   # full-trait functional space = the evaluation target
