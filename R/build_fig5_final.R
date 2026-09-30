@@ -70,7 +70,9 @@ panel_reshuffle <- function(d, tag=NULL){
 }
 
 # ---------- MAIN Fig 5: functional-uniqueness panel, unique traits ----------
-main5 <- panel_fu(unique_d)
+# one panel per class so the journal's panel letters (a mammals, b birds) can be used in the legend
+main5 <- (panel_fu(unique_d %>% filter(taxon=="Mammals")) | (panel_fu(unique_d %>% filter(taxon=="Birds")) + labs(y=NULL))) +
+  plot_layout(guides="collect") + plot_annotation(tag_levels="a") & theme(legend.position="bottom")
 ggsave("figures/Fig5_prioritization.png", main5, width=9, height=4.2, dpi=200)
 ggsave("figures/Fig5_prioritization.pdf", main5, width=9, height=4.2)
 cat("wrote figures/Fig5_prioritization.{png,pdf}\n")
