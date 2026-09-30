@@ -35,11 +35,22 @@ compute_edfu <- function(taxon, traitset, nrep){
     mutate(taxon=tools::toTitleCase(taxon), trait_set=traitset)
 }
 
+# Optional args: Rscript R/compute_full_edfu.R <mammals|birds> <unique|shared>  recomputes only that
+# combination and replaces its rows in the existing tables/full_edfu.csv (the rest are kept).
+args <- commandArgs(trailingOnly=TRUE)
+if(length(args) >= 2){
+  new <- compute_edfu(args[1], args[2], nrep)
+  old <- read.csv("tables/full_edfu.csv", stringsAsFactors=FALSE)
+  old <- old[!(old$taxon == tools::toTitleCase(args[1]) & old$trait_set == args[2]), ]
+  out <- bind_rows(old, new)
+  cat("replaced rows for", args[1], args[2], "; other rows kept\n")
+} else {
 out <- bind_rows(
   compute_edfu("mammals","unique", nrep),
   compute_edfu("birds",  "unique", nrep),
   compute_edfu("mammals","shared", nrep),
   compute_edfu("birds",  "shared", nrep))
+}
 write.csv(out, "tables/full_edfu.csv", row.names=FALSE)
 cat("wrote tables/full_edfu.csv rows:", nrow(out), "\n")
 print(out %>% group_by(trait_set, taxon) %>% summarise(n=n(),
