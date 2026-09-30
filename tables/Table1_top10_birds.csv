@@ -1,0 +1,11 @@
+"taxon","rank_trait","species","ED_trait","rank_time","rank_change","functional_uniqueness"
+"Birds",1,"Struthio camelus",4.711,1,0,0.228
+"Birds",2,"Struthio molybdophanes",4.616,1,-1,0.228
+"Birds",3,"Apteryx owenii",4.518,273,270,0.968
+"Birds",4,"Dromaius novaehollandiae",4.471,43,39,1.206
+"Birds",5,"Sagittarius serpentarius",3.878,7,2,1.417
+"Birds",6,"Apteryx haastii",3.77,473,467,0.155
+"Birds",7,"Apteryx rowi",3.501,835,828,0.163
+"Birds",8,"Apteryx australis",3.481,761,753,0.148
+"Birds",9,"Apteryx mantelli",3.448,835,826,0.163
+"Birds",10,"Menura novaehollandiae",3.349,158,148,0.786
