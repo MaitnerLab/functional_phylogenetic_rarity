@@ -173,11 +173,24 @@ library(readxl)
                recursive = TRUE) }
 
 
-  traits %>%
+  mammal_unique <-
+    traits %>%
     filter(class == "Mammalia") %>%
     mutate(scientific_name = paste(genus," ",species,sep = "")) %>%
-    select(scientific_name,all_of(mammal_25pct)) %>%
-    saveRDS(file = "trait_data/unique_traits/mammals.rds")
+    select(scientific_name,all_of(mammal_25pct))
+
+  # Correct the 108 erroneous sub-year maximum longevities in Amniote (sub-annual ages misfiled as
+  # longevity) before saving: independent values from AnAge/PanTHERIA where they exist, otherwise
+  # set to missing for imputation, except plausible small-rodent/shrew values, which are retained.
+  # A second step flags 99 values of 1 y and more that are more than threefold below the shortest
+  # independent longevity among congeners (or confamilials): replaced where the species has an
+  # independent value, otherwise set to missing.
+  # Rules, sources and audit log: R/correct_longevity.R, trait_data/longevity_corrections_README.md,
+  # tables/longevity_corrections_log.csv; described in SI Methods, "Longevity corrections".
+  source("R/correct_longevity.R")
+  mammal_unique <- correct_longevity(mammal_unique, amniote = traits)
+
+  saveRDS(mammal_unique, file = "trait_data/unique_traits/mammals.rds")
 
 
 ############
