@@ -18,7 +18,10 @@ if(mode == "sidebyside"){   # top 10 under each tree side by side: taxon, rank, 
     both <- intersect(tt$species, tr$species)   # species in both top lists are marked with an asterisk
     mark <- function(s) ifelse(s %in% both, paste0(gsub("_", " ", s), "*"), gsub("_", " ", s))
     data.frame(taxon = tx, rank = seq_len(n_top), dated_phylogeny = mark(tt$species), trait_scaled_phylogeny = mark(tr$species), stringsAsFactors = FALSE) }))
-  write.csv(out, sprintf("tables/Table1_side_by_side_top%d.csv", n_top), row.names = FALSE); print(out, row.names = FALSE); quit(save = "no")
+  # top 10 is main-text Table 1; any larger list is Supplementary Table S15
+  fn <- if(n_top <= 10) sprintf("tables/Table1_side_by_side_top%d.csv", n_top) else sprintf("tables/TableS15_side_by_side_top%d.csv", n_top)
+  write.csv(out, fn, row.names = FALSE); cat("wrote", fn, "
+"); print(out, row.names = FALSE); quit(save = "no")
 }
 
 if(mode == "combine"){   # one Table 1 (top 10 per class) and one Supplementary Table S15 (top 100 per class)
