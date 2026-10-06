@@ -1,0 +1,5 @@
+"trait_set","taxon","n_species","r_ED_trait_time","r_FU_ED_trait","r_FU_ED_time"
+"unique","Mammals",5726,0.364,0.764,0.365
+"unique","Birds",11017,0.601,0.696,0.575
+"shared","Mammals",5726,0.356,0.388,0.144
+"shared","Birds",11017,0.289,0.275,0.154
