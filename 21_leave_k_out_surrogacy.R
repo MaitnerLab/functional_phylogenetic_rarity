@@ -66,6 +66,43 @@ summary_k <- raw %>%
 
 write_csv(summary_k, "tables/leave_k_out_surrogacy_summary.csv")
 
+# Held-out target: the same three tools scored against uniqueness on the traits NOT used to rescale
+# the tree (undefined at full coverage). Answers whether the rescaled tree predicts independent trait
+# dimensions or only recovers its inputs (C. Violle, Nov 2026).
+summary_heldout <- raw %>%
+  filter(!is.na(r_trait_ed_heldout)) %>%
+  group_by(taxon, n_traits_total, k) %>%
+  summarise(n_subsets = n_distinct(traits), n_rows = n(),
+            mean_trait_ed_heldout = mean(r_trait_ed_heldout),
+            mean_traits_heldout   = mean(r_traits_heldout),
+            mean_time_ed_heldout  = mean(r_time_ed_heldout),
+            mean_time_sqrt_heldout = mean(r_time_sqrt_ed_heldout),
+            rho_trait_ed_heldout  = mean(rho_trait_ed_heldout),
+            rho_traits_heldout    = mean(rho_traits_heldout),
+            rho_time_ed_heldout   = mean(rho_time_ed_heldout),
+            pct_trait_over_traits_heldout = mean(r_trait_ed_heldout > r_traits_heldout),
+            pct_trait_over_time_heldout   = mean(r_trait_ed_heldout > r_time_ed_heldout),
+            pct_trait_over_time_sqrt_heldout = mean(r_trait_ed_heldout > r_time_sqrt_ed_heldout),
+            .groups = "drop") %>%
+  arrange(taxon, k)
+write_csv(summary_heldout, "tables/leave_k_out_heldout_summary.csv")
+# Supplementary Table S17: the same summary formatted for the SI (rounded, reader-facing column names).
+table_s17 <- summary_heldout %>%
+  transmute(Class = tools::toTitleCase(taxon),
+            `Traits measured (k)` = k,
+            `Traits held out` = n_traits_total - k,
+            Subsets = n_subsets,
+            `Trait-scaled tree` = sprintf("%.2f", mean_trait_ed_heldout),
+            `Measured traits` = sprintf("%.2f", mean_traits_heldout),
+            `Time-scaled tree` = sprintf("%.2f", mean_time_ed_heldout),
+            `Square-root time-scaled tree` = sprintf("%.2f", mean_time_sqrt_heldout),
+            `Trait-scaled beats measured traits (%)` = round(100 * pct_trait_over_traits_heldout),
+            `Trait-scaled beats time-scaled (%)` = round(100 * pct_trait_over_time_heldout))
+write_csv(table_s17, "tables/TableS17_heldout_leave_k_out.csv")
+cat("\n== mean correlation with uniqueness on the HELD-OUT traits only, by coverage ==\n")
+print(as.data.frame(summary_heldout %>% select(taxon, k, n_subsets, mean_trait_ed_heldout, mean_traits_heldout, mean_time_ed_heldout, pct_trait_over_traits_heldout, pct_trait_over_time_heldout) %>%
+  mutate(across(where(is.numeric) & !c(k, n_subsets), ~round(.x, 3)))))
+
 cat("\n== mean correlation with TRUE (full-trait) functional uniqueness, by coverage ==\n")
 print(as.data.frame(summary_k %>%
   select(taxon, k, n_subsets, rate_cv, mean_trait_ed, mean_traits, mean_time_ed,
