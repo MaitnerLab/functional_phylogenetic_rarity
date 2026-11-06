@@ -21,3 +21,6 @@ manuscript*
 spatial_metrics*
 simulation_theory*
 phylogenies/external/
+# solver licences never belong in the repo (Gurobi keeps its licence in the user profile, see memory notes)
+*.lic
+gurobi.lic
