@@ -1,0 +1,9 @@
+species,action,url,licence,author,page,source,crop,note
+Dicrostonyx_hudsonius,drop,,,,,,,"No CC BY, CC0 or public-domain photograph of this species on Wikimedia Commons (two files, both CC BY-SA) or iNaturalist (10 observations, none CC BY or CC0), checked 2026-11-05; the species keeps a text label"
+Solenodon_paradoxus,replace,https://commons.wikimedia.org/wiki/Special:FilePath/Hispaniolan_Solenodon.jpg?width=1000,CC BY 3.0,Solenodon joe,https://commons.wikimedia.org/wiki/File:Hispaniolan_Solenodon.jpg,Wikimedia Commons,"0.415,0.46,0.68","Original of the share-alike crop used before; cropped to the animal, which leaves out the logo and web address overlaid on the original"
+Ornithorhynchus_anatinus,replace,https://inaturalist-open-data.s3.amazonaws.com/photos/108576838/large.jpg,CC BY 4.0,garywwilson,https://www.inaturalist.org/photos/108576838,iNaturalist,,
+Molothrus_oryzivorus,replace,https://inaturalist-open-data.s3.amazonaws.com/photos/733807921/large.jpg,CC BY 4.0,avocat,https://www.inaturalist.org/photos/733807921,iNaturalist,,
+Opisthocomus_hoazin,replace,https://inaturalist-open-data.s3.amazonaws.com/photos/11263278/large.jpg,CC BY 4.0,CH Hemphill,https://www.inaturalist.org/photos/11263278,iNaturalist,,
+Struthio_camelus,replace,https://inaturalist-open-data.s3.amazonaws.com/photos/55506762/large.jpg,CC BY 4.0,Andrew Allen,https://www.inaturalist.org/photos/55506762,iNaturalist,,
+Vanellus_duvaucelii,replace,https://inaturalist-open-data.s3.amazonaws.com/photos/112510291/large.jpg,CC0 1.0,Jean-Paul Boerekamps,https://www.inaturalist.org/photos/112510291,iNaturalist,,
+Gallirex_porphyreolophus,replace,https://inaturalist-open-data.s3.amazonaws.com/photos/271142978/large.jpeg,CC BY 4.0,scaup,https://www.inaturalist.org/photos/271142978,iNaturalist,,

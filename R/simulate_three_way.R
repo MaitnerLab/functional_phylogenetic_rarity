@@ -49,15 +49,25 @@ three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.0
                           tree_gen = "yule", trait_cor = 0, phylo_resolution = 1,
                           include_sqrt_time = FALSE, include_blend = FALSE,
                           include_corr = FALSE, include_cv_blend = FALSE,
-                          a_grid = seq(0, 1, by = 0.125), max_folds = 6L){
+                          a_grid = seq(0, 1, by = 0.125), max_folds = 6L,
+                          eval_target = c("full", "heldout")){
+  # eval_target = "heldout" scores every tool against the UNMEASURED traits only (the full pool minus
+  # the measured subset), so that no tool can score by returning its own inputs. Direct FD and the
+  # trait-scaled tree still see only the measured traits. Answers the circularity concern raised on
+  # the manuscript (C. Violle, Nov 2026); undefined at full coverage.
+  eval_target <- match.arg(eval_target)
   sim <- simulate_incomplete_one(n_tips, n_total, n_measured, sigma, seed = seed,
                                  rate_model = rate_model, trait_model = trait_model,
                                  among_trait_rho = among_trait_rho, trait_cor = trait_cor,
                                  tree_gen = tree_gen, phylo_resolution = phylo_resolution)
   cbs <- .identity_cbs(rownames(sim$traits_full)); species <- cbs$species
 
-  # full-trait functional space = the evaluation target
-  et_full <- if(ncol(sim$traits_full) > pca_axes) reduce_traits_pca(sim$traits_full, n_axes = pca_axes) else sim$traits_full
+  # full-trait functional space = the evaluation target (or the held-out traits only)
+  tgt_traits <- if(eval_target == "heldout"){
+    stopifnot(n_measured < n_total)
+    sim$traits_full[, setdiff(colnames(sim$traits_full), colnames(sim$traits_measured)), drop = FALSE]
+  } else sim$traits_full
+  et_full <- if(ncol(tgt_traits) > pca_axes) reduce_traits_pca(tgt_traits, n_axes = pca_axes) else tgt_traits
   et_full <- et_full[species, , drop = FALSE]
   ctx_full    <- make_metric_context(et_full, metrics = c("fric","occbin"), occbin_bins = occbin_bins)
   fdend_full  <- functional_dendrogram(et_full)
@@ -179,7 +189,7 @@ three_way_one <- function(n_tips = 200, n_total = 8, n_measured = 4, sigma = 0.0
 
   do.call(rbind, lapply(c("fric","occbin","fd_dendro"), function(mt){
     out <- data.frame(metric = mt, sigma = sigma, n_measured = n_measured, n_total = n_total,
-               trait_cor = trait_cor,
+               trait_cor = trait_cor, eval_target = eval_target,
                frac_measured = n_measured / n_total, rate_cv = sim$rate_cv, rate_sd = sim$rate_sd,
                auc_random = A[[mt]][["random"]],
                auc_time   = A[[mt]][["time"]],

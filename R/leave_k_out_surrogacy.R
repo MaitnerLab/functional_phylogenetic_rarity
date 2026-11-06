@@ -117,7 +117,7 @@ run_leave_k_out <- function(taxon, tree_file, trait_file, cache_dir,
 
   res <- list()
   for (rep_i in seq_len(n_trees)) {
-    f <- file.path(cache_dir, sprintf("%s_v2_tree%03d.rds", taxon, rep_i))
+    f <- file.path(cache_dir, sprintf("%s_v3_tree%03d.rds", taxon, rep_i))   # v3: adds the held-out-trait target
     if (file.exists(f)) { res[[rep_i]] <- readRDS(f); next }
     t0 <- Sys.time()
     phy <- trees[[rep_i]]
@@ -170,6 +170,25 @@ run_leave_k_out <- function(taxon, tree_file, trait_file, cache_dir,
       if (do_nnd) {
         row$r_trait_nnd <- cor(nn_patristic(phy_s), target)
         row$r_time_nnd  <- cor(nnd_time, target)
+      }
+      # HELD-OUT target (C. Violle, Nov 2026): uniqueness computed from the traits NOT in S only, so the
+      # rescaled tree is scored on trait dimensions it never saw. This separates genuine prediction of
+      # independent axes from recovery of the information the tree was built with. The visible-traits
+      # arm here measures how far the held-out axes are predictable from the measured ones through
+      # trait correlation alone, which is the fair baseline for the tree. Undefined at k = p.
+      hid <- setdiff(trait_cols, cols)
+      if (length(hid) > 0) {
+        u_hid <- nn_uniqueness(mat_full[, hid, drop = FALSE])
+        row$r_trait_ed_heldout     <- cor(ed_trait, u_hid)
+        row$r_traits_heldout       <- cor(u_vis, u_hid)
+        row$r_time_ed_heldout      <- cor(ed_time, u_hid)
+        row$r_time_sqrt_ed_heldout <- cor(ed_time_sqrt, u_hid)
+        row$rho_trait_ed_heldout   <- cor(ed_trait, u_hid, method = "spearman")
+        row$rho_traits_heldout     <- cor(u_vis, u_hid, method = "spearman")
+        row$rho_time_ed_heldout    <- cor(ed_time, u_hid, method = "spearman")
+      } else {
+        row$r_trait_ed_heldout <- row$r_traits_heldout <- row$r_time_ed_heldout <- row$r_time_sqrt_ed_heldout <- NA_real_
+        row$rho_trait_ed_heldout <- row$rho_traits_heldout <- row$rho_time_ed_heldout <- NA_real_
       }
       row
     })
