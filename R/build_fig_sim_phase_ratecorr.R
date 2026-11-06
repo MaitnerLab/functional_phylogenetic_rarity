@@ -15,7 +15,13 @@ row_ord <- unname(rho_lab)   # rho = 1 at top, rho = 0 at bottom
 clip <- function(x, lo = -1, hi = 2) pmin(pmax(x, lo), hi)
 GLOBAL_XMAX <- 4.5
 
-d <- read.csv("tables/sim_three_way_ratecorr_raw.csv") %>%
+# Optional tag (e.g. "heldout", from 18q) selects tables/sim_three_way_ratecorr_<tag>_raw.csv and
+# suffixes the output file; no tag reproduces Supplementary Fig. S2 from 18h.
+args <- commandArgs(trailingOnly = TRUE)
+tag  <- if(length(args) >= 1) args[1] else ""
+in_file  <- if(nzchar(tag)) sprintf("tables/sim_three_way_ratecorr_%s_raw.csv", tag) else "tables/sim_three_way_ratecorr_raw.csv"
+out_stem <- if(nzchar(tag)) sprintf("figures/FigS_sim_phase_ratecorr_%s", tag) else "figures/FigS_sim_phase_ratecorr"
+d <- read.csv(in_file) %>%
   mutate(denom = auc_ceil - auc_random,
          st = clip((auc_time - auc_random)/denom), sr = clip((auc_trait - auc_random)/denom),
          sf = clip((auc_fd - auc_random)/denom))
@@ -63,6 +69,6 @@ p <- ggplot(G, aes(rate_cv, frac_measured)) +
         strip.text.x = element_text(face = "bold", size = 9),
         strip.text.y = element_text(face = "bold", size = 8.5))
 
-ggsave("figures/FigS_sim_phase_ratecorr.png", p, width = 10, height = 12, dpi = 200)
-ggsave("figures/FigS_sim_phase_ratecorr.pdf", p, width = 10, height = 12)
+ggsave(paste0(out_stem, ".png"), p, width = 10, height = 12, dpi = 200)
+ggsave(paste0(out_stem, ".pdf"), p, width = 10, height = 12)
 cat("wrote figures/FigS_sim_phase_ratecorr.png/.pdf\n")
