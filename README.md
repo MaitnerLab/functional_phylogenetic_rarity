@@ -229,14 +229,14 @@ All drivers are deterministic and resumable (per-chunk checkpoints), writing raw
 
 | Dataset | Use | Source |
 |---------|-----|--------|
-| IUCN mammal range maps | Mammal distributions | IUCN Red List (2019) |
-| BirdLife International range maps | Bird distributions | BirdLife International |
+| IUCN mammal range maps | Mammal distributions | IUCN Red List of Threatened Species, version 2024-2 (downloaded 4 March 2025; https://www.iucnredlist.org) |
+| BirdLife International range maps | Bird distributions | BirdLife International and Handbook of the Birds of the World, Bird species distribution maps of the world, version 2024.2 (http://datazone.birdlife.org/species/requestdis) |
 | Amniote Trait Database (Myhrvold et al. 2015) | Shared traits + mammal life history | Published dataset |
 | AVONET (Tobias et al. 2022) | Bird morphological traits | Published dataset |
 | McTavish et al. global bird phylogeny | Bird time trees | via `clootl` R package |
 | `rtrees` mammal synthesis | Mammal time trees | `rtrees` R package (daijiang.r-universe.dev) |
 | Mammal molecular tree | Molecular benchmark (script 9) | `phylogenies/mammal_molecular_tree.newick` |
-| World Database on Protected Areas | Conservation overlap | https://www.protectedplanet.net/ (IUCN cat. I–II) |
+| World Database on Protected Areas | Conservation overlap | https://www.protectedplanet.net/ (August 2026 release; IUCN cat. I–II) |
 
 ---
 
