@@ -1,0 +1,3 @@
+[submodule "external/FD_PD_Max"]
+	path = external/FD_PD_Max
+	url = https://github.com/FloMazel/FD_PD_Max.git
