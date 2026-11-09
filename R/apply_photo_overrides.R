@@ -7,19 +7,16 @@
 #   crop    optional "cx,cy,frac": centre of the square crop as fractions of width and height, and its side as a
 #           fraction of the shorter image side (default "0.5,0.5,1", the centred square). Used by
 #           R/build_fig_species_shift.R.
-# The photograph being replaced is kept in figures/candidates/photos/replaced/.
+# The photograph being replaced is overwritten, not kept, so no share-alike image stays in the repository.
 # Usage: Rscript R/apply_photo_overrides.R      (then: Rscript R/build_fig_species_shift.R composite)
 ov <- read.csv("tables/species_photo_overrides.csv", stringsAsFactors = FALSE, na.strings = "")
 cr <- read.csv("tables/species_photo_credits.csv", stringsAsFactors = FALSE)
 if(!"source" %in% names(cr)) cr$source <- ifelse(cr$status == "ok", "Wikimedia Commons", NA)
 if(!"crop" %in% names(cr)) cr$crop <- NA_character_
 ua <- "functional-phylogenetic-rarity figure script"
-dir.create("figures/candidates/photos/replaced", showWarnings = FALSE, recursive = TRUE)
 for(i in seq_len(nrow(ov))){
   sp <- ov$species[i]; k <- match(sp, cr$species); if(is.na(k)) stop("not in credits table: ", sp)
   dest <- sprintf("figures/candidates/photos/%s.jpg", sp)
-  keep <- sprintf("figures/candidates/photos/replaced/%s.jpg", sp)
-  if(file.exists(dest) && !file.exists(keep)) file.copy(dest, keep)
   if(ov$action[i] == "drop"){
     cr[k, c("status", "file", "licence", "author", "commons_file", "page", "source", "crop")] <- list("no photograph without a share-alike licence", NA, NA, NA, NA, NA, NA, NA)
     if(file.exists(dest)) file.remove(dest)

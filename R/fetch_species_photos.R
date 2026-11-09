@@ -1,6 +1,6 @@
 # Fetch openly licensed photographs for a set of species (Wikipedia page image via the Wikipedia REST
-# summary API, licence and author from Wikimedia Commons extmetadata). Keeps only CC0, public-domain,
-# CC BY and CC BY-SA files; saves a 300 px thumbnail per species in figures/candidates/photos/ and writes
+# summary API, licence and author from Wikimedia Commons extmetadata). Keeps only CC0, public-domain
+# and CC BY files (no share-alike); saves a 300 px thumbnail per species in figures/candidates/photos/ and writes
 # the attribution needed for a credit line to tables/species_photo_credits.csv.
 # Usage: Rscript R/fetch_species_photos.R [species list file; default tables/species_shift_labelled.csv]
 suppressMessages({ library(jsonlite); library(dplyr) })
@@ -10,7 +10,8 @@ dir.create("figures/candidates/photos", showWarnings = FALSE, recursive = TRUE)
 ua <- "functional-phylogenetic-rarity figure script"
 get_json <- function(url){ tryCatch(fromJSON(url, simplifyVector = TRUE), error = function(e) NULL) }
 options(HTTPUserAgent = ua)
-ok_licence <- function(x) !is.na(x) && grepl("^(CC0|Public domain|CC BY( |-)|CC BY-SA|CC-BY|CC-BY-SA|CC BY-SA|CC BY 2|CC BY 3|CC BY 4)", x, ignore.case = TRUE) && !grepl("NC|ND", x)
+# share-alike (SA) licences are rejected along with NC and ND: the figure is published in a CC BY article
+ok_licence <- function(x) !is.na(x) && grepl("^(CC0|Public domain|CC BY( |-)|CC-BY|CC BY 2|CC BY 3|CC BY 4)", x, ignore.case = TRUE) && !grepl("NC|ND|SA", x)
 is_photo_title <- function(t) !grepl("\\.(png|svg|gif)$", t, ignore.case = TRUE) && !grepl("map|range|distribution|locator|diagram|skull|skeleton|specimen|museum|stamp|drawing|illustration", t, ignore.case = TRUE)
 # licence and author of a Commons file; NULL when the file has no reusable licence
 commons_info <- function(file_title){
