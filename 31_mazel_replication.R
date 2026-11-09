@@ -12,8 +12,8 @@
 # species farthest from the selected set, random tie-breaks) with an incremental running minimum
 # (O(n^2)). `test` mode checks the two return the same sets under the same seed.
 #
-# Usage: Rscript 28_mazel_replication.R test
-#        Rscript 28_mazel_replication.R run <mammals|birds> [n_trees=5] [n_random=1000] [n_pd_sets=3] [n_species_subsample] [max_axes=K]
+# Usage: Rscript 31_mazel_replication.R test
+#        Rscript 31_mazel_replication.R run <mammals|birds> [n_trees=5] [n_random=1000] [n_pd_sets=3] [n_species_subsample] [max_axes=K]
 # max_axes=K (key=value, any position) caps the number of PCoA axes. Mazel's 70% rule gives 4 axes for
 # mammals but 8 for birds, and 8-D hull volumes of ~10,000 species take ~1 min each (>10,000 hulls
 # are needed), so the bird run uses max_axes=6 (64% of variance); the retained share is printed.

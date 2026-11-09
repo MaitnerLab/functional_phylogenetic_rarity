@@ -159,8 +159,9 @@ mammal_shared_species_pd_surrogacy_output <-
 mammal_shared_species_pd_surrogacy_output$surrogacy_scores
 mammal_shared_species_pd_surrogacy_output$summary
 
-# saveRDS(object = mammal_shared_species_pd_surrogacy_output,
-       # file = "surrogacy/mammals/shared/surrogacy_output.RDS")
+# read by 10b_species_level_surrogacy_birds.R (summary table) and R/build_fig3_surrogacy.R
+saveRDS(object = mammal_shared_species_pd_surrogacy_output,
+        file = "surrogacy/mammals/shared/surrogacy_output.RDS")
 
 
 # unique
@@ -180,8 +181,9 @@ mammal_unique_species_pd_surrogacy_output <-
 mammal_unique_species_pd_surrogacy_output$surrogacy_scores
 mammal_unique_species_pd_surrogacy_output$summary
 
-# saveRDS(object = mammal_unique_species_pd_surrogacy_output,
-#        file = "surrogacy/mammals/unique/surrogacy_output.RDS")
+# read by 10b_species_level_surrogacy_birds.R (summary table) and R/build_fig3_surrogacy.R
+saveRDS(object = mammal_unique_species_pd_surrogacy_output,
+        file = "surrogacy/mammals/unique/surrogacy_output.RDS")
 
 
 # birds -------------------------------------------------------------------

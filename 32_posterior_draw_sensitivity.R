@@ -12,7 +12,7 @@
 # evolutionary distinctiveness (ED, fair proportion) and the ED-functional uniqueness relationship
 # for measured and unmeasured species. Preprocessing is identical to scripts 04/04b.
 # Requires the SOURCE traittree (../traittree) for the posterior sampler; loaded with pkgload.
-# Usage: Rscript 29_posterior_draw_sensitivity.R <mammals|birds> [n_draws=20] [tree_index=1]
+# Usage: Rscript 32_posterior_draw_sensitivity.R <mammals|birds> [n_draws=20] [tree_index=1]
 suppressMessages({ library(ape); library(dplyr); library(caper); library(funrar) })
 pkgload::load_all("../traittree", quiet = TRUE)
 args <- commandArgs(trailingOnly = TRUE); taxon <- args[1]

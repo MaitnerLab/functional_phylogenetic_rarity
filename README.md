@@ -90,7 +90,7 @@ functional_phylogenetic_rarity/
 ├── 22_ to 30_                      # Blending versus rescaling; Mazel et al. replication; sensitivity
 ├── R/                              # Helper functions and figure builders
 ├── superseded/                     # Retired scripts, kept for provenance only
-├── external/FD_PD_Max              # Git submodule: code released with Mazel et al. (2018), used by 28_mazel_replication.R
+├── external/FD_PD_Max              # Git submodule: code released with Mazel et al. (2018), used by 31_mazel_replication.R
 ├── phylogenies/                    # Time-scaled and trait-scaled trees
 ├── trait_data/                     # Imputed, standardized trait tables (raw databases not tracked)
 ├── spatial_data/                   # Grid template (range data not tracked)
@@ -155,7 +155,7 @@ numbering.
 | S17 Area-level surrogacy, both trait sets | `11`, `12`, `13` | `R/build_fig_si_area_summary.R` |
 | S18 Area-level surrogacy summary | `11`, `12`, `13` | `R/build_fig_area_summary.R` |
 | S19 Latitudinal shift in PD | `14` | `R/build_fig4_combined.R` |
-| S20 Point predictions against posterior draws | `29_posterior_draw_sensitivity.R` | `R/build_fig_posterior_draws.R` |
+| S20 Point predictions against posterior draws | `32_posterior_draw_sensitivity.R` | `R/build_fig_posterior_draws.R` |
 | S21 Priority cells on the two trees | | `R/build_fig_places_maps.R` |
 | S22 Held-out traits | `18p` | `R/build_fig_sim_phase_continuous.R heldout` |
 | S23 Held-out traits across rate correlations | `18q` | `R/build_fig_sim_phase_ratecorr.R heldout` |
@@ -169,7 +169,7 @@ numbering.
 | S13 Blend exponent and cross-validated weight | `27_blend_pnorm_cvtarget.R`, `28_blend_pnorm_identifiability.R` |
 | S14 Blending against rescaling for selecting areas | `26_area_blend_real.R` |
 | S15 The 100 most distinct species per class | `R/build_table1_species_maps.R` |
-| S16 Replication on the data of Mazel et al. (2018) | `28_mazel_replication.R` |
+| S16 Replication on the data of Mazel et al. (2018) | `31_mazel_replication.R` |
 | S17 Held-out traits in the trait-coverage experiment | `21_leave_k_out_surrogacy.R` |
 | S18 Sources and licences of the images in Fig. 6 | `R/build_fig_species_shift.R composite` |
 
@@ -177,8 +177,80 @@ numbering.
 
 ## Analysis pipeline
 
-Numbered scripts at the repository root are run in order. Each sources helpers from `R/`. Birds
-and mammals are both processed, for the shared and the unique trait sets.
+Numbered scripts at the repository root source helpers from `R/`. Birds and mammals are both
+processed, for the shared and the unique trait sets. The numbers group related scripts and
+roughly follow the order in which the analyses were written, which is not always the order in
+which they must be run. The run order is given first, then what each script does.
+
+### Run order
+
+Script numbers alone do not give a working run order, for three reasons: some steps live in `R/`
+and have no number, script 19 collects results from scripts numbered above it, and two scripts
+need inputs from outside the repository. The stages below are in dependency order. Within a stage, scripts separated by commas
+are independent of each other, and an arrow (`→`) means the left script must finish first. Run
+every command from the project root.
+
+| Stage | Run | Needs |
+|---|---|---|
+| 1. Inputs | Place the raw data (see [Data sources](#data-sources)); `git submodule update --init` | |
+| 2. Preparation | `01` → `02` → `03` | Raw range maps and trait databases. `02` builds the mammal trees for the species that `01` mapped. |
+| 3. Trees | `04` → `04c` | Stage 2. `04c` must run before anything below that uses birds. |
+| 4. Species-level tables | `R/compute_full_edfu.R`, `R/compute_real_rate_cv.R` | Stage 3 |
+| 5. Per-cell metrics | `05` → `06`, `14`; `15`, `R/compute_baseline_gradient_byrep.R` | Stages 2 and 3 |
+| 6. Surrogacy | `10` → `10b`; `R/download_wdpa.R` → `11`; `12`, `13`, `16`, `26` | Stages 2 and 3 |
+| 7. Molecular benchmark | `17` | Stage 3 and the Amniote database. `09` is the exploratory version of the same analysis, and Supplementary Table S10 comes from `17`. |
+| 8. Trait coverage and blending | `21`, `22`, `23`, `24`, `25`, `27`, `28`, `30` | Stage 3. `29` is a simulation and needs no data. |
+| 9. Simulations | `18c` → `18d` → `18e`; `18m`; all other `18*` in any order | Nothing |
+| 10. Replication and sensitivity | `31`, `32` | External inputs, see below |
+| 11. Tables | `19`, `R/estimate_phase_shares.R`, `R/build_table1_species_maps.R` | Stages 4 to 9 |
+| 12. Figures | Builders listed under [Where each manuscript item comes from](#where-each-manuscript-item-comes-from) | The stage that feeds each figure |
+| 13. Citations | `20` | |
+
+Points where the numbering would mislead:
+
+- **`04b` is not part of a clean run.** It re-ran the mammal unique-trait trees after the
+  longevity correction was added to script 03. Starting from scratch, script 04 already uses the
+  corrected traits, and `04b` finds every tree present and does nothing.
+- **`04c` changes the bird inputs in place.** It restricts `phylogenies/bird_trees.rds`, the
+  trait-scaled bird trees and the imputed bird trait tables to the 10,048 mapped species. Every
+  bird result in the paper was computed after it. `10b` refuses to run on the unpruned tree; the
+  other scripts do not check.
+- **`10` and `10b` are run as a pair.** Script 10 computes all four taxon by trait-set
+  combinations and saves the two mammal results. `10b` computes (or, if script 10 already did so
+  on the pruned trees, reloads) the two bird results, saves them, and writes
+  `tables/species_level_surrogacy_summary.csv` from all four. The second half of script 10
+  (occupied-bin and coverage metrics at the species level) is exploratory and feeds no figure or
+  table.
+- **`18c`, `18d` and `18e` build one table in sequence.** `18c` writes the broad sample
+  (`tables/sim_three_way_random_logn.csv`), `18d` copies it and adds points along the boundaries
+  (`..._adapt.csv`), and `18e` appends high-rate-variation points to that same file. Fig. 3 reads
+  the result. Run each with its default arguments.
+- **`18m` writes three tables in one run.** The designs are defined at the top of the script
+  and run one after another: `sqrt` (Supplementary Fig. S7), `unif` (the shares quoted for the
+  descriptions of Fig. 3, via `Rscript R/estimate_phase_shares.R unif`) and `metriccv2` (Fig. 4
+  and the shares that include blends). No arguments are needed, and the three runs together take
+  about an hour and a half on 8 cores. An optional output directory
+  re-runs everything from scratch without touching the committed tables, which is how to check
+  that they reproduce: `Rscript 18m_sim_three_way_sqrt.R 3 some/other/dir`.
+- **`19` runs late despite its number.** It assembles Supplementary Tables S1 to S11 from the
+  result tables of scripts 10b, 11, 12, 13, 14, 16, 17, 18e and 18f, and warns about any that are
+  missing.
+- **`31` needs trees that are not in the repository**: the Mazel et al. code and data in the
+  `external/FD_PD_Max` submodule, the Faurby and Svenning (2015) mammal trees at
+  `phylogenies/external/faurby_svenning_2015_mammals.nex`, and the Jetz et al. (2012) bird trees
+  at `phylogenies/external/jetz*.tre` (or `.nex`).
+- **`32` needs the source of `traittree`, not only the installed package.** Clone
+  https://github.com/bmaitner/traittree next to this repository, so that it sits at
+  `../traittree`.
+- **Figure builders with an internal order.** `R/build_fig_places_maps.R` runs before
+  `R/build_fig_edshare_maps.R`, and `R/build_species_shift_data.R`, `R/fetch_species_photos.R`
+  and `R/apply_photo_overrides.R` run, in that order, before `R/build_fig_species_shift.R`.
+
+The time-scaled trees, the trait-scaled trees and the imputed trait tables are committed, so
+stages 4, 8 and 10 and the species-level half of stage 6 (`10`, `10b`) can be run from a clone
+without the range maps. Stage 7 additionally needs the Amniote database, which is not committed.
+Stage 9 needs no data at all. Stages 2 and 5, and the area-level scripts of stage 6, need the
+range maps.
 
 ### Data and trees
 
@@ -188,7 +260,7 @@ and mammals are both processed, for the shared and the unique trait sets.
 | **02_prep_phylogenies.R** | Time-scaled trees: 100 mammal synthesis trees via `rtrees`, 100 bird trees sampled from the McTavish et al. phylogeny via `clootl`. |
 | **03_prep_traits.R** | Assemble and clean trait tables; define the shared and unique trait sets; drop poorly covered or strongly correlated traits; log-transform skewed traits. Applies `R/correct_longevity.R` to erroneous mammal longevities. |
 | **04_prep_trait_scaled_phylogenies.R** | Rescale every time-scaled tree with `R/rescale_multiphylo.R` (wrapping `traittree`). Writes trees to `phylogenies/output/` and imputed, standardized traits to `trait_data/output/`. |
-| **04b_rerun_mammal_unique_trees.R** | Re-run of the mammal unique-trait rescaling after the longevity correction (resumable). |
+| **04b_rerun_mammal_unique_trees.R** | Re-run of the mammal unique-trait rescaling after the longevity correction (resumable). Not needed in a run from scratch. |
 | **04c_prune_birds_to_mapped.R** | Restrict every bird tree and trait table to the 10,048 species with range maps, so species-level and area-level bird analyses use the same species. Branch lengths are pruned, not refitted. |
 | **05_make_diversity_metric_rasters.R** | Per grid cell: PD and PDI on both trees and FRic, across replicate trees. |
 | **06_analyze_spatial_data.R** | Average the per-cell metrics across replicates; correlations among richness, PD and FD; difference and hotspot maps. |
@@ -200,7 +272,7 @@ and mammals are both processed, for the shared and the unique trait sets.
 | **R/compute_full_edfu.R** | Evolutionary distinctiveness on both trees and functional uniqueness for every species, averaged over 20 replicate trees. Writes `tables/full_edfu.csv`, the source of Fig. 7, Table 1 and the species panels of Fig. 6. Run with `Rscript R/compute_full_edfu.R`. |
 | **09_comparisons_with_molecular_phylogenies.R**, **17_molecular_benchmark_summary.R** | Benchmark time-scaled, molecular (Upham et al. 2019, DNA-only) and trait-scaled trees as guides to functional uniqueness, on overlapping species only (Supplementary Table S10). |
 | **21_leave_k_out_surrogacy.R** | Trait-coverage experiment: every non-empty subset of the measured traits is used to rescale the tree, and each description is scored against uniqueness on the full trait set and on the held-out traits only. |
-| **29_posterior_draw_sensitivity.R** | Sensitivity of trait-scaled branch lengths to how species without trait records are handled. |
+| **32_posterior_draw_sensitivity.R** | Sensitivity of trait-scaled branch lengths to how species without trait records are handled. |
 
 ### Surrogacy (accumulation objective)
 
@@ -211,7 +283,7 @@ and mammals are both processed, for the shared and the unique trait sets.
 | **12_area_endemism_surrogacy.R** | The same for functional endemism (`R/spatial_endemism.R`). |
 | **13_area_dendro_fd_surrogacy.R** | The same for dendrogram functional diversity, with a species-richness baseline ordering. |
 | **16_si_sensitivity_analyses.R** | Sensitivity to occupied-bin resolution and to dendrogram clustering method. |
-| **28_mazel_replication.R** | Re-run of Mazel et al. (2018) on their data and code, changing only the branch lengths. |
+| **31_mazel_replication.R** | Re-run of Mazel et al. (2018) on their data and code, changing only the branch lengths. |
 
 ### Latitudinal gradient (Supplementary Discussion 1)
 
@@ -255,9 +327,6 @@ resumable, checkpointing to `tables/sim_three_way_*.csv`.
 |---|---|
 | **19_build_si_tables.R** | Assemble Supplementary Tables S1 to S11 from committed result tables. Run after the analyses it aggregates. |
 | **20_package_citations.R** | Record package versions with `renv` and generate package citations. |
-
-> Two pairs of scripts share a number (`28_` and `29_`). They are independent of each other and
-> can be run in either order.
 
 ---
 
@@ -314,6 +383,7 @@ resumable, checkpointing to `tables/sim_three_way_*.csv`.
 | VertLife mammal phylogeny (Upham et al. 2019) | Mammal time-scaled trees | via the `rtrees` R package |
 | Mammal molecular tree (Upham et al. 2019, DNA-only) | Molecular benchmark | `phylogenies/mammal_molecular_tree.newick` |
 | Mazel et al. (2018) data and code | Replication | https://github.com/FloMazel/FD_PD_Max |
+| Faurby and Svenning (2015) mammal trees; Jetz et al. (2012) bird trees | Replication (script 31) | Obtained from the original publications and placed in `phylogenies/external/` (not committed) |
 | World Database on Protected Areas | Protected-area baseline | https://www.protectedplanet.net/ (August 2026 release; IUCN categories I and II) |
 
 Range maps from the IUCN Red List and BirdLife International may not be redistributed and are not
@@ -344,7 +414,7 @@ devtools::install_github("bmaitner/traittree")
 Scripts 10 and 10b `source()` functions from the Mazel et al. `FD_PD_Max` repository at run time,
 so the species-level surrogacy analyses need an internet connection.
 
-`28_mazel_replication.R` uses a local copy of that repository, included here as a git submodule at
+`31_mazel_replication.R` uses a local copy of that repository, included here as a git submodule at
 `external/FD_PD_Max`. Fetch it when cloning:
 
 ```bash
@@ -365,9 +435,9 @@ git submodule update --init
    root.
 2. Obtain the raw data listed above and place them where scripts 01 and 03 expect them
    (`spatial_data/`, `trait_data/`).
-3. Run the numbered scripts in order, then `R/compute_full_edfu.R`, then the figure and table
-   builders listed above. Most scripts skip work that is already done, so partial re-runs are
-   cheap.
+3. Run the scripts in the order given under [Run order](#run-order), which differs in places
+   from the order of the script numbers. Most scripts skip work that is already done, so partial
+   re-runs are cheap.
 4. The simulations (`18*`) need no empirical data. Each driver is deterministic and resumable,
    and the figures can be rebuilt from the committed `tables/sim_three_way_*.csv` without
    re-running anything.
@@ -392,7 +462,7 @@ axes).
   re-tune if the trait set changes.
 - **Results depend on the traits chosen and on ancestral reconstruction.** This is examined in
   the simulations, the trait-coverage experiment (script 21) and the posterior-draw sensitivity
-  analysis (script 29).
+  analysis (script 32).
 - **One mammal in the phylogeny occupies no grid cell** (*Peromyscus dickeyi*). It is included in
   species-level analyses and absent from spatial ones.
 

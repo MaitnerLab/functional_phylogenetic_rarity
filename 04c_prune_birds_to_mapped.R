@@ -6,7 +6,7 @@
 #'
 #' The McTavish et al. bird tree is complete (11,017 tips). 10,048 of those tips have a range map; the
 #' remaining 969 are excluded seabirds (320) and taxa, mostly recent splits, with no BirdLife polygon
-#' under the 2023 taxonomy. Before this script, scripts 10, 21, 22, 29, 30, R/compute_full_edfu.R and
+#' under the 2023 taxonomy. Before this script, scripts 10, 21, 22, 30, 32, R/compute_full_edfu.R and
 #' R/compute_real_rate_cv.R ran on all 11,017 tips.
 #'
 #' Trait-scaled branch lengths are NOT refitted. ape::keep.tip keeps each retained edge's inferred

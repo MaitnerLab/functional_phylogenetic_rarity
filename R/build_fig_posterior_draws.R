@@ -1,6 +1,6 @@
 # SI figure for "Species without trait records": point predictions (pipeline) versus joint
 # posterior draws (traittree::scale_branches_multidimensional_with_variation), from
-# 29_posterior_draw_sensitivity.R. One row per class, three panels:
+# 32_posterior_draw_sensitivity.R. One row per class, three panels:
 #   (a) terminal branch length under posterior draws against elapsed time, measured vs unmeasured
 #       species: unmeasured species get zero under point predictions but their expected change
 #       under draws, which tracks the square root of time
