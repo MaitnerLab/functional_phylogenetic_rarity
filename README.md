@@ -135,8 +135,7 @@ processed, for both the **shared** and **unique** trait sets.
 | **04c_prune_birds_to_mapped.R** | Restrict every bird phylogeny and imputed trait table to the 10,048 species with range maps (the McTavish tree is complete; the 969 other tips are excluded seabirds and taxa without a BirdLife polygon), so species-level and area-level bird analyses, and birds and mammals, use the same species. Trait-scaled branch lengths are pruned with `ape::keep.tip`, not refitted; full-tree originals are archived once under `*_full_tree`. Run after 04/04b and before any species-level script. |
 | **05_make_diversity_metric_rasters.R** | For every grid cell, compute PD, PDI (time- and trait-scaled) and FRic across all tree replicates, writing per-cell Parquet to `spatial_data/output/pd_and_fd_tidy/`. Uses `R/make_diversity_metric_rasters_fast.R` (`PhyloMeasures::pd.query`, `fundiversity::fd_fric`). Optional PCA reduction of traits for speed. |
 | **06_analyze_spatial_data.R** | **Case Study 1 + spatial part of Case Study 2.** Average metrics across replicates into rasters; compute Pearson and rank correlations among richness / PD(time) / PD(trait) / FD → `tables/spatial_metric_*correlations_*.csv`; build difference maps, 95th-percentile hotspot maps, and hotspot-overlap Euler diagrams (`R/ggeulerr.R`, `R/format_for_euler.R`). Produces the PD/PDI/FRic map figures. |
-| **07_species_level_prioritization.R** | For every species compute ED, MPD, NND (time & trait), plus functional uniqueness and distinctiveness, across all replicates, via `R/calculate_novelty.R`. Writes per-species Parquet to `novelty_data/output/`. |
-| **08_analyze_species_prioritizations.R** | **Species part of Case Study 2.** Average and rank the species metrics; correlate functional vs. phylogenetic rankings (Pearson + Spearman, full and complete-case) → `tables/*_novelty_*correlations*.csv`, `tables/mean_*_novelty.csv`; density plots of FU vs ED and FD vs MPD; highlight species where phylogeny is a poor functional surrogate. Uses `R/get_rank_variation.R`. |
+| _(superseded)_ **07, 08** | The earlier per-species metric scripts (`07_species_level_prioritization.R`, `08_analyze_species_prioritizations.R`) and their helpers (`calculate_novelty.R`, `get_rank_variation.R`) were moved to `superseded/`; their outputs predate the longevity correction and the bird pruning and are no longer in the repository. Species-level results now come from `R/compute_full_edfu.R` (run with `Rscript R/compute_full_edfu.R`), which computes evolutionary distinctiveness on the time- and trait-scaled trees and functional uniqueness for every species and writes `tables/full_edfu.csv`. |
 | **09_comparisons_with_molecular_phylogenies.R** | Benchmark time- and trait-scaled trees against a **true molecular** mammal tree (`phylogenies/mammal_molecular_tree.newick`) as functional surrogates, restricted to overlapping species with no imputation. Caches to `novelty_data/output/molecular_v_time_v_traits/`. |
 | **10_species_level_surrogacy.R** | Quantify how efficiently maximizing PD captures functional diversity (surrogacy, following Mazel et al. 2018) via `R/calc_species_level_surrogacy.R`, for mammals + birds × shared + unique traits, plus a combined summary. For each replicate it builds four FD (convex-hull) accumulation curves — random, maximum-FD, and max-PD on the time and trait trees — and computes surrogacy = (AUC_maxPD − AUC_random)/(AUC_maxFD − AUC_random). The maximum-FD curve is the **upper envelope** of `GreedyFD` over `n_penalty` penalty pairs; `n_penalty` is not hard-coded but chosen by a tuning sweep (`R/tune_n_penalty.R`), tuned **separately for each taxon × trait-set** (mammal/bird × shared/unique — four sweeps), since the plateau depends on species count and dimensionality. Unique-trait hulls are computed in a PCA-reduced space (`R/reduce_traits_pca.R`, 70% variance) because convex-hull FRic is intractable in high dimensions. Outputs curve parquets + per-sweep tuning tables/plots under `surrogacy/tuning/`. |
 | **10b_species_level_surrogacy_birds.R** | Bird half of script 10, re-run on the pruned trees from 04c with the n_penalty already tuned in script 10; writes `surrogacy/birds/*/surrogacy_output.RDS` and `tables/species_level_surrogacy_summary.csv`. |
@@ -181,7 +180,7 @@ All drivers are deterministic and resumable (per-chunk checkpoints), writing raw
 
 **Metric computation**
 - `make_diversity_metric_rasters_fast.R` — per-cell PD/PDI/FRic (spatial metrics).
-- `calculate_novelty.R` — per-species ED/MPD/NND/FU/FDist (species metrics).
+- `compute_full_edfu.R` — per-species evolutionary distinctiveness (both trees) and functional uniqueness on the full tree, written to `tables/full_edfu.csv` (the source of the species-level results).
 
 **Surrogacy / greedy optimization** (adapted from Mazel et al. 2018)
 - `calc_species_level_surrogacy.R` — parallel driver producing the four FD/PD accumulation curves and returning `$aucs`, per-replicate `$surrogacy_scores`, and a cross-replicate `$summary`. Args include `n_penalty` (max-FD envelope size), `n_reps` (replicate cap for testing), `pca_variance` (reduce trait dimensionality for the hull, unique traits), and `ncores`.
@@ -210,7 +209,7 @@ All drivers are deterministic and resumable (per-chunk checkpoints), writing raw
 - `build_fig_sim_phase_{continuous,models,ratecorr,ntraits,treegen,pca,area}.R` — render the phase-diagram figures (**Fig. 2** and **Supplementary Figs. S1–S6**) from the cached `sim_three_way_*` rows.
 - `build_fig3_surrogacy.R` — species-level accumulation curves and surrogacy intervals (**Fig. 3**).
 - `build_fig4_combined.R` — PD/PDI trait-minus-time difference maps plus latitude scatters (**Fig. 4**); `build_fig4_maps.R` writes the underlying per-tree maps (**Fig. S10**).
-- `build_fig5_final.R` — ED versus functional uniqueness (**Fig. 5**), plus the ED reshuffle (**Fig. S12**) and shared-trait (**Fig. S13**) panels; `build_fig5_conservation.R` / `build_fig5_variants.R` are earlier variants of the same panel.
+- `build_fig5_final.R` — ED versus functional uniqueness (**Fig. 5**), plus the ED reshuffle (**Fig. S12**) and shared-trait (**Fig. S13**) panels; earlier variants of the same panel are in `superseded/`.
 - `build_fig_area_summary.R` — area-level surrogacy summary with the species-richness baseline, taxon-specific trait sets only (**Fig. 6**).
 - `build_fig_si_area_summary.R` — the same summary across **both** trait sets (**Fig. S14**), from the same per-replicate caches written by scripts 11–13.
 - `build_fig_area_curves.R` — area-level accumulation curves for one replicate (**Fig. S9**).
@@ -221,7 +220,6 @@ All drivers are deterministic and resumable (per-chunk checkpoints), writing raw
 
 **Plotting**
 - `ggeulerr.R`, `format_for_euler.R` — area-proportional Euler diagrams of hotspot overlap.
-- `get_rank_variation.R` — across-replicate variability of metrics and ranks.
 
 ---
 
@@ -230,7 +228,7 @@ All drivers are deterministic and resumable (per-chunk checkpoints), writing raw
 | Dataset | Use | Source |
 |---------|-----|--------|
 | IUCN mammal range maps | Mammal distributions | IUCN Red List of Threatened Species, version 2024-2 (downloaded 4 March 2025; https://www.iucnredlist.org) |
-| BirdLife International range maps | Bird distributions | BirdLife International and Handbook of the Birds of the World, Bird species distribution maps of the world, version 2024.2 (http://datazone.birdlife.org/species/requestdis) |
+| BirdLife International range maps | Bird distributions | BirdLife International and Handbook of the Birds of the World, Bird species distribution maps of the world, version 2024.2 (downloaded 27 February 2025; http://datazone.birdlife.org/species/requestdis) |
 | Amniote Trait Database (Myhrvold et al. 2015) | Shared traits + mammal life history | Published dataset |
 | AVONET (Tobias et al. 2022) | Bird morphological traits | Published dataset |
 | McTavish et al. global bird phylogeny | Bird time trees | via `clootl` R package |
