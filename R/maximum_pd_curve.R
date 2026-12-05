@@ -74,6 +74,9 @@ maximum_pd_curve <- function(tree,
     # Write output
 
     if(!is.null(base_file_name)){
+      # (re)create the folder here: an empty folder can disappear while the curve is computed
+      # (git removes empty folders when deletions inside them are staged)
+      if(!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
       arrow::write_parquet(x = max_pd,
                            sink = file.path(output_dir,
                                             paste(base_file_name,".gz.parquet",

@@ -152,6 +152,8 @@ calc_area_level_surrogacy <- function(occurrence_folder,
     # one walk per order returns ALL metric values vs area; write one parquet per order
     for(ot in names(orders)){
       crv <- area_metrics_curve(orders[[ot]], cbs, traits_i, ctx, pct_iter_area)
+      # (re)create the folder: an empty one can be removed by git while the curve is computed
+      if(!dir.exists(file.path(output_base_dir, ot))) dir.create(file.path(output_base_dir, ot), recursive = TRUE, showWarnings = FALSE)
       arrow::write_parquet(crv, file.path(output_base_dir, ot, paste0(ot, i, ".gz.parquet")))
     }
 

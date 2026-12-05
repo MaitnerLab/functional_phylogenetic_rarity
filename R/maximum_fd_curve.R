@@ -113,6 +113,9 @@ maximum_fd_curve <- function(traits,
   # Write output
 
   if(!is.null(base_file_name)){
+    # (re)create the folder here: the curve can take hours, and an empty folder can disappear
+    # in the meantime (git removes empty folders when deletions inside them are staged)
+    if(!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
     arrow::write_parquet(x = max_fd,
                          sink = file.path(output_dir,
                                           paste(base_file_name,".gz.parquet",
