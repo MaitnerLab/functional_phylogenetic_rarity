@@ -2304,3 +2304,51 @@ n_reps set: processing 5 replicate(s): iterations 1, 2, 3, 4, 5
    mean_max_fd_AUC = 353940 | mean_surrogacy_trait = 0.9774 | pct_trait_over_maxfd = 0
 === tuning n_penalty = 25 ===
 n_reps set: processing 5 replicate(s): iterations 1, 2, 3, 4, 5
+Error in { : 
+  task 1 failed - "IOError: Failed to open local file 'C:/Users/bmaitner/Desktop/current_projects/functional_phylogenetic_rarity/surrogacy/tuning/bird_shared/np25/max_fd/max_fd1.gz.parquet'. Detail: [Windows error 3] The system cannot find the path specified.
+"
+Calls: tune_n_penalty ... calc_species_level_surrogacy -> %dopar% -> <Anonymous>
+Execution halted
+=== 2026-12-05 15:14:13 END rc=1 species_tuning_birds
+=== 2026-12-05 15:14:13 chain stopped at species_tuning_birds (folder removed mid-run; resumed later)
+=== 2026-12-05 15:19:31 SKIP prune_birds (done earlier)
+=== 2026-12-05 15:19:31 SKIP edfu_mammals_shared (done earlier)
+=== 2026-12-05 15:19:31 SKIP edfu_birds_shared (done earlier)
+=== 2026-12-05 15:19:31 SKIP molecular_benchmark (done earlier)
+=== 2026-12-05 15:19:31 SKIP area_surrogacy (done earlier)
+=== 2026-12-05 15:19:32 SKIP area_endemism (done earlier)
+=== 2026-12-05 15:19:32 SKIP area_dendro (done earlier)
+=== 2026-12-05 15:19:32 SKIP si_sensitivity (done earlier)
+=== 2026-12-05 15:19:32 SKIP rasters (done earlier)
+=== 2026-12-05 15:19:33 SKIP species_surrogacy_mammals (done earlier)
+=== 2026-12-05 15:19:36 START species_tuning_birds: Rscript archive_unstandardized/_rebuild/10_bird_tuning.R
+Loading required package: ade4
+Loading required package: ape
+Loading required package: geometry
+Loading required package: vegan
+Loading required package: permute
+Warning messages:
+1: package 'ade4' was built under R version 4.4.3 
+2: package 'ape' was built under R version 4.4.2 
+3: package 'geometry' was built under R version 4.4.3 
+4: package 'vegan' was built under R version 4.4.3 
+5: package 'permute' was built under R version 4.4.3 
+Warning message:
+package 'foreach' was built under R version 4.4.2 
+Loading required package: iterators
+Warning messages:
+1: package 'doParallel' was built under R version 4.4.2 
+2: package 'iterators' was built under R version 4.4.2 
+
+Attaching package: 'arrow'
+
+The following object is masked from 'package:utils':
+
+    timestamp
+
+Warning message:
+package 'arrow' was built under R version 4.4.3 
+Resuming tuning: 1 n_penalty value(s) already done (10)
+=== n_penalty = 10 already done, skipping ===
+=== tuning n_penalty = 25 ===
+n_reps set: processing 5 replicate(s): iterations 1, 2, 3, 4, 5
