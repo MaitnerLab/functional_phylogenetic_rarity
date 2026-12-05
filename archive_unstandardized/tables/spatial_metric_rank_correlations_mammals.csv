@@ -1,0 +1,5 @@
+"","mean_pd_time","mean_pd_trait","richness","mean_fd"
+"mean_pd_time",1,0.9725,0.9731,0.9705
+"mean_pd_trait",0.9725,1,0.9826,0.9727
+"richness",0.9731,0.9826,1,0.9726
+"mean_fd",0.9705,0.9727,0.9726,1

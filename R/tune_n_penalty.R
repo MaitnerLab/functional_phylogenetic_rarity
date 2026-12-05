@@ -67,6 +67,18 @@ tune_n_penalty <- function(n_penalty_vector = c(10, 25, 50, 100, 200),
       next
     }
 
+    # resume: a saved sweep that had already reached its plateau is not extended (without this
+    # check every re-run of a finished sweep computed one more, larger n_penalty value)
+    if(!is.null(plateau_tol) && !is.null(results) && nrow(results) >= 2 && np > max(results$n_penalty)){
+      y <- results$mean_max_fd_AUC # results is kept sorted by n_penalty
+      rel <- abs(y[length(y)] - y[length(y) - 1]) / max(abs(y[length(y) - 1]), .Machine$double.eps)
+      if(rel < plateau_tol){
+        message("=== saved sweep already plateaued at n_penalty = ", max(results$n_penalty),
+                "; not extending it ===")
+        break
+      }
+    }
+
     message("=== tuning n_penalty = ", np, " ===")
 
     out <- calc_species_level_surrogacy(trait_dir       = trait_dir,

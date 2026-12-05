@@ -1,0 +1,5 @@
+"taxon","trait_set","metric","n_replicates","mean_surrogacy_time","mean_surrogacy_trait","mean_surrogacy_richness","pct_trait_better_than_time","pct_trait_better_than_richness"
+"mammals","shared","fd_dendro",100,0.970583448019933,0.662230844888961,0.977308708304247,0,0
+"mammals","unique","fd_dendro",100,0.978076321978806,0.780452978941994,0.982983693163507,0,0
+"birds","shared","fd_dendro",100,0.982251051656491,0.818572384024338,0.986626587551776,0,0
+"birds","unique","fd_dendro",100,0.993600580290027,0.995930519336472,0.994537602616668,100,100

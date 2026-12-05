@@ -1,0 +1,8 @@
+"taxon","branch_lengths","n_trees","n_sets","SAI_mean","SAI_sd","unreliable_pct","FD_at_10pct","FD_at_30pct"
+"Mammals","dated (Mazel et al.)",5,15,0.52,0.08,10.5,0.83,0.96
+"Mammals","trait-scaled: body mass",5,15,0.33,0.09,24.6,0.84,0.94
+"Mammals","trait-scaled: body mass + diet",5,15,0.72,0.04,6.8,0.86,0.98
+"Birds","dated (Mazel et al.)",5,15,0.37,0.06,13.4,0.56,0.78
+"Birds","trait-scaled: body mass",5,15,0.51,0.01,5.4,0.6,0.83
+"Birds","trait-scaled: body mass + diet",5,15,0.48,0.01,6.7,0.65,0.83
+"Birds","trait-scaled: body mass + diet + foraging stratum",5,15,0.58,0,6.6,0.7,0.88

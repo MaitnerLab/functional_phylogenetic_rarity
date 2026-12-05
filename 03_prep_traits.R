@@ -248,6 +248,16 @@ library(readxl)
     filter(trait %in% avonet_traits) #
 
 
+  # One row per species. The name reconciliation above merges some AVONET taxa under one tree
+  # name (362 species end up with two or more records). They are combined as the geometric mean
+  # of each trait (the mean on the log10 scale, on which every analysis works), so that no script
+  # has to choose a record and Rphylopars does not fit a within-species error model from them
+  # (which would also shrink the single-record species toward their relatives).
+
   avonet %>%
     select(scientific_name = Species1, all_of(avonet_traits)) %>%
+    group_by(scientific_name) %>%
+    summarise(across(everything(), ~ if(all(is.na(.x))) NA_real_ else 10^mean(log10(.x), na.rm = TRUE)),
+              .groups = "drop") %>%
+    as.data.frame() %>%
     saveRDS(file = "trait_data/unique_traits/birds.rds")

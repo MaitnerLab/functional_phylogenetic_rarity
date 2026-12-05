@@ -1,0 +1,21 @@
+"taxon","rank_trait","species","ED_trait","rank_time","rank_change","functional_uniqueness"
+"Mammals",1,"Orycteropus afer",3.205,1,0,0.366
+"Mammals",2,"Tarsipes rostratus",2.761,21,19,1.176
+"Mammals",3,"Talpa altaica",2.361,788,785,1.74
+"Mammals",4,"Ochotona koslowi",2.338,1139,1135,1.093
+"Mammals",5,"Elephas maximus",2.314,45,40,0.957
+"Mammals",6,"Heterocephalus glaber",2.299,46,40,1.679
+"Mammals",7,"Loxodonta cyclotis",2.26,50,43,0.011
+"Mammals",8,"Loxodonta africana",2.257,50,42,0.011
+"Mammals",9,"Cyclopes didactylus",2.228,8,-1,1.117
+"Mammals",10,"Myocastor coypus",2.198,364,354,1.14
+"Birds",1,"Struthio camelus",4.711,1,0,0.228
+"Birds",2,"Struthio molybdophanes",4.616,1,-1,0.228
+"Birds",3,"Apteryx owenii",4.518,269,266,0.968
+"Birds",4,"Dromaius novaehollandiae",4.471,43,39,1.206
+"Birds",5,"Atlantisia rogersi",4.004,1968,1963,2.431
+"Birds",6,"Sagittarius serpentarius",3.878,7,1,1.441
+"Birds",7,"Apteryx haastii",3.77,457,450,0.155
+"Birds",8,"Balaeniceps rex",3.586,12,4,0.757
+"Birds",9,"Apteryx rowi",3.501,796,787,0.163
+"Birds",10,"Apteryx australis",3.481,721,711,0.148

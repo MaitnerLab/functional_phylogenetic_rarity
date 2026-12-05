@@ -1,0 +1,11 @@
+"taxon","rank_trait","species","ED_trait","rank_time","rank_change","functional_uniqueness"
+"Mammals",1,"Orycteropus afer",3.205,1,0,0.366
+"Mammals",2,"Tarsipes rostratus",2.761,21,19,1.176
+"Mammals",3,"Talpa altaica",2.361,788,785,1.74
+"Mammals",4,"Ochotona koslowi",2.338,1139,1135,1.093
+"Mammals",5,"Elephas maximus",2.314,45,40,0.957
+"Mammals",6,"Heterocephalus glaber",2.299,46,40,1.679
+"Mammals",7,"Loxodonta cyclotis",2.26,50,43,0.011
+"Mammals",8,"Loxodonta africana",2.257,50,42,0.011
+"Mammals",9,"Cyclopes didactylus",2.228,8,-1,1.117
+"Mammals",10,"Myocastor coypus",2.198,364,354,1.14

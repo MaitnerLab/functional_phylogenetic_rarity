@@ -212,6 +212,12 @@ Points where the numbering would mislead:
 - **`04b` is not part of a clean run.** It re-ran the mammal unique-trait trees after the
   longevity correction was added to script 03. Starting from scratch, script 04 already uses the
   corrected traits, and `04b` finds every tree present and does nothing.
+- **`04d` is not part of a clean run either.** Three tree sets (bird unique, bird shared, mammal
+  shared) had been fitted on log10 traits that were not standardized, because of a typo in
+  `R/rescale_multiphylo.R` that was fixed after those trees existed. `04d` refitted them on
+  standardized traits in December 2026 (old outputs are kept in folders ending `_unstandardized`
+  and in `archive_unstandardized/`). Starting from scratch, script 04 already standardizes
+  (and script 03 writes one row per bird species), so `04d` does nothing.
 - **`04c` changes the bird inputs in place.** It restricts `phylogenies/bird_trees.rds`, the
   trait-scaled bird trees and the imputed bird trait tables to the 10,048 mapped species. Every
   bird result in the paper was computed after it. `10b` refuses to run on the unpruned tree; the
@@ -262,6 +268,7 @@ range maps.
 | **03_prep_traits.R** | Assemble and clean trait tables; define the shared and unique trait sets; drop poorly covered or strongly correlated traits; log-transform skewed traits. Applies `R/correct_longevity.R` to erroneous mammal longevities. |
 | **04_prep_trait_scaled_phylogenies.R** | Rescale every time-scaled tree with `R/rescale_multiphylo.R` (wrapping `traittree`). Writes trees to `phylogenies/output/` and imputed, standardized traits to `trait_data/output/`. |
 | **04b_rerun_mammal_unique_trees.R** | Re-run of the mammal unique-trait rescaling after the longevity correction (resumable). Not needed in a run from scratch. |
+| **04d_rebuild_standardized_trees.R** | Refit of the bird unique, bird shared and mammal shared trait-scaled trees on standardized traits (resumable, index range). Not needed in a run from scratch. |
 | **04c_prune_birds_to_mapped.R** | Restrict every bird tree and trait table to the 10,048 species with range maps, so species-level and area-level bird analyses use the same species. Branch lengths are pruned, not refitted. |
 | **05_make_diversity_metric_rasters.R** | Per grid cell: PD and PDI on both trees and FRic, across replicate trees. |
 | **06_analyze_spatial_data.R** | Average the per-cell metrics across replicates; correlations among richness, PD and FD; difference and hotspot maps. |
@@ -414,13 +421,11 @@ devtools::install_github("bmaitner/traittree@27bb9bb9382569e970ee1a6d46627512d46
 
 The `traittree` line installs the development version the analyses were run with (0.0.0.9000,
 commit `27bb9bb`), which is also the version recorded in `renv.lock`. The first tagged release,
-0.1.0 (https://doi.org/10.5281/zenodo.24693544), implements the same method but adds two
-arguments to `scale_branches_multidimensional`, `scale_traits` and `pheno_error`, whose defaults
-differ from the earlier behaviour. Installing the release in place of the pinned commit can
-therefore give different trait-scaled trees from script 04, in particular for birds, whose trait
-table has repeated rows for 362 species. `32_posterior_draw_sensitivity.R` is the one script that
-uses the release: it sets both arguments to `FALSE`, the settings intended to match the pipeline,
-and prints the correlation between its tree and the pipeline's as a check.
+0.1.0 (https://doi.org/10.5281/zenodo.24693544), implements the same method and reproduces the
+committed trees exactly when given the same inputs and settings (checked on replicate tree 1 of
+each taxon). It adds two arguments to `scale_branches_multidimensional`, `scale_traits` and
+`pheno_error`, whose defaults differ from the earlier behaviour, so the pipeline scripts expect
+the pinned commit. `32_posterior_draw_sensitivity.R` is the one script that uses the release.
 
 Scripts 10 and 10b `source()` functions from the Mazel et al. `FD_PD_Max` repository at run time,
 so the species-level surrogacy analyses need an internet connection.
