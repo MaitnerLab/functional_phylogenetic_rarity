@@ -2352,3 +2352,108 @@ Resuming tuning: 1 n_penalty value(s) already done (10)
 === n_penalty = 10 already done, skipping ===
 === tuning n_penalty = 25 ===
 n_reps set: processing 5 replicate(s): iterations 1, 2, 3, 4, 5
+   mean_max_fd_AUC = 353940 | mean_surrogacy_trait = 0.9909 | pct_trait_over_maxfd = 0
+   FD ceiling plateaued (relative change 0 < plateau_tol 0.01); stopping sweep at n_penalty = 25
+  n_penalty mean_max_fd_AUC n_replicates mean_surrogacy_time
+1        10        353944.3            5           0.2234758
+2        25        353944.3            5           0.6090496
+  mean_surrogacy_trait median_surrogacy_time median_surrogacy_trait
+1            0.9773728             0.4951841              0.9894419
+2            0.9909225             0.7257427              0.9926343
+  sd_surrogacy_time sd_surrogacy_trait max_surrogacy_time max_surrogacy_trait
+1         0.6329152        0.023963612          0.7189254           0.9905197
+2         0.2231441        0.004526967          0.7658071           0.9964548
+  pct_trait_better_than_time pct_trait_over_maxfd pct_time_over_maxfd
+1                        100                    0                   0
+2                        100                    0                   0
+select_n_penalty: chose n_penalty = 10 (mean_max_fd_AUC within 1% of its plateau)
+Resuming tuning: 2 n_penalty value(s) already done (10, 25)
+=== n_penalty = 10 already done, skipping ===
+=== n_penalty = 25 already done, skipping ===
+=== saved sweep already plateaued at n_penalty = 25; not extending it ===
+  n_penalty mean_max_fd_AUC n_replicates mean_surrogacy_time
+1        10         1580071            5           0.8242153
+2        25         1580071            5           0.6649334
+  mean_surrogacy_trait median_surrogacy_time median_surrogacy_trait
+1            0.9919897             0.8457355              0.9940236
+2            0.9876950             0.6690864              0.9897535
+  sd_surrogacy_time sd_surrogacy_trait max_surrogacy_time max_surrogacy_trait
+1        0.07442566        0.004588822          0.9104704           0.9959627
+2        0.10071901        0.010509783          0.8196921           0.9970914
+  pct_trait_better_than_time pct_trait_over_maxfd pct_time_over_maxfd
+1                        100                    0                   0
+2                        100                    0                   0
+select_n_penalty: chose n_penalty = 10 (mean_max_fd_AUC within 1% of its plateau)
+Bird n_penalty: shared = 10, unique = 10
+=== 2026-12-05 16:52:54 END rc=0 species_tuning_birds
+=== 2026-12-05 16:52:57 START species_surrogacy_birds: Rscript 10b_species_level_surrogacy_birds.R 2
+Loading required package: ade4
+Loading required package: ape
+Loading required package: geometry
+Loading required package: vegan
+Loading required package: permute
+Warning messages:
+1: package 'ade4' was built under R version 4.4.3 
+2: package 'ape' was built under R version 4.4.2 
+3: package 'geometry' was built under R version 4.4.3 
+4: package 'vegan' was built under R version 4.4.3 
+5: package 'permute' was built under R version 4.4.3 
+Warning message:
+package 'foreach' was built under R version 4.4.2 
+Loading required package: iterators
+Warning messages:
+1: package 'doParallel' was built under R version 4.4.2 
+2: package 'iterators' was built under R version 4.4.2 
+
+Attaching package: 'arrow'
+
+The following object is masked from 'package:utils':
+
+    timestamp
+
+Warning message:
+package 'arrow' was built under R version 4.4.3 
+bird tree tips: 10048 
+select_n_penalty: chose n_penalty = 10 (mean_max_fd_AUC within 1% of its plateau)
+select_n_penalty: chose n_penalty = 10 (mean_max_fd_AUC within 1% of its plateau)
+Bird n_penalty (from script 10 tuning): shared = 10, unique = 10
+  n_replicates mean_surrogacy_time mean_surrogacy_trait median_surrogacy_time
+1          100            0.316887            0.9813964             0.4899175
+  median_surrogacy_trait sd_surrogacy_time sd_surrogacy_trait
+1              0.9854815         0.6001487         0.01597997
+  max_surrogacy_time max_surrogacy_trait pct_trait_better_than_time
+1          0.8495395           0.9973053                        100
+  pct_trait_over_maxfd pct_time_over_maxfd
+1                    0                   0
+  n_replicates mean_surrogacy_time mean_surrogacy_trait median_surrogacy_time
+1          100            0.671296            0.9934273             0.7101995
+  median_surrogacy_trait sd_surrogacy_time sd_surrogacy_trait
+1              0.9988925         0.2062842         0.01148854
+  max_surrogacy_time max_surrogacy_trait pct_trait_better_than_time
+1          0.9474659              1.0026                        100
+  pct_trait_over_maxfd pct_time_over_maxfd
+1                   31                   0
+    taxon trait_set n_replicates mean_surrogacy_time mean_surrogacy_trait
+1 mammals    unique          100         -0.04767343            0.8858239
+2 mammals    shared          100          0.39052926            0.9405664
+3   birds    unique          100          0.67129603            0.9934273
+4   birds    shared          100          0.31688703            0.9813964
+  median_surrogacy_time median_surrogacy_trait sd_surrogacy_time
+1             0.0512435              0.8985818         0.4726165
+2             0.4501216              0.9494501         0.3419439
+3             0.7101995              0.9988925         0.2062842
+4             0.4899175              0.9854815         0.6001487
+  sd_surrogacy_trait max_surrogacy_time max_surrogacy_trait
+1         0.06353338          0.5988742           0.9864209
+2         0.03209848          0.9588852           0.9775704
+3         0.01148854          0.9474659           1.0026000
+4         0.01597997          0.8495395           0.9973053
+  pct_trait_better_than_time pct_trait_over_maxfd pct_time_over_maxfd
+1                        100                    0                   0
+2                         99                    0                   0
+3                        100                   31                   0
+4                        100                    0                   0
+wrote tables/species_level_surrogacy_summary.csv
+DONE 10b_species_level_surrogacy_birds
+=== 2026-12-06 04:49:40 END rc=0 species_surrogacy_birds
+=== 2026-12-06 04:49:40 CHAIN DONE

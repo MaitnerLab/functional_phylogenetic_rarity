@@ -1,0 +1,70 @@
+=== 2026-12-06 04:50:33 moved phylogenies/output/unique_traits/birds -> birds_unstandardized
+=== 2026-12-06 04:50:33 moved phylogenies/output/unique_traits/birds_full_tree -> birds_full_tree_unstandardized
+=== 2026-12-06 04:50:33 moved trait_data/output/unique_traits/birds -> birds_unstandardized
+=== 2026-12-06 04:50:34 moved trait_data/output/unique_traits/birds_full_tree -> birds_full_tree_unstandardized
+=== 2026-12-06 04:50:36 START trees: Rscript 04d_rebuild_standardized_trees.R birds_unique 1 100 mean
+Warning messages:
+1: package 'ape' was built under R version 4.4.2 
+2: package 'traittree' was built under R version 4.4.2 
+3: package 'dplyr' was built under R version 4.4.3 
+2026-12-06 04:50:58 set birds_unique | trees 1 to 100 | trait rows 10565 | species with repeated rows 0 | lumped = mean | traittree 0.0.0.9000 
+2026-12-06 05:03:00 tree 1 done in 12 min 
+2026-12-06 05:15:54 tree 2 done in 12.9 min 
+2026-12-06 05:25:07 tree 3 done in 9.2 min 
+2026-12-06 05:35:25 tree 4 done in 10.3 min 
+2026-12-06 05:45:08 tree 5 done in 9.7 min 
+2026-12-06 05:54:18 tree 6 done in 9.2 min 
+2026-12-06 06:06:05 tree 7 done in 11.8 min 
+2026-12-06 06:22:11 tree 8 done in 16.1 min 
+2026-12-06 06:36:11 tree 9 done in 14 min 
+2026-12-06 06:47:23 tree 10 done in 11.2 min 
+2026-12-06 06:57:03 tree 11 done in 9.7 min 
+2026-12-06 07:07:12 tree 12 done in 10.1 min 
+2026-12-06 07:19:30 tree 13 done in 12.3 min 
+2026-12-06 07:29:56 tree 14 done in 10.4 min 
+2026-12-06 07:41:10 tree 15 done in 11.2 min 
+2026-12-06 07:52:25 tree 16 done in 11.2 min 
+2026-12-06 08:05:25 tree 17 done in 13 min 
+2026-12-06 08:16:42 tree 18 done in 11.3 min 
+2026-12-06 08:25:54 tree 19 done in 9.2 min 
+2026-12-06 08:37:19 tree 20 done in 11.4 min 
+2026-12-06 08:50:16 tree 21 done in 12.9 min 
+2026-12-06 09:01:57 tree 22 done in 11.7 min 
+2026-12-06 09:10:42 tree 23 done in 8.7 min 
+2026-12-06 09:22:00 tree 24 done in 11.3 min 
+2026-12-06 09:27:02 tree 25 done in 5 min 
+2026-12-06 09:38:40 tree 26 done in 11.6 min 
+2026-12-06 09:49:10 tree 27 done in 10.5 min 
+2026-12-06 09:59:28 tree 28 done in 10.3 min 
+2026-12-06 10:11:13 tree 29 done in 11.7 min 
+2026-12-06 10:23:42 tree 30 done in 12.5 min 
+2026-12-06 10:32:46 tree 31 done in 9.1 min 
+2026-12-06 10:44:46 tree 32 done in 12 min 
+2026-12-06 10:55:29 tree 33 done in 10.7 min 
+2026-12-06 11:05:49 tree 34 done in 10.3 min 
+2026-12-06 11:15:01 tree 35 done in 9.2 min 
+2026-12-06 11:25:53 tree 36 done in 10.9 min 
+2026-12-06 11:35:40 tree 37 done in 9.8 min 
+2026-12-06 11:46:50 tree 38 done in 11.2 min 
+2026-12-06 12:00:43 tree 39 done in 13.9 min 
+2026-12-06 12:12:51 tree 40 done in 12.1 min 
+2026-12-06 12:23:06 tree 41 done in 10.2 min 
+2026-12-06 12:34:09 tree 42 done in 11 min 
+2026-12-06 12:45:20 tree 43 done in 11.2 min 
+2026-12-06 12:55:26 tree 44 done in 10.1 min 
+2026-12-06 13:07:09 tree 45 done in 11.7 min 
+2026-12-06 13:19:35 tree 46 done in 12.4 min 
+2026-12-06 13:30:52 tree 47 done in 11.3 min 
+2026-12-06 13:41:27 tree 48 done in 10.6 min 
+2026-12-06 13:51:33 tree 49 done in 10.1 min 
+2026-12-06 14:01:52 tree 50 done in 10.3 min 
+2026-12-06 14:11:16 tree 51 done in 9.4 min 
+2026-12-06 14:22:28 tree 52 done in 11.2 min 
+2026-12-06 14:32:35 tree 53 done in 10.1 min 
+2026-12-06 14:39:58 tree 54 done in 7.4 min 
+2026-12-06 14:45:48 tree 55 done in 5.8 min 
+2026-12-06 14:49:28 tree 56 done in 3.7 min 
+2026-12-06 14:54:29 tree 57 done in 5 min 
+2026-12-06 14:59:30 tree 58 done in 5 min 
+2026-12-06 15:07:04 tree 59 done in 7.6 min 
+2026-12-06 15:17:04 tree 60 done in 10 min 
