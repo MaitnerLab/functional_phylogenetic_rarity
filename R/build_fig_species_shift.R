@@ -30,7 +30,8 @@ common_override <- c(Orycteropus_afer = "aardvark", Ornithorhynchus_anatinus = "
   Tarsipes_rostratus = "honey possum", Talpa_altaica = "Siberian mole", Heterocephalus_glaber = "naked mole-rat", Struthio_camelus = "common ostrich",
   Struthio_molybdophanes = "Somali ostrich", Opisthocomus_hoazin = "hoatzin", Apteryx_owenii = "little spotted kiwi", Dromaius_novaehollandiae = "emu",
   Alticola_semicanus = "Mongolian mountain vole", Alticola_strelzowi = "Strelzov's mountain vole", Melomys_obiensis = "Obi mosaic-tailed rat",
-  Atlantisia_rogersi = "Inaccessible Island rail", Gallirex_porphyreolophus = "purple-crested turaco", Caprimulgus_manillensis = "Philippine nightjar")
+  Atlantisia_rogersi = "Inaccessible Island rail", Gallirex_porphyreolophus = "purple-crested turaco", Caprimulgus_manillensis = "Philippine nightjar",
+  Platyspiza_crassirostris = "vegetarian finch", Thaumastura_cora = "Peruvian sheartail")
 d$cname <- ifelse(d$species %in% names(common_override), common_override[d$species], tolower(d$common_name))
 # proper nouns back to upper case after the lower-casing of database names
 for(pn in c("hispaniolan", "ungava", "siberian", "mongolian", "strelzov", "obi ", "inaccessible island", "somali", "philippine", "atlantic", "congo", "african", "asian", "indian", "american", "australian", "madagascar", "chinese", "japanese", "european", "north ", "south ", "east ", "west "))
@@ -44,12 +45,22 @@ dm <- d %>% filter(!no_trait_record)
 # exactly such species (Trinomys albispinus, Congosorex polli, Oryzorictes hova: one or two traits each).
 # Species whose outlier status rests on an implausible database value are excluded by name, with the reason.
 implausible <- c(Alticola_semicanus = "Amniote records 10 litters per year (z = 6.3); the other Alticola have 2")
+# At most ONE SPECIES PER GENUS is shown (B. Maitner, Dec 2026): each of the four lists (top on the trait-scaled
+# tree, top on the dated tree, largest gains, largest losses) is walked in order, a species already chosen from an
+# earlier list counts towards the list, and a species whose genus is already shown is skipped, so sister species
+# with near-identical values (the two ostriches, three Horornis bush warblers) do not fill several slots.
+genus_of <- function(s) sub("_.*$", "", s)
 annot_set <- function(dd, k_top = 3, k_shift = 3){
   dd <- dd %>% filter(n_traits_recorded >= 0.75 * n_traits_total, !species %in% names(implausible))
-  top <- bind_rows(dd %>% slice_min(rank_trait, n = k_top), dd %>% slice_min(rank_time, n = k_top))
   cand <- dd %>% filter(pct_time >= 90 | pct_trait >= 90)
-  sh <- bind_rows(cand %>% slice_max(log_ratio, n = k_shift), cand %>% slice_min(log_ratio, n = k_shift))
-  bind_rows(top, sh) %>% distinct(species, .keep_all = TRUE) }
+  lists <- list(dd %>% arrange(rank_trait), dd %>% arrange(rank_time), cand %>% arrange(desc(log_ratio)), cand %>% arrange(log_ratio))
+  k <- c(k_top, k_top, k_shift, k_shift); picked <- character(0)
+  for(i in seq_along(lists)){ n <- 0
+    for(sp in lists[[i]]$species){ if(n >= k[i]) break
+      if(sp %in% picked){ n <- n + 1; next }
+      if(genus_of(sp) %in% genus_of(picked)) next
+      picked <- c(picked, sp); n <- n + 1 } }
+  dd[match(picked, dd$species), ] }
 ann <- dm %>% group_by(taxon) %>% group_modify(~ annot_set(.x)) %>% ungroup()
 write.csv(ann %>% select(taxon, species, cname, order, continent, ed_time, ed_trait, rank_time, rank_trait, log_ratio, n_traits_recorded), "tables/species_shift_labelled.csv", row.names = FALSE)
 
@@ -133,7 +144,15 @@ if(have_photos){
       if(where == "right") { slot <- dy / max(n, 3); set$cx <- xr[2] + corridor + s / 2; set$cy <- yr[2] - sy / 2 - (seq_len(n) - 1) * slot; set$ax <- set$cx - s / 2; set$ay <- set$cy
                              set$tx <- set$cx; set$ty <- set$cy - sy / 2 - 0.012 * dy; set$tv <- 1 }
       set }
-    ph <- bind_rows(place(top, "top"), place(bot, "bottom"), place(rgt, "right"))
+    # a row of five or more photographs leaves little room between captions: long common names wrap onto a second
+    # line and the caption is set slightly smaller
+    wrap_common <- function(lbl) vapply(strsplit(lbl, "
+", fixed = TRUE), function(z){ if(length(z) == 2 && nchar(z[2]) > 20) z[2] <- paste(strwrap(z[2], width = 16), collapse = "
+")
+      paste(z, collapse = "
+") }, character(1))
+    dense <- function(set){ if(is.null(set)) return(NULL); set$cap <- if(nrow(set) >= 5) wrap_common(set$label) else set$label; set$cs <- if(nrow(set) >= 5) 0.9 else 1; set }
+    ph <- bind_rows(dense(place(top, "top")), dense(place(bot, "bottom")), dense(place(rgt, "right")))
     p <- base_panel(tx, tag, labels = FALSE, lim = c(1, hex_max))
     p$layers <- p$layers[1:2]                         # hexagons and equal-rank curve; ringed points are re-added on top of the leader lines
     p <- p + annotate("rect", xmin = xr[1], xmax = xr[2], ymin = yr[1], ymax = yr[2], fill = NA, colour = "grey30", linewidth = 0.4) +
@@ -151,7 +170,7 @@ if(have_photos){
     for(i in seq_len(nrow(ph)))
       p <- p + annotation_raster(square(ph$img[i], pad = ph$species[i] %in% pad_species, crop = cr$crop[match(ph$species[i], cr$species)]), xmin = ph$cx[i] - s / 2, xmax = ph$cx[i] + s / 2, ymin = ph$cy[i] - sy / 2, ymax = ph$cy[i] + sy / 2) +
         annotate("rect", xmin = ph$cx[i] - s / 2, xmax = ph$cx[i] + s / 2, ymin = ph$cy[i] - sy / 2, ymax = ph$cy[i] + sy / 2, fill = NA, colour = "grey20", linewidth = 0.3) +
-        annotate("text", x = ph$tx[i], y = ph$ty[i], label = ph$label[i], size = cap_size, vjust = ph$tv[i], fontface = "italic", lineheight = 0.85)
+        annotate("text", x = ph$tx[i], y = ph$ty[i], label = ph$cap[i], size = cap_size * ph$cs[i], vjust = ph$tv[i], fontface = "italic", lineheight = 0.85)
     y_lo <- yr[1] - if(eB) (capf + gapf) * dy + sy else 0.02 * dy
     # corner notes sit on a white ground so the leader lines that cross the corners do not strike through them
     p + annotate("label", x = xr[1] + 0.01 * dx, y = yr[2] - 0.01 * dy, label = "more distinct after rescaling", hjust = 0, vjust = 1, size = note_size, colour = "grey30",

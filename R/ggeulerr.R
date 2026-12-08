@@ -34,7 +34,8 @@ ggeulerr <- function(combinations,shape = "circle", show_quantities = TRUE, show
           mutate(
             label = labels %>% map2(quantities, ~ {
               if (!is.na(.x) && !is.na(.y) && show_labels) {
-                paste0(.x, "\n", sprintf(.y, fmt = "%.2g"))
+                # eulerr >= 7.1 returns the quantities as character labels
+                paste0(.x, "\n", sprintf(suppressWarnings(as.numeric(.y)), fmt = "%.2g"))
               } else if (!is.na(.x) && show_labels) {
                 .x
               } else if (!is.na(.y)) {

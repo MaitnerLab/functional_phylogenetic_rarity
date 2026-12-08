@@ -10,7 +10,11 @@
 #
 # For one replicate tree per class this script rescales both ways and compares branch lengths,
 # evolutionary distinctiveness (ED, fair proportion) and the ED-functional uniqueness relationship
-# for measured and unmeasured species. Preprocessing is identical to scripts 04/04b.
+# for measured and unmeasured species. Preprocessing is identical to scripts 04/04b (log10, z-score,
+# one row per species, no within-species error model). One difference for birds: the pipeline fits
+# each tree on the complete 11,017-tip phylogeny and then prunes to the 10,048 mapped species (04c),
+# whereas this script fits on the pruned tree, so its point-prediction tree is close to, not identical
+# to, the saved pipeline tree (branch-length correlation 0.998 for replicate 1; printed at run time).
 # Requires the SOURCE traittree (../traittree) for the posterior sampler; loaded with pkgload.
 # Usage: Rscript 32_posterior_draw_sensitivity.R <mammals|birds> [n_draws=20] [tree_index=1]
 suppressMessages({ library(ape); library(dplyr); library(caper); library(funrar) })
@@ -39,21 +43,27 @@ cat(taxon, ": tips", Ntip(time_tree), "; with a trait record", sum(measured), ";
 
 # ---- point predictions (the pipeline) and joint posterior draws ---------------------------------
 t0 <- Sys.time()
-# pheno_error = FALSE as in the pipeline (the installed traittree calls phylopars with its default, which
-# averages repeat rows; the bird table has 362 species with duplicate rows, which would otherwise switch
-# on a within-species error model and change the fit)
+# pheno_error = FALSE as in the pipeline (the trait tables hold one row per species, so no within-species
+# error model is fitted)
 point <- scale_branches_multidimensional(tree = time_tree, traits = tr, rate = FALSE, scale_traits = FALSE, pheno_error = FALSE)
 cat(format(Sys.time(), "%H:%M:%S"), "point-prediction tree done in", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "min\n"); flush.console()
 saved <- read.tree(sprintf("phylogenies/output/unique_traits/%s/%s_unique_traits%d.tre", taxon, taxon, ti))
 if(setequal(saved$tip.label, point$tip.label)){
   m <- match(paste(point$edge[, 1], point$edge[, 2]), paste(saved$edge[, 1], saved$edge[, 2]))
   cat("check: correlation with the saved pipeline tree's branch lengths:", round(cor(point$edge.length, saved$edge.length[m]), 6), "\n") }
+# Tips with no trait record get an explicit all-NA row for the draws. The fit is unchanged (checked: same
+# covariance, likelihood and point-prediction tree), but without these rows traittree's posterior sampler
+# takes a complete-data shortcut whenever the table has no NA and no repeat rows, and that shortcut
+# returns NA for every node if some tips are absent from the table (the case for birds).
+no_row <- setdiff(time_tree$tip.label, tr$species)
+tr_draw <- tr; if(length(no_row) > 0){ pad <- tr[rep(NA_integer_, length(no_row)), ]; pad$species <- no_row; tr_draw <- rbind(tr, pad); rownames(tr_draw) <- NULL }
 t0 <- Sys.time(); set.seed(1000 + ti)
-draws <- scale_branches_multidimensional_with_variation(tree = time_tree, traits = tr, rate = FALSE, n_trees = n_draws, scale_traits = FALSE, pheno_error = FALSE)
+draws <- scale_branches_multidimensional_with_variation(tree = time_tree, traits = tr_draw, rate = FALSE, n_trees = n_draws, scale_traits = FALSE, pheno_error = FALSE)
 cat(format(Sys.time(), "%H:%M:%S"), n_draws, "posterior draws done in", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "min\n"); flush.console()
 
 # ---- branch lengths ------------------------------------------------------------------------
 L <- sapply(draws, function(p) p$edge.length)
+if(anyNA(L)) stop("posterior draws contain NA branch lengths")
 is_tip <- time_tree$edge[, 2] <= Ntip(time_tree)
 edges <- data.frame(taxon = taxon, edge = seq_len(nrow(time_tree$edge)), terminal = is_tip,
                     species = ifelse(is_tip, time_tree$tip.label[time_tree$edge[, 2]], NA),

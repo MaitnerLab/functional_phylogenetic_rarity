@@ -3,6 +3,9 @@
 # and CC BY files (no share-alike); saves a 300 px thumbnail per species in figures/candidates/photos/ and writes
 # the attribution needed for a credit line to tables/species_photo_credits.csv.
 # Usage: Rscript R/fetch_species_photos.R [species list file; default tables/species_shift_labelled.csv]
+#        Rscript R/fetch_species_photos.R <species list file> append
+#   "append" keeps the rows already in tables/species_photo_credits.csv (photographs that were checked by eye and
+#   hand-picked replacements) and fetches only species that have no row there yet.
 suppressMessages({ library(jsonlite); library(dplyr) })
 args <- commandArgs(trailingOnly = TRUE)
 lab <- read.csv(if(length(args)) args[1] else "tables/species_shift_labelled.csv", stringsAsFactors = FALSE)
@@ -35,7 +38,9 @@ candidate_files <- function(sp){
   hits <- if(!is.null(q)) q$query$search else NULL
   if(is.data.frame(hits) && nrow(hits) > 0) out <- c(out, hits$title)
   unique(out[vapply(out, is_photo_title, logical(1))]) }
-rows <- NULL
+append <- length(args) >= 2 && args[2] == "append" && file.exists("tables/species_photo_credits.csv")
+rows <- if(append) read.csv("tables/species_photo_credits.csv", stringsAsFactors = FALSE) else NULL
+if(append) lab <- lab[!lab$species %in% rows$species, , drop = FALSE]
 for(i in seq_len(nrow(lab))){
   sp <- lab$species[i]; got <- FALSE
   for(ft in candidate_files(sp)){
@@ -44,7 +49,7 @@ for(i in seq_len(nrow(lab))){
     r <- tryCatch({ utils::download.file(ci$thumb, dest, mode = "wb", quiet = TRUE, headers = c("User-Agent" = ua)); TRUE }, error = function(e) FALSE)
     if(!r) next
     rows <- bind_rows(rows, data.frame(species = sp, status = "ok", file = dest, licence = ci$lic, author = ci$art, commons_file = ft,
-                                       page = paste0("https://commons.wikimedia.org/wiki/", utils::URLencode(ft, reserved = TRUE))))
+                                       page = paste0("https://commons.wikimedia.org/wiki/", utils::URLencode(ft, reserved = TRUE)), source = "Wikimedia Commons"))
     cat(sprintf("%-32s ok | %s | %s | %s\n", sp, ci$lic, substr(ci$art, 1, 30), ft)); flush.console(); got <- TRUE; break
   }
   if(!got){ rows <- bind_rows(rows, data.frame(species = sp, status = "no reusable photograph found")); cat(sprintf("%-32s none\n", sp)) }
