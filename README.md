@@ -5,8 +5,9 @@ measure phenotypic change"**.
 
 - **Authors:** Brian S. Maitner, William D. Pearse, Patrick R. Roehrdanz, Cristian Román-Palacios,
   Cyrille Violle, Brian J. Enquist
-- **Companion R package (`traittree`):** https://github.com/bmaitner/traittree (release 0.1.0
-  archived at https://doi.org/10.5281/zenodo.24693544)
+- **Companion R package (`traittree`):** on CRAN at https://CRAN.R-project.org/package=traittree
+  (source at https://github.com/bmaitner/traittree; release 0.1.0 archived at
+  https://doi.org/10.5281/zenodo.24693544)
 - **Code repository:** https://github.com/MaitnerLab/functional_phylogenetic_rarity
 - **License:** MIT for the code (see [LICENSE](LICENSE)). Third-party images in
   `figures/candidates/photos/` carry their own licences (see the README in that folder).
@@ -422,8 +423,9 @@ devtools::install_github("bmaitner/traittree@27bb9bb9382569e970ee1a6d46627512d46
 ```
 
 The `traittree` line installs the development version the analyses were run with (0.0.0.9000,
-commit `27bb9bb`), which is also the version recorded in `renv.lock`. The first tagged release,
-0.1.0 (https://doi.org/10.5281/zenodo.24693544), implements the same method and reproduces the
+commit `27bb9bb`), which is also the version recorded in `renv.lock`. The first release, 0.1.0,
+is on CRAN (`install.packages("traittree")`; https://CRAN.R-project.org/package=traittree;
+archived at https://doi.org/10.5281/zenodo.24693544). It implements the same method and reproduces the
 committed trees exactly when given the same inputs and settings (checked on replicate tree 1 of
 each taxon). It adds two arguments to `scale_branches_multidimensional`, `scale_traits` and
 `pheno_error`, whose defaults differ from the earlier behaviour, so the pipeline scripts expect
@@ -491,8 +493,8 @@ axes).
 If you use this code, please cite the manuscript and the `traittree` package:
 
 > Maitner, B. (2026). traittree: Scale Phylogenies by Phenotypic Change. R package version 0.1.0.
-> https://doi.org/10.5281/zenodo.24693543
+> https://CRAN.R-project.org/package=traittree. https://doi.org/10.5281/zenodo.24693543
 
-That DOI covers every version of the package; release 0.1.0 itself is
+The Zenodo DOI covers every version of the package; release 0.1.0 itself is
 https://doi.org/10.5281/zenodo.24693544. Analysis code is released under the MIT License
 (© 2026 MaitnerLab).

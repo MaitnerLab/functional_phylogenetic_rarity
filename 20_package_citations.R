@@ -30,6 +30,9 @@ used <- used[, c("file", "package")]
 # union them in, otherwise the citation .bib would silently drop them.
 ns_hits <- do.call(rbind, lapply(r_files, function(f) {
   txt <- readLines(f, warn = FALSE)
+  # Drop full-line comments first: a package named only in a comment (e.g. a TODO suggesting
+  # `dbscan::frNN`) is not a package the code uses and must not be cited.
+  txt <- txt[!grepl("^\\s*#", txt)]
   p <- unlist(regmatches(txt, gregexpr("([A-Za-z][A-Za-z0-9.]+)(?=:::?)", txt, perl = TRUE)))
   p <- setdiff(unique(p),
                c("base", "utils", "stats", "methods", "graphics", "grDevices", "datasets", "tools"))
