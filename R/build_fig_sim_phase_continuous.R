@@ -23,7 +23,7 @@ d <- read.csv(sprintf("tables/sim_three_way_random_%s.csv", tag)) %>%
          surr_fd    = clip((auc_fd    - auc_random) / denom))
 d <- d[is.finite(d$surr_time) & is.finite(d$surr_trait) & is.finite(d$surr_fd) & d$denom > 0, ]
 
-# fixed axis cap: covers the real data (CV ~1.8-3.1) plus the method transitions, and the high-CV
+# fixed axis cap: covers the real data (CV ~1.6-3.2) plus the method transitions, and the high-CV
 # extension (18e) makes this range data-supported. Beyond ~5 is biologically extreme and sparse.
 xmax <- 5.5
 grid <- expand.grid(rate_cv = seq(0, xmax, length.out = 200),

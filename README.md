@@ -373,7 +373,9 @@ resumable, checkpointing to `tables/sim_three_way_*.csv`.
 **Figures and tables**
 - Builders are listed in the tables above. `palette.R` holds the shared colour palette.
 - `build_species_shift_data.R`: the per-species table behind Fig. 6c,d.
-- `fetch_species_photos.R`, `apply_photo_overrides.R`: fetch openly licensed species images and apply hand-picked replacements, so that none carries a share-alike licence.
+- `fetch_species_photos.R`, `apply_photo_overrides.R`: fetch openly licensed species images and apply hand-picked replacements, so that none carries a share-alike licence. The examples in Fig. 6c,d are limited to one species per genus (`build_fig_species_shift.R`); `fetch_species_photos.R <list> append` fetches only species not yet in the credits table.
+- `seabird_trait_space_check.R`: where the excluded seabirds sit in the bird trait space (share of convex-hull vertices, hull volume without them, trait ranges), quoted in the Supplementary Methods. Writes `tables/seabird_trait_space_check.csv`.
+- `pa_coverage_threshold_sensitivity.R`: the protected-area baseline at a 1 percent cell-coverage threshold. Writes `tables/area_pa_coverage_baseline_1pct.csv`.
 - `ggeulerr.R`, `format_for_euler.R`: Euler diagrams of hotspot overlap (script 06).
 - Not used in the manuscript, kept as alternatives: `build_fig1_concept.R` (an earlier Fig. 1), `build_fig_hotspot_maps.R` (candidate maps), `area_fd_curve.R` (draft), `calc_auc.R` (older integration).
 
