@@ -1,0 +1,146 @@
+START 2026-12-08 00:23:31 Rscript _cloud/11_full.R
+Loading required package: iterators
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+
+Attaching package: ‘terra’
+
+The following object is masked from ‘package:arrow’:
+
+    buffer
+
+The following objects are masked from ‘package:ape’:
+
+    rotate, trans, zoom
+
+Linking to GEOS 3.10.2, GDAL 3.4.1, PROJ 8.2.1; sf_use_s2() is TRUE
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:terra’:
+
+    intersect, union
+
+The following object is masked from ‘package:ape’:
+
+    where
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+  metric n_replicates mean_surrogacy_time mean_surrogacy_trait
+1   fric          100           0.9381495            0.9435262
+2 occbin          100           0.7767214            0.8670568
+  mean_surrogacy_blend pct_trait_over_blend median_surrogacy_time
+1                   NA                   NA              0.957729
+2                   NA                   NA              0.791786
+  median_surrogacy_trait max_surrogacy_trait pct_trait_better_than_time
+1              0.9630424           0.9890929                         63
+2              0.8837463           0.9724116                         97
+  pct_trait_over_max
+1                  0
+2                  0
+  metric n_replicates mean_surrogacy_time mean_surrogacy_trait
+1   fric          100           0.8497289            0.9322353
+2 occbin          100           0.8722987            0.9169213
+  mean_surrogacy_blend pct_trait_over_blend median_surrogacy_time
+1                   NA                   NA             0.8601766
+2                   NA                   NA             0.8915059
+  median_surrogacy_trait max_surrogacy_trait pct_trait_better_than_time
+1              0.9360725           0.9688120                        100
+2              0.9417455           0.9768729                         92
+  pct_trait_over_max
+1                  0
+2                  0
+  metric n_replicates mean_surrogacy_time mean_surrogacy_trait
+1   fric          100           0.6991787            0.7987247
+2 occbin          100           0.8327644            0.8520765
+  mean_surrogacy_blend pct_trait_over_blend median_surrogacy_time
+1                   NA                   NA             0.7323999
+2                   NA                   NA             0.8405280
+  median_surrogacy_trait max_surrogacy_trait pct_trait_better_than_time
+1              0.8289924           0.9587694                         76
+2              0.8656699           0.9471049                         80
+  pct_trait_over_max
+1                  0
+2                  0
+  metric n_replicates mean_surrogacy_time mean_surrogacy_trait
+1   fric          100           0.9475263            0.9633532
+2 occbin          100           0.9553691            0.9721371
+  mean_surrogacy_blend pct_trait_over_blend median_surrogacy_time
+1                   NA                   NA             0.9578207
+2                   NA                   NA             0.9630582
+  median_surrogacy_trait max_surrogacy_trait pct_trait_better_than_time
+1              0.9705041           0.9871299                         97
+2              0.9760023           0.9864935                         99
+  pct_trait_over_max
+1                  0
+2                  0
+    taxon trait_set metric n_replicates mean_surrogacy_time
+1 mammals    shared   fric          100           0.9381495
+2 mammals    shared occbin          100           0.7767214
+3 mammals    unique   fric          100           0.8497289
+4 mammals    unique occbin          100           0.8722987
+5   birds    shared   fric          100           0.6991787
+6   birds    shared occbin          100           0.8327644
+7   birds    unique   fric          100           0.9475263
+8   birds    unique occbin          100           0.9553691
+  mean_surrogacy_trait mean_surrogacy_blend pct_trait_over_blend
+1            0.9435262                   NA                   NA
+2            0.8670568                   NA                   NA
+3            0.9322353                   NA                   NA
+4            0.9169213                   NA                   NA
+5            0.7987247                   NA                   NA
+6            0.8520765                   NA                   NA
+7            0.9633532                   NA                   NA
+8            0.9721371                   NA                   NA
+  median_surrogacy_time median_surrogacy_trait max_surrogacy_trait
+1             0.9577290              0.9630424           0.9890929
+2             0.7917860              0.8837463           0.9724116
+3             0.8601766              0.9360725           0.9688120
+4             0.8915059              0.9417455           0.9768729
+5             0.7323999              0.8289924           0.9587694
+6             0.8405280              0.8656699           0.9471049
+7             0.9578207              0.9705041           0.9871299
+8             0.9630582              0.9760023           0.9864935
+  pct_trait_better_than_time pct_trait_over_max
+1                         63                  0
+2                         97                  0
+3                        100                  0
+4                         92                  0
+5                         76                  0
+6                         80                  0
+7                         97                  0
+8                         99                  0
+     taxon trait_set   metric mean_coverage  sd_coverage n_reps
+1  mammals    shared  species     0.8610526 0.000000e+00     10
+2  mammals    shared     fric     0.9974816 3.890376e-03     10
+3  mammals    shared   occbin     1.0000000 0.000000e+00     10
+4  mammals    shared  pd_time     0.9409194 2.116250e-03     10
+5  mammals    shared pd_trait     0.9328082 2.613930e-03     10
+6  mammals    unique  species     0.8610526 0.000000e+00     10
+7  mammals    unique     fric     0.9661251 3.504819e-03     10
+8  mammals    unique   occbin     0.9869689 7.919890e-03     10
+9  mammals    unique  pd_time     0.9409194 2.116250e-03     10
+10 mammals    unique pd_trait     0.9382569 1.262459e-03     10
+11   birds    shared  species     0.9045577 0.000000e+00     10
+12   birds    shared     fric     0.9999719 8.898531e-05     10
+13   birds    shared   occbin     0.9972414 3.561364e-03     10
+14   birds    shared  pd_time     0.9566700 9.269736e-04     10
+15   birds    shared pd_trait     0.9576603 5.850727e-04     10
+16   birds    unique  species     0.9045577 0.000000e+00     10
+17   birds    unique     fric     0.8955013 9.413709e-05     10
+18   birds    unique   occbin     0.9616110 2.294831e-04     10
+19   birds    unique  pd_time     0.9566700 9.269736e-04     10
+20   birds    unique pd_trait     0.9366587 2.677757e-04     10
+EXIT=0 2026-12-08 02:24:50

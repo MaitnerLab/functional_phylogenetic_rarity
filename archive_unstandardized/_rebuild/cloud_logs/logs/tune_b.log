@@ -1,0 +1,53 @@
+START 2026-12-07 23:46:10 Rscript _cloud/10_bird_tuning.R
+Loading required package: ade4
+Loading required package: ape
+Loading required package: geometry
+Loading required package: vegan
+Loading required package: permute
+Loading required package: iterators
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+Resuming tuning: 2 n_penalty value(s) already done (10, 25)
+=== n_penalty = 10 already done, skipping ===
+=== n_penalty = 25 already done, skipping ===
+=== saved sweep already plateaued at n_penalty = 25; not extending it ===
+  n_penalty mean_max_fd_AUC n_replicates mean_surrogacy_time
+1        10        353944.3            5           0.2234758
+2        25        353944.3            5           0.6090496
+  mean_surrogacy_trait median_surrogacy_time median_surrogacy_trait
+1            0.9773728             0.4951841              0.9894419
+2            0.9909225             0.7257427              0.9926343
+  sd_surrogacy_time sd_surrogacy_trait max_surrogacy_time max_surrogacy_trait
+1         0.6329152        0.023963612          0.7189254           0.9905197
+2         0.2231441        0.004526967          0.7658071           0.9964548
+  pct_trait_better_than_time pct_trait_over_maxfd pct_time_over_maxfd
+1                        100                    0                   0
+2                        100                    0                   0
+select_n_penalty: chose n_penalty = 10 (mean_max_fd_AUC within 1% of its plateau)
+=== tuning n_penalty = 10 ===
+n_reps set: processing 5 replicate(s): iterations 1, 2, 3, 4, 5
+   mean_max_fd_AUC = 1779600 | mean_surrogacy_trait = 0.9818 | pct_trait_over_maxfd = 60
+=== tuning n_penalty = 25 ===
+n_reps set: processing 5 replicate(s): iterations 1, 2, 3, 4, 5
+   mean_max_fd_AUC = 1779700 | mean_surrogacy_trait = 0.9969 | pct_trait_over_maxfd = 40
+   FD ceiling plateaued (relative change 6.72e-05 < plateau_tol 0.01); stopping sweep at n_penalty = 25
+  n_penalty mean_max_fd_AUC n_replicates mean_surrogacy_time
+1        10         1779560            5           0.4596401
+2        25         1779680            5           0.5778023
+  mean_surrogacy_trait median_surrogacy_time median_surrogacy_trait
+1            0.9817695             0.6598364              1.0007578
+2            0.9969389             0.7553991              0.9982654
+  sd_surrogacy_time sd_surrogacy_trait max_surrogacy_time max_surrogacy_trait
+1         0.5507107        0.039777507          0.8931591            1.001347
+2         0.3263658        0.004690918          0.8508912            1.001548
+  pct_trait_better_than_time pct_trait_over_maxfd pct_time_over_maxfd
+1                        100                   60                   0
+2                        100                   40                   0
+select_n_penalty: chose n_penalty = 10 (mean_max_fd_AUC within 1% of its plateau)
+Bird n_penalty: shared = 10, unique = 10
+EXIT=0 2026-12-08 00:35:30

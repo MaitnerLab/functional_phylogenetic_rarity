@@ -1,0 +1,29 @@
+START 2026-12-08 06:52:20 Rscript R/build_fig_hotspot_maps.R compute birds 10
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:terra’:
+
+    buffer
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+06:52:52 birds community matrix: 16900 cells x 10027 species ( 0.4 min )
+06:54:14 birds rep 1 done in 1.3 min
+06:55:05 birds rep 2 done in 0.9 min
+06:55:51 birds rep 3 done in 0.8 min
+06:56:36 birds rep 4 done in 0.8 min
+06:57:23 birds rep 5 done in 0.8 min
+06:58:10 birds rep 6 done in 0.8 min
+06:58:56 birds rep 7 done in 0.8 min
+06:59:42 birds rep 8 done in 0.8 min
+07:00:34 birds rep 9 done in 0.9 min
+07:01:20 birds rep 10 done in 0.8 min
+wrote tables/hotspot_pd_birds.csv; r(PD time, PD trait) =0.995; r(PDI time, PDI trait) =0.689
+DONE computebirds
+Warning message:
+In asMethod(object) :
+  sparse->dense coercion: allocating vector of size 1.3 GiB
+EXIT=0 2026-12-08 07:01:21

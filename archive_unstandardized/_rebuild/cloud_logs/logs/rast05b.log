@@ -1,0 +1,938 @@
+START 2026-12-07 23:46:09 Rscript _cloud/05_no_nopca.R
+Linking to GEOS 3.10.2, GDAL 3.4.1, PROJ 8.2.1; sf_use_s2() is TRUE
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:terra’:
+
+    buffer
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.0     ✔ stringr   1.6.0
+✔ ggplot2   4.0.5     ✔ tibble    3.3.1
+✔ lubridate 1.9.3     ✔ tidyr     1.3.2
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ lubridate::duration() masks arrow::duration()
+✖ tidyr::extract()      masks terra::extract()
+✖ dplyr::filter()       masks stats::filter()
+✖ dplyr::lag()          masks stats::lag()
+ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+
+Attaching package: ‘ape’
+
+The following object is masked from ‘package:dplyr’:
+
+    where
+
+The following objects are masked from ‘package:terra’:
+
+    rotate, trans, zoom
+
+Processing phy/traits 1 of 100
+phy/traits 1 of 100 already done, skipping
+Processing phy/traits 2 of 100
+phy/traits 2 of 100 already done, skipping
+Processing phy/traits 3 of 100
+phy/traits 3 of 100 already done, skipping
+Processing phy/traits 4 of 100
+phy/traits 4 of 100 already done, skipping
+Processing phy/traits 5 of 100
+phy/traits 5 of 100 already done, skipping
+Processing phy/traits 6 of 100
+phy/traits 6 of 100 already done, skipping
+Processing phy/traits 7 of 100
+phy/traits 7 of 100 already done, skipping
+Processing phy/traits 8 of 100
+phy/traits 8 of 100 already done, skipping
+Processing phy/traits 9 of 100
+phy/traits 9 of 100 already done, skipping
+Processing phy/traits 10 of 100
+phy/traits 10 of 100 already done, skipping
+Processing phy/traits 11 of 100
+phy/traits 11 of 100 already done, skipping
+Processing phy/traits 12 of 100
+phy/traits 12 of 100 already done, skipping
+Processing phy/traits 13 of 100
+phy/traits 13 of 100 already done, skipping
+Processing phy/traits 14 of 100
+phy/traits 14 of 100 already done, skipping
+Processing phy/traits 15 of 100
+phy/traits 15 of 100 already done, skipping
+Processing phy/traits 16 of 100
+phy/traits 16 of 100 already done, skipping
+Processing phy/traits 17 of 100
+phy/traits 17 of 100 already done, skipping
+Processing phy/traits 18 of 100
+phy/traits 18 of 100 already done, skipping
+Processing phy/traits 19 of 100
+phy/traits 19 of 100 already done, skipping
+Processing phy/traits 20 of 100
+phy/traits 20 of 100 already done, skipping
+Processing phy/traits 21 of 100
+phy/traits 21 of 100 already done, skipping
+Processing phy/traits 22 of 100
+phy/traits 22 of 100 already done, skipping
+Processing phy/traits 23 of 100
+phy/traits 23 of 100 already done, skipping
+Processing phy/traits 24 of 100
+phy/traits 24 of 100 already done, skipping
+Processing phy/traits 25 of 100
+phy/traits 25 of 100 already done, skipping
+Processing phy/traits 26 of 100
+phy/traits 26 of 100 already done, skipping
+Processing phy/traits 27 of 100
+phy/traits 27 of 100 already done, skipping
+Processing phy/traits 28 of 100
+phy/traits 28 of 100 already done, skipping
+Processing phy/traits 29 of 100
+phy/traits 29 of 100 already done, skipping
+Processing phy/traits 30 of 100
+phy/traits 30 of 100 already done, skipping
+Processing phy/traits 31 of 100
+phy/traits 31 of 100 already done, skipping
+Processing phy/traits 32 of 100
+phy/traits 32 of 100 already done, skipping
+Processing phy/traits 33 of 100
+phy/traits 33 of 100 already done, skipping
+Processing phy/traits 34 of 100
+phy/traits 34 of 100 already done, skipping
+Processing phy/traits 35 of 100
+phy/traits 35 of 100 already done, skipping
+Processing phy/traits 36 of 100
+phy/traits 36 of 100 already done, skipping
+Processing phy/traits 37 of 100
+phy/traits 37 of 100 already done, skipping
+Processing phy/traits 38 of 100
+phy/traits 38 of 100 already done, skipping
+Processing phy/traits 39 of 100
+phy/traits 39 of 100 already done, skipping
+Processing phy/traits 40 of 100
+phy/traits 40 of 100 already done, skipping
+Processing phy/traits 41 of 100
+phy/traits 41 of 100 already done, skipping
+Processing phy/traits 42 of 100
+phy/traits 42 of 100 already done, skipping
+Processing phy/traits 43 of 100
+phy/traits 43 of 100 already done, skipping
+Processing phy/traits 44 of 100
+phy/traits 44 of 100 already done, skipping
+Processing phy/traits 45 of 100
+phy/traits 45 of 100 already done, skipping
+Processing phy/traits 46 of 100
+phy/traits 46 of 100 already done, skipping
+Processing phy/traits 47 of 100
+phy/traits 47 of 100 already done, skipping
+Processing phy/traits 48 of 100
+phy/traits 48 of 100 already done, skipping
+Processing phy/traits 49 of 100
+phy/traits 49 of 100 already done, skipping
+Processing phy/traits 50 of 100
+phy/traits 50 of 100 already done, skipping
+Processing phy/traits 51 of 100
+phy/traits 51 of 100 already done, skipping
+Processing phy/traits 52 of 100
+phy/traits 52 of 100 already done, skipping
+Processing phy/traits 53 of 100
+phy/traits 53 of 100 already done, skipping
+Processing phy/traits 54 of 100
+phy/traits 54 of 100 already done, skipping
+Processing phy/traits 55 of 100
+phy/traits 55 of 100 already done, skipping
+Processing phy/traits 56 of 100
+phy/traits 56 of 100 already done, skipping
+Processing phy/traits 57 of 100
+phy/traits 57 of 100 already done, skipping
+Processing phy/traits 58 of 100
+phy/traits 58 of 100 already done, skipping
+Processing phy/traits 59 of 100
+phy/traits 59 of 100 already done, skipping
+Processing phy/traits 60 of 100
+phy/traits 60 of 100 already done, skipping
+Processing phy/traits 61 of 100
+phy/traits 61 of 100 already done, skipping
+Processing phy/traits 62 of 100
+phy/traits 62 of 100 already done, skipping
+Processing phy/traits 63 of 100
+phy/traits 63 of 100 already done, skipping
+Processing phy/traits 64 of 100
+phy/traits 64 of 100 already done, skipping
+Processing phy/traits 65 of 100
+phy/traits 65 of 100 already done, skipping
+Processing phy/traits 66 of 100
+phy/traits 66 of 100 already done, skipping
+Processing phy/traits 67 of 100
+phy/traits 67 of 100 already done, skipping
+Processing phy/traits 68 of 100
+phy/traits 68 of 100 already done, skipping
+Processing phy/traits 69 of 100
+phy/traits 69 of 100 already done, skipping
+Processing phy/traits 70 of 100
+phy/traits 70 of 100 already done, skipping
+Processing phy/traits 71 of 100
+phy/traits 71 of 100 already done, skipping
+Processing phy/traits 72 of 100
+phy/traits 72 of 100 already done, skipping
+Processing phy/traits 73 of 100
+phy/traits 73 of 100 already done, skipping
+Processing phy/traits 74 of 100
+phy/traits 74 of 100 already done, skipping
+Processing phy/traits 75 of 100
+phy/traits 75 of 100 already done, skipping
+Processing phy/traits 76 of 100
+phy/traits 76 of 100 already done, skipping
+Processing phy/traits 77 of 100
+phy/traits 77 of 100 already done, skipping
+Processing phy/traits 78 of 100
+phy/traits 78 of 100 already done, skipping
+Processing phy/traits 79 of 100
+phy/traits 79 of 100 already done, skipping
+Processing phy/traits 80 of 100
+phy/traits 80 of 100 already done, skipping
+Processing phy/traits 81 of 100
+phy/traits 81 of 100 already done, skipping
+Processing phy/traits 82 of 100
+phy/traits 82 of 100 already done, skipping
+Processing phy/traits 83 of 100
+phy/traits 83 of 100 already done, skipping
+Processing phy/traits 84 of 100
+phy/traits 84 of 100 already done, skipping
+Processing phy/traits 85 of 100
+phy/traits 85 of 100 already done, skipping
+Processing phy/traits 86 of 100
+phy/traits 86 of 100 already done, skipping
+Processing phy/traits 87 of 100
+phy/traits 87 of 100 already done, skipping
+Processing phy/traits 88 of 100
+phy/traits 88 of 100 already done, skipping
+Processing phy/traits 89 of 100
+phy/traits 89 of 100 already done, skipping
+Processing phy/traits 90 of 100
+phy/traits 90 of 100 already done, skipping
+Processing phy/traits 91 of 100
+phy/traits 91 of 100 already done, skipping
+Processing phy/traits 92 of 100
+phy/traits 92 of 100 already done, skipping
+Processing phy/traits 93 of 100
+phy/traits 93 of 100 already done, skipping
+Processing phy/traits 94 of 100
+phy/traits 94 of 100 already done, skipping
+Processing phy/traits 95 of 100
+phy/traits 95 of 100 already done, skipping
+Processing phy/traits 96 of 100
+phy/traits 96 of 100 already done, skipping
+Processing phy/traits 97 of 100
+phy/traits 97 of 100 already done, skipping
+Processing phy/traits 98 of 100
+phy/traits 98 of 100 already done, skipping
+Processing phy/traits 99 of 100
+phy/traits 99 of 100 already done, skipping
+Processing phy/traits 100 of 100
+phy/traits 100 of 100 already done, skipping
+Processing phy/traits 1 of 100
+phy/traits 1 of 100 already done, skipping
+Processing phy/traits 2 of 100
+phy/traits 2 of 100 already done, skipping
+Processing phy/traits 3 of 100
+phy/traits 3 of 100 already done, skipping
+Processing phy/traits 4 of 100
+phy/traits 4 of 100 already done, skipping
+Processing phy/traits 5 of 100
+phy/traits 5 of 100 already done, skipping
+Processing phy/traits 6 of 100
+phy/traits 6 of 100 already done, skipping
+Processing phy/traits 7 of 100
+phy/traits 7 of 100 already done, skipping
+Processing phy/traits 8 of 100
+phy/traits 8 of 100 already done, skipping
+Processing phy/traits 9 of 100
+phy/traits 9 of 100 already done, skipping
+Processing phy/traits 10 of 100
+phy/traits 10 of 100 already done, skipping
+Processing phy/traits 11 of 100
+phy/traits 11 of 100 already done, skipping
+Processing phy/traits 12 of 100
+phy/traits 12 of 100 already done, skipping
+Processing phy/traits 13 of 100
+phy/traits 13 of 100 already done, skipping
+Processing phy/traits 14 of 100
+phy/traits 14 of 100 already done, skipping
+Processing phy/traits 15 of 100
+phy/traits 15 of 100 already done, skipping
+Processing phy/traits 16 of 100
+phy/traits 16 of 100 already done, skipping
+Processing phy/traits 17 of 100
+phy/traits 17 of 100 already done, skipping
+Processing phy/traits 18 of 100
+phy/traits 18 of 100 already done, skipping
+Processing phy/traits 19 of 100
+phy/traits 19 of 100 already done, skipping
+Processing phy/traits 20 of 100
+phy/traits 20 of 100 already done, skipping
+Processing phy/traits 21 of 100
+phy/traits 21 of 100 already done, skipping
+Processing phy/traits 22 of 100
+phy/traits 22 of 100 already done, skipping
+Processing phy/traits 23 of 100
+phy/traits 23 of 100 already done, skipping
+Processing phy/traits 24 of 100
+phy/traits 24 of 100 already done, skipping
+Processing phy/traits 25 of 100
+phy/traits 25 of 100 already done, skipping
+Processing phy/traits 26 of 100
+phy/traits 26 of 100 already done, skipping
+Processing phy/traits 27 of 100
+phy/traits 27 of 100 already done, skipping
+Processing phy/traits 28 of 100
+phy/traits 28 of 100 already done, skipping
+Processing phy/traits 29 of 100
+phy/traits 29 of 100 already done, skipping
+Processing phy/traits 30 of 100
+phy/traits 30 of 100 already done, skipping
+Processing phy/traits 31 of 100
+phy/traits 31 of 100 already done, skipping
+Processing phy/traits 32 of 100
+phy/traits 32 of 100 already done, skipping
+Processing phy/traits 33 of 100
+phy/traits 33 of 100 already done, skipping
+Processing phy/traits 34 of 100
+phy/traits 34 of 100 already done, skipping
+Processing phy/traits 35 of 100
+phy/traits 35 of 100 already done, skipping
+Processing phy/traits 36 of 100
+phy/traits 36 of 100 already done, skipping
+Processing phy/traits 37 of 100
+phy/traits 37 of 100 already done, skipping
+Processing phy/traits 38 of 100
+phy/traits 38 of 100 already done, skipping
+Processing phy/traits 39 of 100
+phy/traits 39 of 100 already done, skipping
+Processing phy/traits 40 of 100
+phy/traits 40 of 100 already done, skipping
+Processing phy/traits 41 of 100
+phy/traits 41 of 100 already done, skipping
+Processing phy/traits 42 of 100
+phy/traits 42 of 100 already done, skipping
+Processing phy/traits 43 of 100
+phy/traits 43 of 100 already done, skipping
+Processing phy/traits 44 of 100
+phy/traits 44 of 100 already done, skipping
+Processing phy/traits 45 of 100
+phy/traits 45 of 100 already done, skipping
+Processing phy/traits 46 of 100
+phy/traits 46 of 100 already done, skipping
+Processing phy/traits 47 of 100
+phy/traits 47 of 100 already done, skipping
+Processing phy/traits 48 of 100
+phy/traits 48 of 100 already done, skipping
+Processing phy/traits 49 of 100
+phy/traits 49 of 100 already done, skipping
+Processing phy/traits 50 of 100
+phy/traits 50 of 100 already done, skipping
+Processing phy/traits 51 of 100
+phy/traits 51 of 100 already done, skipping
+Processing phy/traits 52 of 100
+phy/traits 52 of 100 already done, skipping
+Processing phy/traits 53 of 100
+phy/traits 53 of 100 already done, skipping
+Processing phy/traits 54 of 100
+phy/traits 54 of 100 already done, skipping
+Processing phy/traits 55 of 100
+phy/traits 55 of 100 already done, skipping
+Processing phy/traits 56 of 100
+phy/traits 56 of 100 already done, skipping
+Processing phy/traits 57 of 100
+phy/traits 57 of 100 already done, skipping
+Processing phy/traits 58 of 100
+phy/traits 58 of 100 already done, skipping
+Processing phy/traits 59 of 100
+phy/traits 59 of 100 already done, skipping
+Processing phy/traits 60 of 100
+phy/traits 60 of 100 already done, skipping
+Processing phy/traits 61 of 100
+phy/traits 61 of 100 already done, skipping
+Processing phy/traits 62 of 100
+phy/traits 62 of 100 already done, skipping
+Processing phy/traits 63 of 100
+phy/traits 63 of 100 already done, skipping
+Processing phy/traits 64 of 100
+phy/traits 64 of 100 already done, skipping
+Processing phy/traits 65 of 100
+phy/traits 65 of 100 already done, skipping
+Processing phy/traits 66 of 100
+phy/traits 66 of 100 already done, skipping
+Processing phy/traits 67 of 100
+phy/traits 67 of 100 already done, skipping
+Processing phy/traits 68 of 100
+phy/traits 68 of 100 already done, skipping
+Processing phy/traits 69 of 100
+phy/traits 69 of 100 already done, skipping
+Processing phy/traits 70 of 100
+phy/traits 70 of 100 already done, skipping
+Processing phy/traits 71 of 100
+phy/traits 71 of 100 already done, skipping
+Processing phy/traits 72 of 100
+phy/traits 72 of 100 already done, skipping
+Processing phy/traits 73 of 100
+phy/traits 73 of 100 already done, skipping
+Processing phy/traits 74 of 100
+phy/traits 74 of 100 already done, skipping
+Processing phy/traits 75 of 100
+phy/traits 75 of 100 already done, skipping
+Processing phy/traits 76 of 100
+phy/traits 76 of 100 already done, skipping
+Processing phy/traits 77 of 100
+phy/traits 77 of 100 already done, skipping
+Processing phy/traits 78 of 100
+phy/traits 78 of 100 already done, skipping
+Processing phy/traits 79 of 100
+phy/traits 79 of 100 already done, skipping
+Processing phy/traits 80 of 100
+phy/traits 80 of 100 already done, skipping
+Processing phy/traits 81 of 100
+phy/traits 81 of 100 already done, skipping
+Processing phy/traits 82 of 100
+phy/traits 82 of 100 already done, skipping
+Processing phy/traits 83 of 100
+phy/traits 83 of 100 already done, skipping
+Processing phy/traits 84 of 100
+phy/traits 84 of 100 already done, skipping
+Processing phy/traits 85 of 100
+phy/traits 85 of 100 already done, skipping
+Processing phy/traits 86 of 100
+phy/traits 86 of 100 already done, skipping
+Processing phy/traits 87 of 100
+phy/traits 87 of 100 already done, skipping
+Processing phy/traits 88 of 100
+phy/traits 88 of 100 already done, skipping
+Processing phy/traits 89 of 100
+phy/traits 89 of 100 already done, skipping
+Processing phy/traits 90 of 100
+phy/traits 90 of 100 already done, skipping
+Processing phy/traits 91 of 100
+phy/traits 91 of 100 already done, skipping
+Processing phy/traits 92 of 100
+phy/traits 92 of 100 already done, skipping
+Processing phy/traits 93 of 100
+phy/traits 93 of 100 already done, skipping
+Processing phy/traits 94 of 100
+phy/traits 94 of 100 already done, skipping
+Processing phy/traits 95 of 100
+phy/traits 95 of 100 already done, skipping
+Processing phy/traits 96 of 100
+phy/traits 96 of 100 already done, skipping
+Processing phy/traits 97 of 100
+phy/traits 97 of 100 already done, skipping
+Processing phy/traits 98 of 100
+phy/traits 98 of 100 already done, skipping
+Processing phy/traits 99 of 100
+phy/traits 99 of 100 already done, skipping
+Processing phy/traits 100 of 100
+phy/traits 100 of 100 already done, skipping
+Processing phy/traits 1 of 100
+phy/traits 1 of 100 already done, skipping
+Processing phy/traits 2 of 100
+phy/traits 2 of 100 already done, skipping
+Processing phy/traits 3 of 100
+phy/traits 3 of 100 already done, skipping
+Processing phy/traits 4 of 100
+phy/traits 4 of 100 already done, skipping
+Processing phy/traits 5 of 100
+phy/traits 5 of 100 already done, skipping
+Processing phy/traits 6 of 100
+phy/traits 6 of 100 already done, skipping
+Processing phy/traits 7 of 100
+phy/traits 7 of 100 already done, skipping
+Processing phy/traits 8 of 100
+phy/traits 8 of 100 already done, skipping
+Processing phy/traits 9 of 100
+phy/traits 9 of 100 already done, skipping
+Processing phy/traits 10 of 100
+phy/traits 10 of 100 already done, skipping
+Processing phy/traits 11 of 100
+phy/traits 11 of 100 already done, skipping
+Processing phy/traits 12 of 100
+phy/traits 12 of 100 already done, skipping
+Processing phy/traits 13 of 100
+phy/traits 13 of 100 already done, skipping
+Processing phy/traits 14 of 100
+phy/traits 14 of 100 already done, skipping
+Processing phy/traits 15 of 100
+phy/traits 15 of 100 already done, skipping
+Processing phy/traits 16 of 100
+phy/traits 16 of 100 already done, skipping
+Processing phy/traits 17 of 100
+phy/traits 17 of 100 already done, skipping
+Processing phy/traits 18 of 100
+phy/traits 18 of 100 already done, skipping
+Processing phy/traits 19 of 100
+phy/traits 19 of 100 already done, skipping
+Processing phy/traits 20 of 100
+phy/traits 20 of 100 already done, skipping
+Processing phy/traits 21 of 100
+phy/traits 21 of 100 already done, skipping
+Processing phy/traits 22 of 100
+phy/traits 22 of 100 already done, skipping
+Processing phy/traits 23 of 100
+phy/traits 23 of 100 already done, skipping
+Processing phy/traits 24 of 100
+phy/traits 24 of 100 already done, skipping
+Processing phy/traits 25 of 100
+phy/traits 25 of 100 already done, skipping
+Processing phy/traits 26 of 100
+phy/traits 26 of 100 already done, skipping
+Processing phy/traits 27 of 100
+phy/traits 27 of 100 already done, skipping
+Processing phy/traits 28 of 100
+phy/traits 28 of 100 already done, skipping
+Processing phy/traits 29 of 100
+phy/traits 29 of 100 already done, skipping
+Processing phy/traits 30 of 100
+phy/traits 30 of 100 already done, skipping
+Processing phy/traits 31 of 100
+phy/traits 31 of 100 already done, skipping
+Processing phy/traits 32 of 100
+phy/traits 32 of 100 already done, skipping
+Processing phy/traits 33 of 100
+phy/traits 33 of 100 already done, skipping
+Processing phy/traits 34 of 100
+phy/traits 34 of 100 already done, skipping
+Processing phy/traits 35 of 100
+phy/traits 35 of 100 already done, skipping
+Processing phy/traits 36 of 100
+phy/traits 36 of 100 already done, skipping
+Processing phy/traits 37 of 100
+phy/traits 37 of 100 already done, skipping
+Processing phy/traits 38 of 100
+phy/traits 38 of 100 already done, skipping
+Processing phy/traits 39 of 100
+phy/traits 39 of 100 already done, skipping
+Processing phy/traits 40 of 100
+phy/traits 40 of 100 already done, skipping
+Processing phy/traits 41 of 100
+phy/traits 41 of 100 already done, skipping
+Processing phy/traits 42 of 100
+phy/traits 42 of 100 already done, skipping
+Processing phy/traits 43 of 100
+phy/traits 43 of 100 already done, skipping
+Processing phy/traits 44 of 100
+phy/traits 44 of 100 already done, skipping
+Processing phy/traits 45 of 100
+phy/traits 45 of 100 already done, skipping
+Processing phy/traits 46 of 100
+phy/traits 46 of 100 already done, skipping
+Processing phy/traits 47 of 100
+phy/traits 47 of 100 already done, skipping
+Processing phy/traits 48 of 100
+phy/traits 48 of 100 already done, skipping
+Processing phy/traits 49 of 100
+phy/traits 49 of 100 already done, skipping
+Processing phy/traits 50 of 100
+phy/traits 50 of 100 already done, skipping
+Processing phy/traits 51 of 100
+phy/traits 51 of 100 already done, skipping
+Processing phy/traits 52 of 100
+phy/traits 52 of 100 already done, skipping
+Processing phy/traits 53 of 100
+phy/traits 53 of 100 already done, skipping
+Processing phy/traits 54 of 100
+phy/traits 54 of 100 already done, skipping
+Processing phy/traits 55 of 100
+phy/traits 55 of 100 already done, skipping
+Processing phy/traits 56 of 100
+phy/traits 56 of 100 already done, skipping
+Processing phy/traits 57 of 100
+phy/traits 57 of 100 already done, skipping
+Processing phy/traits 58 of 100
+phy/traits 58 of 100 already done, skipping
+Processing phy/traits 59 of 100
+phy/traits 59 of 100 already done, skipping
+Processing phy/traits 60 of 100
+phy/traits 60 of 100 already done, skipping
+Processing phy/traits 61 of 100
+phy/traits 61 of 100 already done, skipping
+Processing phy/traits 62 of 100
+phy/traits 62 of 100 already done, skipping
+Processing phy/traits 63 of 100
+phy/traits 63 of 100 already done, skipping
+Processing phy/traits 64 of 100
+phy/traits 64 of 100 already done, skipping
+Processing phy/traits 65 of 100
+phy/traits 65 of 100 already done, skipping
+Processing phy/traits 66 of 100
+phy/traits 66 of 100 already done, skipping
+Processing phy/traits 67 of 100
+phy/traits 67 of 100 already done, skipping
+Processing phy/traits 68 of 100
+phy/traits 68 of 100 already done, skipping
+Processing phy/traits 69 of 100
+phy/traits 69 of 100 already done, skipping
+Processing phy/traits 70 of 100
+phy/traits 70 of 100 already done, skipping
+Processing phy/traits 71 of 100
+phy/traits 71 of 100 already done, skipping
+Processing phy/traits 72 of 100
+phy/traits 72 of 100 already done, skipping
+Processing phy/traits 73 of 100
+phy/traits 73 of 100 already done, skipping
+Processing phy/traits 74 of 100
+phy/traits 74 of 100 already done, skipping
+Processing phy/traits 75 of 100
+phy/traits 75 of 100 already done, skipping
+Processing phy/traits 76 of 100
+phy/traits 76 of 100 already done, skipping
+Processing phy/traits 77 of 100
+phy/traits 77 of 100 already done, skipping
+Processing phy/traits 78 of 100
+phy/traits 78 of 100 already done, skipping
+Processing phy/traits 79 of 100
+phy/traits 79 of 100 already done, skipping
+Processing phy/traits 80 of 100
+phy/traits 80 of 100 already done, skipping
+Processing phy/traits 81 of 100
+phy/traits 81 of 100 already done, skipping
+Processing phy/traits 82 of 100
+phy/traits 82 of 100 already done, skipping
+Processing phy/traits 83 of 100
+phy/traits 83 of 100 already done, skipping
+Processing phy/traits 84 of 100
+phy/traits 84 of 100 already done, skipping
+Processing phy/traits 85 of 100
+phy/traits 85 of 100 already done, skipping
+Processing phy/traits 86 of 100
+phy/traits 86 of 100 already done, skipping
+Processing phy/traits 87 of 100
+phy/traits 87 of 100 already done, skipping
+Processing phy/traits 88 of 100
+phy/traits 88 of 100 already done, skipping
+Processing phy/traits 89 of 100
+phy/traits 89 of 100 already done, skipping
+Processing phy/traits 90 of 100
+phy/traits 90 of 100 already done, skipping
+Processing phy/traits 91 of 100
+phy/traits 91 of 100 already done, skipping
+Processing phy/traits 92 of 100
+phy/traits 92 of 100 already done, skipping
+Processing phy/traits 93 of 100
+phy/traits 93 of 100 already done, skipping
+Processing phy/traits 94 of 100
+phy/traits 94 of 100 already done, skipping
+Processing phy/traits 95 of 100
+phy/traits 95 of 100 already done, skipping
+Processing phy/traits 96 of 100
+phy/traits 96 of 100 already done, skipping
+Processing phy/traits 97 of 100
+phy/traits 97 of 100 already done, skipping
+Processing phy/traits 98 of 100
+phy/traits 98 of 100 already done, skipping
+Processing phy/traits 99 of 100
+phy/traits 99 of 100 already done, skipping
+Processing phy/traits 100 of 100
+phy/traits 100 of 100 already done, skipping
+Processing phy/traits 1 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82168
+Cleaning up
+Processing phy/traits 2 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 3 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82158
+Cleaning up
+Processing phy/traits 4 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.8217
+Cleaning up
+Processing phy/traits 5 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82153
+Cleaning up
+Processing phy/traits 6 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82169
+Cleaning up
+Processing phy/traits 7 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82161
+Cleaning up
+Processing phy/traits 8 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82165
+Cleaning up
+Processing phy/traits 9 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82165
+Cleaning up
+Processing phy/traits 10 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82155
+Cleaning up
+Processing phy/traits 11 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82152
+Cleaning up
+Processing phy/traits 12 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82159
+Cleaning up
+Processing phy/traits 13 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82156
+Cleaning up
+Processing phy/traits 14 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 15 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82151
+Cleaning up
+Processing phy/traits 16 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82148
+Cleaning up
+Processing phy/traits 17 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82166
+Cleaning up
+Processing phy/traits 18 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82165
+Cleaning up
+Processing phy/traits 19 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 20 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82164
+Cleaning up
+Processing phy/traits 21 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82151
+Cleaning up
+Processing phy/traits 22 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82157
+Cleaning up
+Processing phy/traits 23 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82156
+Cleaning up
+Processing phy/traits 24 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82161
+Cleaning up
+Processing phy/traits 25 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82159
+Cleaning up
+Processing phy/traits 26 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82157
+Cleaning up
+Processing phy/traits 27 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82158
+Cleaning up
+Processing phy/traits 28 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82159
+Cleaning up
+Processing phy/traits 29 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82156
+Cleaning up
+Processing phy/traits 30 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.8216
+Cleaning up
+Processing phy/traits 31 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82152
+Cleaning up
+Processing phy/traits 32 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82159
+Cleaning up
+Processing phy/traits 33 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82153
+Cleaning up
+Processing phy/traits 34 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82162
+Cleaning up
+Processing phy/traits 35 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 36 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82165
+Cleaning up
+Processing phy/traits 37 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82165
+Cleaning up
+Processing phy/traits 38 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82159
+Cleaning up
+Processing phy/traits 39 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82161
+Cleaning up
+Processing phy/traits 40 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82169
+Cleaning up
+Processing phy/traits 41 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82153
+Cleaning up
+Processing phy/traits 42 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 43 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82161
+Cleaning up
+Processing phy/traits 44 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82148
+Cleaning up
+Processing phy/traits 45 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82151
+Cleaning up
+Processing phy/traits 46 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.8214
+Cleaning up
+Processing phy/traits 47 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82146
+Cleaning up
+Processing phy/traits 48 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82158
+Cleaning up
+Processing phy/traits 49 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82159
+Cleaning up
+Processing phy/traits 50 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 51 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82156
+Cleaning up
+Processing phy/traits 52 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82163
+Cleaning up
+Processing phy/traits 53 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82152
+Cleaning up
+Processing phy/traits 54 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82158
+Cleaning up
+Processing phy/traits 55 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82149
+Cleaning up
+Processing phy/traits 56 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82163
+Cleaning up
+Processing phy/traits 57 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82156
+Cleaning up
+Processing phy/traits 58 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82153
+Cleaning up
+Processing phy/traits 59 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82166
+Cleaning up
+Processing phy/traits 60 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82148
+Cleaning up
+Processing phy/traits 61 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82163
+Cleaning up
+Processing phy/traits 62 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.8216
+Cleaning up
+Processing phy/traits 63 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82158
+Cleaning up
+Processing phy/traits 64 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82162
+Cleaning up
+Processing phy/traits 65 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82163
+Cleaning up
+Processing phy/traits 66 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82158
+Cleaning up
+Processing phy/traits 67 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 68 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82157
+Cleaning up
+Processing phy/traits 69 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82153
+Cleaning up
+Processing phy/traits 70 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82153
+Cleaning up
+Processing phy/traits 71 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82149
+Cleaning up
+Processing phy/traits 72 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82167
+Cleaning up
+Processing phy/traits 73 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82163
+Cleaning up
+Processing phy/traits 74 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82164
+Cleaning up
+Processing phy/traits 75 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82161
+Cleaning up
+Processing phy/traits 76 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82166
+Cleaning up
+Processing phy/traits 77 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 78 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82161
+Cleaning up
+Processing phy/traits 79 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82157
+Cleaning up
+Processing phy/traits 80 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 81 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82156
+Cleaning up
+Processing phy/traits 82 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82153
+Cleaning up
+Processing phy/traits 83 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82164
+Cleaning up
+Processing phy/traits 84 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82174
+Cleaning up
+Processing phy/traits 85 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82158
+Cleaning up
+Processing phy/traits 86 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82154
+Cleaning up
+Processing phy/traits 87 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82165
+Cleaning up
+Processing phy/traits 88 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82171
+Cleaning up
+Processing phy/traits 89 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82153
+Cleaning up
+Processing phy/traits 90 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.8216
+Cleaning up
+Processing phy/traits 91 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82155
+Cleaning up
+Processing phy/traits 92 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82159
+Cleaning up
+Processing phy/traits 93 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82155
+Cleaning up
+Processing phy/traits 94 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82163
+Cleaning up
+Processing phy/traits 95 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82155
+Cleaning up
+Processing phy/traits 96 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82159
+Cleaning up
+Processing phy/traits 97 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82168
+Cleaning up
+Processing phy/traits 98 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82156
+Cleaning up
+Processing phy/traits 99 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82159
+Cleaning up
+Processing phy/traits 100 of 100
+Cumulative Proportion of variance explained by 2 PCA axes: 0.82157
+Cleaning up
+There were 50 or more warnings (use warnings() to see the first 50)
+EXIT=0 2026-12-08 02:07:31

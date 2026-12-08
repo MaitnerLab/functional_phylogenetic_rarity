@@ -1,0 +1,26 @@
+START 2026-12-07 17:16:05 Rscript 30_blend_cv_by_coverage.R birds 3 3000
+17:30:21 birds tree 1 of 3 | species 3000 | mins 14.2 
+17:43:15 birds tree 2 of 3 | species 3000 | mins 12.9 
+17:56:24 birds tree 3 of 3 | species 3000 | mins 13.1 
+
+== Table S12 with a cross-validated weight ==
+
+ taxon k subsets mean_traits mean_time mean_trait_tree mean_blend_a012
+ birds 1      21       0.212     0.382           0.464           0.518
+ birds 2      63       0.452     0.382           0.539           0.607
+ birds 3     105       0.608     0.382           0.576           0.665
+ birds 4     105       0.735     0.382           0.600           0.705
+ birds 5      63       0.838     0.382           0.617           0.735
+ birds 6      21       0.924     0.382           0.630           0.758
+ birds 7       3       1.000     0.382           0.641           0.776
+ mean_blend_cv mean_blend_best med_a_cv med_a_best
+            NA           0.518       NA      0.125
+         0.551           0.607    0.125      0.125
+         0.643           0.665    0.125      0.125
+         0.713           0.737    0.125      0.000
+         0.793           0.838    0.000      0.000
+         0.924           0.924    0.000      0.000
+         1.000           1.000    0.000      0.000
+
+DONE 30_blend_cv_by_coverage
+EXIT=0 2026-12-07 17:56:24

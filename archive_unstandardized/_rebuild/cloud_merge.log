@@ -1,0 +1,21 @@
+=== 2026-12-08 01:08:24 cloud merge: archiving stale mammal unique-trait results
+=== 2026-12-08 01:08:24 archived spatial_data/output/pd_and_fd_tidy/unique_traits/mammals
+=== 2026-12-08 01:08:24 archived spatial_data/output/pd_and_fd_tidy/unique_traits/mammals_no_pca
+=== 2026-12-08 01:08:25 archived trait_data/output/unique_traits/pca_stats/mammals_unique.csv
+=== 2026-12-08 01:08:25 archived surrogacy/mammals/unique
+=== 2026-12-08 01:08:25 archived surrogacy/tuning/mammal_unique
+=== 2026-12-08 01:08:25 archived surrogacy/tuning/mammal_unique_n_penalty_tuning.rds
+=== 2026-12-08 01:08:26 archived surrogacy/tuning/mammal_unique_n_penalty_tuning.csv
+=== 2026-12-08 01:08:26 archived surrogacy/tuning/mammal_unique_n_penalty_tuning.jpg
+=== 2026-12-08 01:08:26 archived surrogacy_area/mammals/unique
+=== 2026-12-08 01:08:27 archived surrogacy_area_endemism/mammals/unique
+=== 2026-12-08 01:08:27 archived surrogacy_area_dendrofd/mammals/unique
+=== 2026-12-08 01:08:27 archived 11 bird leave-k-out caches
+=== 2026-12-08 01:08:28 copied tables/single_trait_gradient_byrep.csv -> before_bird_rerun_single_trait_gradient_byrep.csv
+=== 2026-12-08 01:08:28 copied tables/single_trait_gradient_byrep.csv -> before_mammal_rerun_single_trait_gradient_byrep.csv
+=== 2026-12-08 01:08:28 copied tables/baseline_gradient_byrep.csv -> before_bird_rerun_baseline_gradient_byrep.csv
+=== 2026-12-08 01:08:28 copied tables/baseline_gradient_byrep.csv -> before_mammal_rerun_baseline_gradient_byrep.csv
+=== 2026-12-08 01:08:35 kept local copies of 23 files that the fetch overwrites, in archive_unstandardized/_before_cloud_merge
+=== 2026-12-08 01:52:02 fetched script 32 bird outputs (3 tables)
+=== 2026-12-08 01:56:11 fetched bird map computations (edshare 5 reps, hotspot 10 reps, places 10 reps top 0.05)
+=== 2026-12-08 02:01:33 re-fetched bird map computations after all three finished

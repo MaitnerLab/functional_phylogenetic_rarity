@@ -1,0 +1,6 @@
+START 2026-12-07 17:16:05 Rscript R/compute_real_rate_cv.R
+   taxon n_traits n_trees rate_cv_mid rate_cv_lo rate_cv_hi rate_sd_mid
+ Mammals        8       8        1.60       1.55       2.21        1.27
+   Birds        7       8        3.18       2.82       4.35        1.20
+wrote tables/real_rate_cv.csv (mid = median across trees; band = 10-90% of pooled trait bootstraps)
+EXIT=0 2026-12-07 17:16:54

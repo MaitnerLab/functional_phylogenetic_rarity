@@ -1,0 +1,909 @@
+Installing packages into ‘/usr/local/lib/R/site-library’
+(as ‘lib’ is unspecified)
+Warning: dependency ‘Deriv’ is not available
+also installing the dependencies ‘pixmap’, ‘fastmatch’, ‘quadprog’, ‘jpeg’, ‘systemfonts’, ‘textshaping’, ‘fracdiff’, ‘lmtest’, ‘timeDate’, ‘urca’, ‘RcppEigen’, ‘vroom’, ‘magic’, ‘lpSolve’, ‘linprog’, ‘RcppProgress’, ‘lifecycle’, ‘vctrs’, ‘S7’, ‘globals’, ‘listenv’, ‘parallelly’, ‘ade4’, ‘clusterGeneration’, ‘combinat’, ‘DEoptim’, ‘expm’, ‘mnormt’, ‘optimParallel’, ‘phangorn’, ‘scatterplot3d’, ‘tweenr’, ‘marquee’, ‘cowplot’, ‘forecast’, ‘subplex’, ‘deSolve’, ‘ncbit’, ‘permute’, ‘naturalsort’, ‘RSpectra’
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/pixmap_0.4-14.tar.gz'
+Content type 'binary/octet-stream' length 213735 bytes (208 KB)
+==================================================
+downloaded 208 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/fastmatch_1.1-8.tar.gz'
+Content type 'binary/octet-stream' length 38202 bytes (37 KB)
+==================================================
+downloaded 37 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/quadprog_1.5-8.tar.gz'
+Content type 'binary/octet-stream' length 30851 bytes (30 KB)
+==================================================
+downloaded 30 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/jpeg_0.1-11.tar.gz'
+Content type 'binary/octet-stream' length 30017 bytes (29 KB)
+==================================================
+downloaded 29 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/systemfonts_1.3.5.tar.gz'
+Content type 'binary/octet-stream' length 824206 bytes (804 KB)
+==================================================
+downloaded 804 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/textshaping_1.1.0.tar.gz'
+Content type 'binary/octet-stream' length 497139 bytes (485 KB)
+==================================================
+downloaded 485 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/fracdiff_1.5-4.tar.gz'
+Content type 'binary/octet-stream' length 99554 bytes (97 KB)
+==================================================
+downloaded 97 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/lmtest_0.9-40.tar.gz'
+Content type 'binary/octet-stream' length 403410 bytes (393 KB)
+==================================================
+downloaded 393 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/timeDate_4052.112.tar.gz'
+Content type 'binary/octet-stream' length 1481234 bytes (1.4 MB)
+==================================================
+downloaded 1.4 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/urca_1.3-4.tar.gz'
+Content type 'binary/octet-stream' length 1054991 bytes (1.0 MB)
+==================================================
+downloaded 1.0 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/RcppEigen_0.5.0.1-1.tar.gz'
+Content type 'binary/octet-stream' length 2032203 bytes (1.9 MB)
+==================================================
+downloaded 1.9 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/vroom_1.7.1.tar.gz'
+Content type 'binary/octet-stream' length 998292 bytes (974 KB)
+==================================================
+downloaded 974 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/magic_1.6-1-1.tar.gz'
+Content type 'binary/octet-stream' length 401838 bytes (392 KB)
+==================================================
+downloaded 392 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/lpSolve_5.6.23.tar.gz'
+Content type 'binary/octet-stream' length 374017 bytes (365 KB)
+==================================================
+downloaded 365 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/linprog_0.9-6.tar.gz'
+Content type 'binary/octet-stream' length 63417 bytes (61 KB)
+==================================================
+downloaded 61 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/RcppProgress_0.4.2.tar.gz'
+Content type 'binary/octet-stream' length 20173 bytes (19 KB)
+==================================================
+downloaded 19 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/lifecycle_1.0.5.tar.gz'
+Content type 'binary/octet-stream' length 131923 bytes (128 KB)
+==================================================
+downloaded 128 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/vctrs_0.7.3.tar.gz'
+Content type 'binary/octet-stream' length 1860433 bytes (1.8 MB)
+==================================================
+downloaded 1.8 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/S7_1.0.1.tar.gz'
+Content type 'binary/octet-stream' length 555101 bytes (542 KB)
+==================================================
+downloaded 542 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/globals_0.20.0.tar.gz'
+Content type 'binary/octet-stream' length 173288 bytes (169 KB)
+==================================================
+downloaded 169 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/listenv_1.1.0.tar.gz'
+Content type 'binary/octet-stream' length 131625 bytes (128 KB)
+==================================================
+downloaded 128 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/parallelly_1.50.0.tar.gz'
+Content type 'binary/octet-stream' length 685634 bytes (669 KB)
+==================================================
+downloaded 669 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/ade4_1.7-24.tar.gz'
+Content type 'binary/octet-stream' length 5490430 bytes (5.2 MB)
+==================================================
+downloaded 5.2 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/clusterGeneration_1.3.8.tar.gz'
+Content type 'binary/octet-stream' length 269719 bytes (263 KB)
+==================================================
+downloaded 263 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/combinat_0.0-9.tar.gz'
+Content type 'binary/octet-stream' length 42118 bytes (41 KB)
+==================================================
+downloaded 41 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/DEoptim_2.2-8.tar.gz'
+Content type 'binary/octet-stream' length 123375 bytes (120 KB)
+==================================================
+downloaded 120 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/expm_1.0-1.tar.gz'
+Content type 'binary/octet-stream' length 221212 bytes (216 KB)
+==================================================
+downloaded 216 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/mnormt_2.1.2.tar.gz'
+Content type 'binary/octet-stream' length 176847 bytes (172 KB)
+==================================================
+downloaded 172 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/optimParallel_1.0-3.tar.gz'
+Content type 'binary/octet-stream' length 200369 bytes (195 KB)
+==================================================
+downloaded 195 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/phangorn_2.12.1.tar.gz'
+Content type 'binary/octet-stream' length 2693991 bytes (2.6 MB)
+==================================================
+downloaded 2.6 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/scatterplot3d_0.3-45.tar.gz'
+Content type 'binary/octet-stream' length 357683 bytes (349 KB)
+==================================================
+downloaded 349 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/tweenr_2.0.3.tar.gz'
+Content type 'binary/octet-stream' length 454135 bytes (443 KB)
+==================================================
+downloaded 443 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/marquee_1.4.0.tar.gz'
+Content type 'binary/octet-stream' length 2737017 bytes (2.6 MB)
+==================================================
+downloaded 2.6 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/cowplot_1.2.0.tar.gz'
+Content type 'binary/octet-stream' length 1386517 bytes (1.3 MB)
+==================================================
+downloaded 1.3 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/forecast_9.0.2.tar.gz'
+Content type 'binary/octet-stream' length 1653037 bytes (1.6 MB)
+==================================================
+downloaded 1.6 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/subplex_1.9.tar.gz'
+Content type 'binary/octet-stream' length 39176 bytes (38 KB)
+==================================================
+downloaded 38 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/deSolve_1.42.tar.gz'
+Content type 'binary/octet-stream' length 2339575 bytes (2.2 MB)
+==================================================
+downloaded 2.2 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/ncbit_2013.03.29.1.tar.gz'
+Content type 'binary/octet-stream' length 9898661 bytes (9.4 MB)
+==================================================
+downloaded 9.4 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/permute_0.10-1.tar.gz'
+Content type 'binary/octet-stream' length 624665 bytes (610 KB)
+==================================================
+downloaded 610 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/naturalsort_0.1.3.tar.gz'
+Content type 'binary/octet-stream' length 15305 bytes (14 KB)
+==================================================
+downloaded 14 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/RSpectra_0.16-2.tar.gz'
+Content type 'binary/octet-stream' length 528895 bytes (516 KB)
+==================================================
+downloaded 516 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/ape_5.8-1.tar.gz'
+Content type 'binary/octet-stream' length 2964827 bytes (2.8 MB)
+==================================================
+downloaded 2.8 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/Matrix_1.7-6.tar.gz'
+Content type 'binary/octet-stream' length 4991138 bytes (4.8 MB)
+==================================================
+downloaded 4.8 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/terra_1.9-60.tar.gz'
+Content type 'binary/octet-stream' length 5947730 bytes (5.7 MB)
+==================================================
+downloaded 5.7 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/sf_1.1-4.tar.gz'
+Content type 'binary/octet-stream' length 9574591 bytes (9.1 MB)
+==================================================
+downloaded 9.1 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/readr_2.2.0.tar.gz'
+Content type 'binary/octet-stream' length 829864 bytes (810 KB)
+==================================================
+downloaded 810 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/arrow_26.0.1.1.tar.gz'
+Content type 'binary/octet-stream' length 23887030 bytes (22.8 MB)
+==================================================
+downloaded 22.8 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/scales_1.4.0.tar.gz'
+Content type 'binary/octet-stream' length 843409 bytes (823 KB)
+==================================================
+downloaded 823 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/mgcv_1.9-5.tar.gz'
+Content type 'binary/octet-stream' length 3739696 bytes (3.6 MB)
+==================================================
+downloaded 3.6 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/geometry_0.5.2.tar.gz'
+Content type 'binary/octet-stream' length 976158 bytes (953 KB)
+==================================================
+downloaded 953 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/foreach_1.5.2.tar.gz'
+Content type 'binary/octet-stream' length 139872 bytes (136 KB)
+==================================================
+downloaded 136 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/doParallel_1.0.17.tar.gz'
+Content type 'binary/octet-stream' length 188174 bytes (183 KB)
+==================================================
+downloaded 183 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/iterators_1.0.14.tar.gz'
+Content type 'binary/octet-stream' length 346580 bytes (338 KB)
+==================================================
+downloaded 338 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/patchwork_1.3.2.tar.gz'
+Content type 'binary/octet-stream' length 3347548 bytes (3.2 MB)
+==================================================
+downloaded 3.2 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/tidyr_1.3.2.tar.gz'
+Content type 'binary/octet-stream' length 1176830 bytes (1.1 MB)
+==================================================
+downloaded 1.1 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/dplyr_1.2.1.tar.gz'
+Content type 'binary/octet-stream' length 1523093 bytes (1.5 MB)
+==================================================
+downloaded 1.5 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/ggplot2_4.0.5.tar.gz'
+Content type 'binary/octet-stream' length 8369528 bytes (8.0 MB)
+==================================================
+downloaded 8.0 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/caper_1.0.4.tar.gz'
+Content type 'binary/octet-stream' length 889531 bytes (868 KB)
+==================================================
+downloaded 868 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/tidyterra_1.3.1.tar.gz'
+Content type 'binary/octet-stream' length 2226529 bytes (2.1 MB)
+==================================================
+downloaded 2.1 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/rnaturalearth_1.2.0.tar.gz'
+Content type 'binary/octet-stream' length 2131121 bytes (2.0 MB)
+==================================================
+downloaded 2.0 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/eulerr_8.4.3.tar.gz'
+Content type 'binary/octet-stream' length 3447234 bytes (3.3 MB)
+==================================================
+downloaded 3.3 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/tidyverse_2.0.0.tar.gz'
+Content type 'binary/octet-stream' length 425854 bytes (415 KB)
+==================================================
+downloaded 415 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/future_1.83.0.tar.gz'
+Content type 'binary/octet-stream' length 1069553 bytes (1.0 MB)
+==================================================
+downloaded 1.0 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/furrr_0.4.0.tar.gz'
+Content type 'binary/octet-stream' length 1012304 bytes (988 KB)
+==================================================
+downloaded 988 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/future.apply_1.21.0.tar.gz'
+Content type 'binary/octet-stream' length 198641 bytes (193 KB)
+==================================================
+downloaded 193 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/FNN_1.1.4.1.tar.gz'
+Content type 'binary/octet-stream' length 128528 bytes (125 KB)
+==================================================
+downloaded 125 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/funrar_1.5.0.tar.gz'
+Content type 'binary/octet-stream' length 561022 bytes (547 KB)
+==================================================
+downloaded 547 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/FD_1.0-12.6.tar.gz'
+Content type 'binary/octet-stream' length 178226 bytes (174 KB)
+==================================================
+downloaded 174 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/phytools_2.5-2.tar.gz'
+Content type 'binary/octet-stream' length 2881263 bytes (2.7 MB)
+==================================================
+downloaded 2.7 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/ggforce_0.6.0.tar.gz'
+Content type 'binary/octet-stream' length 1924629 bytes (1.8 MB)
+==================================================
+downloaded 1.8 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/ggrepel_0.9.8.tar.gz'
+Content type 'binary/octet-stream' length 364232 bytes (355 KB)
+==================================================
+downloaded 355 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/fundiversity_1.1.1.tar.gz'
+Content type 'binary/octet-stream' length 379810 bytes (370 KB)
+==================================================
+downloaded 370 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/dbscan_1.3.0.tar.gz'
+Content type 'binary/octet-stream' length 4221432 bytes (4.0 MB)
+==================================================
+downloaded 4.0 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/RANN_2.6.3.tar.gz'
+Content type 'binary/octet-stream' length 44381 bytes (43 KB)
+==================================================
+downloaded 43 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/phylolm_2.6.5.tar.gz'
+Content type 'binary/octet-stream' length 497020 bytes (485 KB)
+==================================================
+downloaded 485 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/doBy_4.7.2.tar.gz'
+Content type 'binary/octet-stream' length 4832101 bytes (4.6 MB)
+==================================================
+downloaded 4.6 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/Rcpp_1.1.2.tar.gz'
+Content type 'binary/octet-stream' length 2211771 bytes (2.1 MB)
+==================================================
+downloaded 2.1 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/RcppArmadillo_15.8.0-1.tar.gz'
+Content type 'binary/octet-stream' length 1048197 bytes (1023 KB)
+==================================================
+downloaded 1023 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/geiger_2.0.12.tar.gz'
+Content type 'binary/octet-stream' length 1215086 bytes (1.2 MB)
+==================================================
+downloaded 1.2 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/raster_3.6-32.tar.gz'
+Content type 'binary/octet-stream' length 6388574 bytes (6.1 MB)
+==================================================
+downloaded 6.1 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/remotes_2.5.0.tar.gz'
+Content type 'binary/octet-stream' length 435951 bytes (425 KB)
+==================================================
+downloaded 425 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/numDeriv_2016.8-1.1.tar.gz'
+Content type 'binary/octet-stream' length 114404 bytes (111 KB)
+==================================================
+downloaded 111 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/MASS_7.3-66.tar.gz'
+Content type 'binary/octet-stream' length 1136807 bytes (1.1 MB)
+==================================================
+downloaded 1.1 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/tibble_3.3.1.tar.gz'
+Content type 'binary/octet-stream' length 647856 bytes (632 KB)
+==================================================
+downloaded 632 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/rlang_1.3.0.tar.gz'
+Content type 'binary/octet-stream' length 1620105 bytes (1.5 MB)
+==================================================
+downloaded 1.5 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/jsonlite_2.0.0.tar.gz'
+Content type 'binary/octet-stream' length 1090595 bytes (1.0 MB)
+==================================================
+downloaded 1.0 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/data.table_1.18.6.1.tar.gz'
+Content type 'binary/octet-stream' length 2971276 bytes (2.8 MB)
+==================================================
+downloaded 2.8 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/stringr_1.6.0.tar.gz'
+Content type 'binary/octet-stream' length 333942 bytes (326 KB)
+==================================================
+downloaded 326 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/purrr_1.2.2.tar.gz'
+Content type 'binary/octet-stream' length 553959 bytes (540 KB)
+==================================================
+downloaded 540 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/picante_1.8.4.tar.gz'
+Content type 'binary/octet-stream' length 469495 bytes (458 KB)
+==================================================
+downloaded 458 KB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/vegan_2.7-8.tar.gz'
+Content type 'binary/octet-stream' length 3089550 bytes (2.9 MB)
+==================================================
+downloaded 2.9 MB
+
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/castor_1.8.8.tar.gz'
+Content type 'binary/octet-stream' length 2920796 bytes (2.8 MB)
+==================================================
+downloaded 2.8 MB
+
+begin installing package ‘pixmap’
+begin installing package ‘fastmatch’
+begin installing package ‘quadprog’
+begin installing package ‘jpeg’
+begin installing package ‘fracdiff’
+begin installing package ‘lmtest’
+begin installing package ‘timeDate’
+begin installing package ‘urca’
+begin installing package ‘magic’
+begin installing package ‘lpSolve’
+begin installing package ‘RcppProgress’
+begin installing package ‘S7’
+begin installing package ‘globals’
+begin installing package ‘listenv’
+begin installing package ‘parallelly’
+begin installing package ‘combinat’
+begin installing package ‘DEoptim’
+begin installing package ‘mnormt’
+begin installing package ‘optimParallel’
+begin installing package ‘scatterplot3d’
+begin installing package ‘subplex’
+begin installing package ‘deSolve’
+begin installing package ‘ncbit’
+begin installing package ‘permute’
+* installing *binary* package ‘fastmatch’ ...
+* DONE (fastmatch)
+begin installing package ‘naturalsort’
+* installing *binary* package ‘fracdiff’ ...
+* DONE (fracdiff)
+begin installing package ‘Matrix’
+* installing *binary* package ‘magic’ ...
+* DONE (magic)
+begin installing package ‘iterators’
+* installing *binary* package ‘DEoptim’ ...
+* DONE (DEoptim)
+begin installing package ‘eulerr’
+* installing *binary* package ‘jpeg’ ...
+* DONE (jpeg)
+begin installing package ‘FNN’
+* installing *binary* package ‘combinat’ ...
+* DONE (combinat)
+begin installing package ‘RANN’
+* installing *binary* package ‘optimParallel’ ...
+* DONE (optimParallel)
+* installing *binary* package ‘pixmap’ ...
+* DONE (pixmap)
+begin installing package ‘Rcpp’
+* installing *binary* package ‘timeDate’ ...
+* DONE (timeDate)
+* installing *binary* package ‘scatterplot3d’ ...
+* DONE (scatterplot3d)
+* installing *binary* package ‘mnormt’ ...
+* DONE (mnormt)
+begin installing package ‘remotes’
+* installing *binary* package ‘subplex’ ...
+* DONE (subplex)
+* installing *binary* package ‘lmtest’ ...
+* DONE (lmtest)
+begin installing package ‘numDeriv’
+begin installing package ‘MASS’
+begin installing package ‘rlang’
+* installing *binary* package ‘globals’ ...
+* DONE (globals)
+begin installing package ‘jsonlite’
+begin installing package ‘data.table’
+* installing *binary* package ‘RcppProgress’ ...
+* DONE (RcppProgress)
+* installing *binary* package ‘lpSolve’ ...
+* DONE (lpSolve)
+begin installing package ‘linprog’
+* installing *binary* package ‘listenv’ ...
+* DONE (listenv)
+* installing *binary* package ‘S7’ ...
+* DONE (S7)
+* installing *binary* package ‘permute’ ...
+* DONE (permute)
+* installing *binary* package ‘quadprog’ ...
+* DONE (quadprog)
+* installing *binary* package ‘parallelly’ ...
+* DONE (parallelly)
+begin installing package ‘future’
+* installing *binary* package ‘naturalsort’ ...
+* DONE (naturalsort)
+* installing *binary* package ‘urca’ ...
+* DONE (urca)
+* installing *binary* package ‘deSolve’ ...
+* DONE (deSolve)
+* installing *binary* package ‘RANN’ ...
+* DONE (RANN)
+* installing *binary* package ‘iterators’ ...
+* DONE (iterators)
+begin installing package ‘foreach’
+* installing *binary* package ‘linprog’ ...
+* DONE (linprog)
+* installing *binary* package ‘FNN’ ...
+* DONE (FNN)
+* installing *binary* package ‘numDeriv’ ...
+* DONE (numDeriv)
+* installing *binary* package ‘rlang’ ...
+* DONE (rlang)
+begin installing package ‘lifecycle’
+* installing *binary* package ‘MASS’ ...
+* DONE (MASS)
+* installing *binary* package ‘remotes’ ...
+* DONE (remotes)
+begin installing package ‘clusterGeneration’
+* installing *binary* package ‘ncbit’ ...
+* DONE (ncbit)
+* installing *binary* package ‘jsonlite’ ...
+* DONE (jsonlite)
+* installing *binary* package ‘future’ ...
+* DONE (future)
+begin installing package ‘future.apply’
+* installing *binary* package ‘foreach’ ...
+* DONE (foreach)
+begin installing package ‘doParallel’
+* installing *binary* package ‘eulerr’ ...
+* DONE (eulerr)
+* installing *binary* package ‘lifecycle’ ...
+* DONE (lifecycle)
+* installing *binary* package ‘Matrix’ ...
+* DONE (Matrix)
+begin installing package ‘expm’
+begin installing package ‘mgcv’
+begin installing package ‘funrar’
+* installing *binary* package ‘clusterGeneration’ ...
+* DONE (clusterGeneration)
+begin installing package ‘systemfonts’
+begin installing package ‘vctrs’
+begin installing package ‘scales’
+* installing *binary* package ‘data.table’ ...
+* DONE (data.table)
+* installing *binary* package ‘doParallel’ ...
+* DONE (doParallel)
+* installing *binary* package ‘future.apply’ ...
+* DONE (future.apply)
+* installing *binary* package ‘expm’ ...
+* DONE (expm)
+* installing *binary* package ‘Rcpp’ ...
+* DONE (Rcpp)
+begin installing package ‘RcppEigen’
+begin installing package ‘ape’
+begin installing package ‘terra’
+begin installing package ‘sf’
+begin installing package ‘dbscan’
+begin installing package ‘RcppArmadillo’
+begin installing package ‘geometry’
+* installing *binary* package ‘funrar’ ...
+* DONE (funrar)
+* installing *binary* package ‘scales’ ...
+* DONE (scales)
+* installing *binary* package ‘systemfonts’ ...
+* DONE (systemfonts)
+begin installing package ‘textshaping’
+* installing *binary* package ‘vctrs’ ...
+* DONE (vctrs)
+begin installing package ‘tweenr’
+begin installing package ‘ggplot2’
+begin installing package ‘tibble’
+begin installing package ‘stringr’
+begin installing package ‘purrr’
+* installing *binary* package ‘mgcv’ ...
+* DONE (mgcv)
+begin installing package ‘vegan’
+* installing *binary* package ‘purrr’ ...
+* DONE (purrr)
+begin installing package ‘arrow’
+begin installing package ‘furrr’
+* installing *binary* package ‘geometry’ ...
+* DONE (geometry)
+* installing *binary* package ‘stringr’ ...
+* DONE (stringr)
+* installing *binary* package ‘ape’ ...
+* DONE (ape)
+begin installing package ‘phangorn’
+begin installing package ‘caper’
+begin installing package ‘phylolm’
+* installing *binary* package ‘tweenr’ ...
+* DONE (tweenr)
+* installing *binary* package ‘tibble’ ...
+* DONE (tibble)
+begin installing package ‘vroom’
+begin installing package ‘dplyr’
+* installing *binary* package ‘textshaping’ ...
+* DONE (textshaping)
+begin installing package ‘marquee’
+* installing *binary* package ‘dbscan’ ...
+* DONE (dbscan)
+* installing *binary* package ‘vegan’ ...
+* DONE (vegan)
+begin installing package ‘fundiversity’
+begin installing package ‘picante’
+* installing *binary* package ‘furrr’ ...
+* DONE (furrr)
+* installing *binary* package ‘phylolm’ ...
+* DONE (phylolm)
+* installing *binary* package ‘caper’ ...
+* DONE (caper)
+* installing *binary* package ‘terra’ ...
+* DONE (terra)
+begin installing package ‘raster’
+* installing *binary* package ‘dplyr’ ...
+* DONE (dplyr)
+begin installing package ‘tidyr’
+* installing *binary* package ‘marquee’ ...
+* DONE (marquee)
+* installing *binary* package ‘vroom’ ...
+* DONE (vroom)
+begin installing package ‘readr’
+* installing *binary* package ‘phangorn’ ...
+* DONE (phangorn)
+begin installing package ‘phytools’
+* installing *binary* package ‘ggplot2’ ...
+* DONE (ggplot2)
+begin installing package ‘cowplot’
+begin installing package ‘patchwork’
+begin installing package ‘ggrepel’
+begin installing package ‘ggforce’
+* installing *binary* package ‘picante’ ...
+* DONE (picante)
+* installing *binary* package ‘fundiversity’ ...
+* DONE (fundiversity)
+* installing *binary* package ‘RcppArmadillo’ ...
+* DONE (RcppArmadillo)
+begin installing package ‘ade4’
+begin installing package ‘forecast’
+* installing *binary* package ‘RcppEigen’ ...
+* DONE (RcppEigen)
+begin installing package ‘RSpectra’
+* installing *binary* package ‘sf’ ...
+* DONE (sf)
+begin installing package ‘rnaturalearth’
+* installing *binary* package ‘ggrepel’ ...
+* DONE (ggrepel)
+* installing *binary* package ‘tidyr’ ...
+* DONE (tidyr)
+begin installing package ‘tidyterra’
+* installing *binary* package ‘readr’ ...
+* DONE (readr)
+begin installing package ‘tidyverse’
+* installing *binary* package ‘cowplot’ ...
+* DONE (cowplot)
+* installing *binary* package ‘phytools’ ...
+* DONE (phytools)
+begin installing package ‘geiger’
+* installing *binary* package ‘ggforce’ ...
+* DONE (ggforce)
+* installing *binary* package ‘patchwork’ ...
+* DONE (patchwork)
+* installing *binary* package ‘forecast’ ...
+* DONE (forecast)
+begin installing package ‘doBy’
+* installing *binary* package ‘raster’ ...
+* DONE (raster)
+* installing *binary* package ‘RSpectra’ ...
+* DONE (RSpectra)
+begin installing package ‘castor’
+* installing *binary* package ‘tidyverse’ ...
+* DONE (tidyverse)
+* installing *binary* package ‘tidyterra’ ...
+* DONE (tidyterra)
+* installing *binary* package ‘geiger’ ...
+* DONE (geiger)
+* installing *binary* package ‘rnaturalearth’ ...
+* DONE (rnaturalearth)
+* installing *binary* package ‘ade4’ ...
+* DONE (ade4)
+begin installing package ‘FD’
+* installing *binary* package ‘castor’ ...
+* DONE (castor)
+* installing *binary* package ‘doBy’ ...
+* DONE (doBy)
+* installing *binary* package ‘FD’ ...
+* DONE (FD)
+* installing *binary* package ‘arrow’ ...
+* DONE (arrow)
+
+The downloaded source packages are in
+	‘/tmp/Rtmp7TWXKy/downloaded_packages’
+Downloading package from url: https://cloud.r-project.org/src/contrib/Archive/PhyloMeasures/PhyloMeasures_2.1.tar.gz
+Installing package into ‘/usr/local/lib/R/site-library’
+(as ‘lib’ is unspecified)
+* installing *source* package ‘PhyloMeasures’ ...
+** package ‘PhyloMeasures’ successfully unpacked and MD5 sums checked
+** using staged installation
+** libs
+using C++ compiler: ‘g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0’
+using C++11
+g++ -std=gnu++11 -I"/usr/local/lib/R/include" -DNDEBUG   -I/usr/local/include    -fpic  -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g   -c PhyloMeasures.cpp -o PhyloMeasures.o
+g++ -std=gnu++11 -shared -L/usr/local/lib/R/lib -L/usr/local/lib -o PhyloMeasures.so PhyloMeasures.o -L/usr/local/lib/R/lib -lR
+installing to /usr/local/lib/R/site-library/00LOCK-PhyloMeasures/00new/PhyloMeasures/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (PhyloMeasures)
+Downloading GitHub repo ericgoolsby/Rphylopars@8536f29e39305274589b03e5fd6285666e790f47
+── R CMD build ─────────────────────────────────────────────────────────────────
+* checking for file ‘/tmp/Rtmp7TWXKy/remotes8710ac0ad/ericgoolsby-Rphylopars-8536f29/DESCRIPTION’ ... OK
+* preparing ‘Rphylopars’:
+* checking DESCRIPTION meta-information ... OK
+* cleaning src
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+* building ‘Rphylopars_0.3.11.tar.gz’
+
+Installing package into ‘/usr/local/lib/R/site-library’
+(as ‘lib’ is unspecified)
+* installing *source* package ‘Rphylopars’ ...
+** using staged installation
+** libs
+using C++ compiler: ‘g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0’
+g++ -std=gnu++17 -I"/usr/local/lib/R/include" -DNDEBUG  -I'/usr/local/lib/R/site-library/Rcpp/include' -I'/usr/local/lib/R/site-library/RcppArmadillo/include' -I/usr/local/include    -fpic  -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g   -c RcppExports.cpp -o RcppExports.o
+g++ -std=gnu++17 -I"/usr/local/lib/R/include" -DNDEBUG  -I'/usr/local/lib/R/site-library/Rcpp/include' -I'/usr/local/lib/R/site-library/RcppArmadillo/include' -I/usr/local/include    -fpic  -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g   -c phylopars_rcpp.cpp -o phylopars_rcpp.o
+'Rcpp:::LdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+'RcppLdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+g++ -std=gnu++17 -shared -L/usr/local/lib/R/lib -L/usr/local/lib -o Rphylopars.so RcppExports.o phylopars_rcpp.o -llapack -lblas -lgfortran -lm -lquadmath -L/usr/local/lib/R/lib -lR
+'Rcpp:::LdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+'RcppLdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+installing to /usr/local/lib/R/site-library/00LOCK-Rphylopars/00new/Rphylopars/libs
+** R
+** byte-compile and prepare package for lazy loading
+Error in loadNamespace(j <- i[[1L]], c(lib.loc, .libPaths()), versionCheck = vI[[j]]) : 
+  there is no package called ‘Deriv’
+Calls: <Anonymous> ... loadNamespace -> withRestarts -> withOneRestart -> doWithOneRestart
+Execution halted
+ERROR: lazy loading failed for package ‘Rphylopars’
+* removing ‘/usr/local/lib/R/site-library/Rphylopars’
+Warning message:
+In i.p(...) :
+  installation of package ‘/tmp/Rtmp7TWXKy/file876cdfd03e/Rphylopars_0.3.11.tar.gz’ had non-zero exit status
+Downloading GitHub repo bmaitner/traittree@27bb9bb9382569e970ee1a6d46627512d46bb58a
+Installing 1 packages: Rphylopars
+Installing package into ‘/usr/local/lib/R/site-library’
+(as ‘lib’ is unspecified)
+trying URL 'https://packagemanager.posit.co/cran/__linux__/jammy/latest/src/contrib/Rphylopars_0.3.10.tar.gz'
+Content type 'application/x-tar' length 37365 bytes (36 KB)
+==================================================
+downloaded 36 KB
+
+* installing *source* package ‘Rphylopars’ ...
+** package ‘Rphylopars’ successfully unpacked and MD5 sums checked
+** using staged installation
+** libs
+using C++ compiler: ‘g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0’
+g++ -std=gnu++17 -I"/usr/local/lib/R/include" -DNDEBUG  -I'/usr/local/lib/R/site-library/Rcpp/include' -I'/usr/local/lib/R/site-library/RcppArmadillo/include' -I/usr/local/include    -fpic  -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g   -c RcppExports.cpp -o RcppExports.o
+g++ -std=gnu++17 -I"/usr/local/lib/R/include" -DNDEBUG  -I'/usr/local/lib/R/site-library/Rcpp/include' -I'/usr/local/lib/R/site-library/RcppArmadillo/include' -I/usr/local/include    -fpic  -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g   -c phylopars_rcpp.cpp -o phylopars_rcpp.o
+'Rcpp:::LdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+'RcppLdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+g++ -std=gnu++17 -shared -L/usr/local/lib/R/lib -L/usr/local/lib -o Rphylopars.so RcppExports.o phylopars_rcpp.o -llapack -lblas -lgfortran -lm -lquadmath -L/usr/local/lib/R/lib -lR
+'Rcpp:::LdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+'RcppLdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+installing to /usr/local/lib/R/site-library/00LOCK-Rphylopars/00new/Rphylopars/libs
+** R
+** byte-compile and prepare package for lazy loading
+Error in loadNamespace(j <- i[[1L]], c(lib.loc, .libPaths()), versionCheck = vI[[j]]) : 
+  there is no package called ‘Deriv’
+Calls: <Anonymous> ... loadNamespace -> withRestarts -> withOneRestart -> doWithOneRestart
+Execution halted
+ERROR: lazy loading failed for package ‘Rphylopars’
+* removing ‘/usr/local/lib/R/site-library/Rphylopars’
+
+The downloaded source packages are in
+	‘/tmp/Rtmp7TWXKy/downloaded_packages’
+── R CMD build ─────────────────────────────────────────────────────────────────
+* checking for file ‘/tmp/Rtmp7TWXKy/remotes876ad702f6/bmaitner-traittree-27bb9bb/DESCRIPTION’ ... OK
+* preparing ‘traittree’:
+* checking DESCRIPTION meta-information ... OK
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+Omitted ‘LazyData’ from DESCRIPTION
+* building ‘traittree_0.0.0.9000.tar.gz’
+
+Installing package into ‘/usr/local/lib/R/site-library’
+(as ‘lib’ is unspecified)
+ERROR: dependency ‘Rphylopars’ is not available for package ‘traittree’
+* removing ‘/usr/local/lib/R/site-library/traittree’
+Warning messages:
+1: In i.p(...) :
+  installation of package ‘Rphylopars’ had non-zero exit status
+2: In i.p(...) :
+  installation of package ‘/tmp/Rtmp7TWXKy/file871a75d13a/traittree_0.0.0.9000.tar.gz’ had non-zero exit status
+       package    version
+           ape      5.8-1
+        Matrix      1.7-6
+         terra     1.9-60
+            sf      1.1-4
+         readr      2.2.0
+         arrow   26.0.1.1
+        scales      1.4.0
+          mgcv      1.9-5
+      geometry      0.5.2
+       foreach      1.5.2
+    doParallel     1.0.17
+     iterators     1.0.14
+     patchwork      1.3.2
+         tidyr      1.3.2
+         dplyr      1.2.1
+       ggplot2      4.0.5
+         caper      1.0.4
+     tidyterra      1.3.1
+ rnaturalearth      1.2.0
+        eulerr      8.4.3
+     tidyverse      2.0.0
+        future     1.83.0
+         furrr      0.4.0
+  future.apply     1.21.0
+           FNN    1.1.4.1
+        funrar      1.5.0
+            FD   1.0-12.6
+      phytools      2.5-2
+       ggforce      0.6.0
+       ggrepel      0.9.8
+  fundiversity      1.1.1
+        dbscan      1.3.0
+          RANN      2.6.3
+       phylolm      2.6.5
+          doBy      4.7.2
+          Rcpp      1.1.2
+ RcppArmadillo   15.8.0-1
+        geiger     2.0.12
+        raster     3.6-32
+       remotes      2.5.0
+      numDeriv 2016.8-1.1
+          MASS     7.3-66
+        tibble      3.3.1
+         rlang      1.3.0
+      jsonlite      2.0.0
+    data.table   1.18.6.1
+       stringr      1.6.0
+         purrr      1.2.2
+       picante      1.8.4
+         vegan      2.7-8
+        castor      1.8.8
+ PhyloMeasures        2.1
+    Rphylopars    MISSING
+     traittree    MISSING
+R version 4.4.1 (2024-06-14) 
+INSTALL_DONE

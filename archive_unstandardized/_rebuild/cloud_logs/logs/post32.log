@@ -1,0 +1,44 @@
+START 2026-12-08 06:30:13 Rscript 32_posterior_draw_sensitivity.R birds 20 1
+birds : tips 10048 ; with a trait record 9737 ; without 311 
+06:31:23 point-prediction tree done in 1 min
+check: correlation with the saved pipeline tree's branch lengths: 0.99825 
+06:33:29 20 posterior draws done in 2.1 min
+Warning message:
+In caper::ed.calc(p, polytomy.cf = "none") :
+  Converting phylo object to clade.matrix object
+Warning message:
+In caper::ed.calc(p, polytomy.cf = "none") :
+  Converting phylo object to clade.matrix object
+There were 20 warnings (use warnings() to see them)
+06:50:51 ED on 22 trees in 17.4 min
+                                             [,1]
+n_species                               10048.000
+n_unmeasured                              311.000
+n_draws                                    20.000
+tree_index                                  1.000
+r_edge_point_draw_all                       0.715
+r_edge_point_draw_internal                  0.778
+r_edge_point_draw_terminal_measured         0.756
+ratio_total_length_draw_over_point          2.543
+ratio_terminal_measured_draw_over_point     2.122
+term_point_unmeasured_median                0.000
+term_draw_unmeasured_median                 1.053
+term_draw_measured_median                   0.764
+r_term_draw_vs_time_unmeasured              0.948
+r_ed_point_draw_all                         0.538
+r_ed_point_draw_measured                    0.609
+r_ed_point_draw_unmeasured                 -0.105
+rho_ed_point_draw_all                       0.439
+r_ed_time_point                             0.446
+r_ed_time_draw                              0.653
+r_fu_ed_time                                0.360
+r_fu_ed_point                               0.628
+r_fu_ed_draw                                0.395
+r_fu_ed_point_measured                      0.601
+r_fu_ed_draw_measured                       0.461
+top100_overlap_point_draw                  35.000
+top100_unmeasured_point                     0.000
+top100_unmeasured_draw                     11.000
+top100_unmeasured_time                      0.000
+DONE birds 
+EXIT=0 2026-12-08 06:51:09

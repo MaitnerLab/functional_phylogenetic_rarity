@@ -1,0 +1,57 @@
+START 2026-12-08 00:35:32 Rscript 10b_species_level_surrogacy_birds.R 4
+Loading required package: ade4
+Loading required package: ape
+Loading required package: geometry
+Loading required package: vegan
+Loading required package: permute
+Loading required package: iterators
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+bird tree tips: 10048 
+select_n_penalty: chose n_penalty = 10 (mean_max_fd_AUC within 1% of its plateau)
+select_n_penalty: chose n_penalty = 10 (mean_max_fd_AUC within 1% of its plateau)
+Bird n_penalty (from script 10 tuning): shared = 10, unique = 10
+  n_replicates mean_surrogacy_time mean_surrogacy_trait median_surrogacy_time
+1          100            0.316887            0.9813964             0.4899175
+  median_surrogacy_trait sd_surrogacy_time sd_surrogacy_trait
+1              0.9854815         0.6001487         0.01597997
+  max_surrogacy_time max_surrogacy_trait pct_trait_better_than_time
+1          0.8495395           0.9973053                        100
+  pct_trait_over_maxfd pct_time_over_maxfd
+1                    0                   0
+  n_replicates mean_surrogacy_time mean_surrogacy_trait median_surrogacy_time
+1          100           0.6065272            0.9920586             0.6981405
+  median_surrogacy_trait sd_surrogacy_time sd_surrogacy_trait
+1                 0.9996         0.3072683         0.01932603
+  max_surrogacy_time max_surrogacy_trait pct_trait_better_than_time
+1          0.9403108            1.010332                        100
+  pct_trait_over_maxfd pct_time_over_maxfd
+1                   41                   0
+    taxon trait_set n_replicates mean_surrogacy_time mean_surrogacy_trait
+1 mammals    unique          100         -0.06262146            0.8895715
+2 mammals    shared          100          0.39052926            0.9405664
+3   birds    unique          100          0.60652720            0.9920586
+4   birds    shared          100          0.31688703            0.9813964
+  median_surrogacy_time median_surrogacy_trait sd_surrogacy_time
+1            0.08201029              0.9102949         0.6088031
+2            0.45012163              0.9494501         0.3419439
+3            0.69814048              0.9996000         0.3072683
+4            0.48991751              0.9854815         0.6001487
+  sd_surrogacy_trait max_surrogacy_time max_surrogacy_trait
+1         0.12290905          0.4876721           0.9915005
+2         0.03209848          0.9588852           0.9775704
+3         0.01932603          0.9403108           1.0103315
+4         0.01597997          0.8495395           0.9973053
+  pct_trait_better_than_time pct_trait_over_maxfd pct_time_over_maxfd
+1                        100                    0                   0
+2                         99                    0                   0
+3                        100                   41                   0
+4                        100                    0                   0
+wrote tables/species_level_surrogacy_summary.csv
+DONE 10b_species_level_surrogacy_birds
+EXIT=0 2026-12-08 02:58:29

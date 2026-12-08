@@ -1,0 +1,22 @@
+START 2026-12-08 06:52:20 Rscript R/build_fig_edshare_maps.R compute birds 5
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:terra’:
+
+    buffer
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+06:52:48 birds cbs: 16900 cells x 10027 species ( 0.3 min )
+species with ranges but no ED record: 0 of 10027 (given share 0)
+06:53:11 birds rep 1 done in 0.4 min; cells to saturation: time 517 trait 496 
+06:53:30 birds rep 2 done in 0.3 min; cells to saturation: time 516 trait 496 
+06:53:51 birds rep 3 done in 0.4 min; cells to saturation: time 509 trait 496 
+06:54:13 birds rep 4 done in 0.4 min; cells to saturation: time 509 trait 494 
+06:54:32 birds rep 5 done in 0.3 min; cells to saturation: time 515 trait 490 
+wrote tables/edshare_cells_birds.csv
+DONE compute birds
+EXIT=0 2026-12-08 06:54:33

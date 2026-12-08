@@ -1,0 +1,59 @@
+Warning messages:
+1: package 'ape' was built under R version 4.4.2 
+2: package 'arrow' was built under R version 4.4.3 
+3: package 'Matrix' was built under R version 4.4.3 
+4: package 'geometry' was built under R version 4.4.3 
+Loading required package: iterators
+Warning messages:
+1: package 'foreach' was built under R version 4.4.2 
+2: package 'doParallel' was built under R version 4.4.2 
+3: package 'iterators' was built under R version 4.4.2 
+protected cells at 1pct : 7021 
+
+Attaching package: 'dplyr'
+
+The following objects are masked from 'package:terra':
+
+    intersect, union
+
+The following object is masked from 'package:ape':
+
+    where
+
+The following objects are masked from 'package:stats':
+
+    filter, lag
+
+The following objects are masked from 'package:base':
+
+    intersect, setdiff, setequal, union
+
+mammals shared done in 0.3 min
+mammals unique done in 0.2 min
+birds shared done in 0.4 min
+birds unique done in 0.3 min
+Warning message:
+package 'dplyr' was built under R version 4.4.3 
+wrote tables/area_pa_coverage_baseline_1pct.csv 
+   taxon trait_set   metric mean_coverage  sd_coverage n_reps
+ mammals    shared  species     0.9196491 0.000000e+00     10
+ mammals    shared     fric     0.9985166 3.825761e-03     10
+ mammals    shared   occbin     1.0000000 0.000000e+00     10
+ mammals    shared  pd_time     0.9659206 1.522007e-03     10
+ mammals    shared pd_trait     0.9609044 1.964326e-03     10
+ mammals    unique  species     0.9196491 0.000000e+00     10
+ mammals    unique     fric     0.9788227 4.303290e-03     10
+ mammals    unique   occbin     0.9897996 5.228294e-03     10
+ mammals    unique  pd_time     0.9659206 1.522007e-03     10
+ mammals    unique pd_trait     0.9639553 9.877066e-04     10
+   birds    shared  species     0.9429540 0.000000e+00     10
+   birds    shared     fric     0.9999719 8.898531e-05     10
+   birds    shared   occbin     0.9972414 3.561364e-03     10
+   birds    shared  pd_time     0.9734199 6.810379e-04     10
+   birds    shared pd_trait     0.9761341 2.703360e-04     10
+   birds    unique  species     0.9429540 0.000000e+00     10
+   birds    unique     fric     0.8955013 9.413709e-05     10
+   birds    unique   occbin     0.9616110 2.294831e-04     10
+   birds    unique  pd_time     0.9734199 6.810379e-04     10
+   birds    unique pd_trait     0.9617353 2.233894e-04     10
+EXIT=0

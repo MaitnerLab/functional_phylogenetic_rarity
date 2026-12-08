@@ -1,0 +1,41 @@
+START 2026-12-07 17:16:05 Rscript R/compute_baseline_gradient_byrep.R
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:terra’:
+
+    buffer
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+mammals rep 1 done
+mammals rep 2 done
+mammals rep 3 done
+mammals rep 4 done
+mammals rep 5 done
+mammals rep 6 done
+mammals rep 7 done
+mammals rep 8 done
+mammals rep 9 done
+mammals rep 10 done
+mammals rep 11 done
+mammals rep 12 done
+mammals rep 13 done
+mammals rep 14 done
+mammals rep 15 done
+mammals rep 16 done
+mammals rep 17 done
+mammals rep 18 done
+mammals rep 19 done
+mammals rep 20 done
+birds: all cached, skipping
+There were 20 warnings (use warnings() to see them)
+   taxon                       ref PD_mean    PD_sd PDI_mean PDI_sd
+   birds               Time-scaled  -0.266 0.001319  -0.3935 0.0460
+   birds Trait-scaled (all traits)  -0.253 0.000806   0.0433 0.0245
+ mammals               Time-scaled  -0.268 0.003218   0.1543 0.0510
+ mammals Trait-scaled (all traits)  -0.221 0.002775   0.6129 0.0220
+wrote tables/baseline_gradient_slopes.csv 
+EXIT=0 2026-12-07 17:24:16

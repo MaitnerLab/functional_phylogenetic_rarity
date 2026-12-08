@@ -1,0 +1,32 @@
+START 2026-12-07 17:16:05 Rscript _cloud/12_mammal_unique.R
+Loading required package: iterators
+2026-12-07 17:16:06.204005  mammals unique
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+
+Attaching package: ‘dplyr’
+
+The following object is masked from ‘package:ape’:
+
+    where
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+    taxon trait_set        framing mean_time mean_trait mean_richness
+1 mammals    unique        hotspot 0.9643883  0.9766627     0.6735965
+2 mammals    unique representation 0.9640224  0.7040579     0.9638679
+  pct_trait_gt_time pct_trait_gt_richness n_reps
+1               100                   100    100
+2                 0                     0    100
+EXIT=0 2026-12-07 17:24:40

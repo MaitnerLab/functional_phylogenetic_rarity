@@ -1,0 +1,31 @@
+START 2026-12-08 06:52:20 Rscript R/build_fig_places_maps.R compute birds 10 0.05
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:terra’:
+
+    buffer
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+06:52:47 birds cbs: 16900 cells x 10027 species ( 0.3 min )
+06:53:10 birds rep 1 done in 0.4 min; cells adding PD: time 517 trait 496 ; Jaccard 0.566 
+06:53:29 birds rep 2 done in 0.3 min; cells adding PD: time 516 trait 496 ; Jaccard 0.611 
+06:53:50 birds rep 3 done in 0.3 min; cells adding PD: time 509 trait 496 ; Jaccard 0.593 
+06:54:12 birds rep 4 done in 0.4 min; cells adding PD: time 509 trait 494 ; Jaccard 0.607 
+06:54:31 birds rep 5 done in 0.3 min; cells adding PD: time 515 trait 490 ; Jaccard 0.588 
+06:54:51 birds rep 6 done in 0.3 min; cells adding PD: time 515 trait 494 ; Jaccard 0.609 
+06:55:10 birds rep 7 done in 0.3 min; cells adding PD: time 511 trait 493 ; Jaccard 0.612 
+06:55:29 birds rep 8 done in 0.3 min; cells adding PD: time 513 trait 497 ; Jaccard 0.571 
+06:55:49 birds rep 9 done in 0.3 min; cells adding PD: time 515 trait 495 ; Jaccard 0.547 
+06:56:08 birds rep 10 done in 0.3 min; cells adding PD: time 512 trait 501 ; Jaccard 0.585 
+  taxon n_reps top_frac n_cells n_time n_trait n_both pct_trait_also_time
+1 birds     10     0.05   16900    501     489    383                78.3
+  jaccard_stable jaccard_per_rep_mean pct_trait_in_richness_top
+1          0.631                0.589                        19
+  pct_time_in_richness_top
+1                     19.8
+DONE compute birds 
+EXIT=0 2026-12-08 06:56:08

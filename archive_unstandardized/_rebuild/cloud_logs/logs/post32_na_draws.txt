@@ -1,0 +1,55 @@
+START 2026-12-08 06:06:23 Rscript 32_posterior_draw_sensitivity.R birds 20 1
+birds : tips 10048 ; with a trait record 9737 ; without 311 
+06:07:33 point-prediction tree done in 1 min
+check: correlation with the saved pipeline tree's branch lengths: 0.99825 
+06:08:39 20 posterior draws done in 1.1 min
+Warning message:
+In caper::ed.calc(p, polytomy.cf = "none") :
+  Converting phylo object to clade.matrix object
+Warning message:
+In caper::ed.calc(p, polytomy.cf = "none") :
+  Converting phylo object to clade.matrix object
+There were 20 warnings (use warnings() to see them)
+06:25:56 ED on 22 trees in 17.3 min
+Warning messages:
+1: In cor(sp$ed_point, sp$ed_draw) : the standard deviation is zero
+2: In cor(sp$ed_point[!um], sp$ed_draw[!um]) :
+  the standard deviation is zero
+3: In cor(sp$ed_point[um], sp$ed_draw[um]) :
+  the standard deviation is zero
+4: In cor(sp$ed_point, sp$ed_draw, method = "spearman") :
+  the standard deviation is zero
+5: In cor(sp$ed_time, sp$ed_draw) : the standard deviation is zero
+6: In cor(sp$fu, sp$ed_draw) : the standard deviation is zero
+7: In cor(sp$fu[!um], sp$ed_draw[!um]) : the standard deviation is zero
+                                             [,1]
+n_species                               10048.000
+n_unmeasured                              311.000
+n_draws                                    20.000
+tree_index                                  1.000
+r_edge_point_draw_all                          NA
+r_edge_point_draw_internal                     NA
+r_edge_point_draw_terminal_measured            NA
+ratio_total_length_draw_over_point             NA
+ratio_terminal_measured_draw_over_point        NA
+term_point_unmeasured_median                0.000
+term_draw_unmeasured_median                    NA
+term_draw_measured_median                      NA
+r_term_draw_vs_time_unmeasured                 NA
+r_ed_point_draw_all                            NA
+r_ed_point_draw_measured                       NA
+r_ed_point_draw_unmeasured                     NA
+rho_ed_point_draw_all                          NA
+r_ed_time_point                             0.446
+r_ed_time_draw                                 NA
+r_fu_ed_time                                0.360
+r_fu_ed_point                               0.628
+r_fu_ed_draw                                   NA
+r_fu_ed_point_measured                      0.601
+r_fu_ed_draw_measured                          NA
+top100_overlap_point_draw                   0.000
+top100_unmeasured_point                     0.000
+top100_unmeasured_draw                      0.000
+top100_unmeasured_time                      0.000
+DONE birds 
+EXIT=0 2026-12-08 06:26:12

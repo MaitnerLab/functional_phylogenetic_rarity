@@ -1,0 +1,44 @@
+START 2026-12-08 02:51:33 Rscript _cloud/13_full.R
+Loading required package: iterators
+2026-12-08 02:51:35.185417  mammals shared
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+
+Attaching package: ‘dplyr’
+
+The following object is masked from ‘package:ape’:
+
+    where
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+2026-12-08 02:51:44.538883  mammals unique
+2026-12-08 02:51:52.200318  birds shared
+2026-12-08 02:52:07.599904  birds unique
+    taxon trait_set    metric n_replicates mean_surrogacy_time
+1 mammals    shared fd_dendro          100           0.9706893
+2 mammals    unique fd_dendro          100           0.9777360
+3   birds    shared fd_dendro          100           0.9818998
+4   birds    unique fd_dendro          100           0.9911246
+  mean_surrogacy_trait mean_surrogacy_richness pct_trait_better_than_time
+1            0.6620557               0.9773863                          0
+2            0.7815834               0.9818532                          0
+3            0.8204299               0.9862961                          0
+4            0.9882886               0.9957938                          2
+  pct_trait_better_than_richness
+1                              0
+2                              0
+3                              0
+4                              0
+EXIT=0 2026-12-08 03:13:57

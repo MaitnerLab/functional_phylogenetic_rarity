@@ -1,0 +1,12 @@
+2026-12-07 23:53:30 QUEUE START
+checked 10 parquet files; unreadable: 0 
+2026-12-08 00:23:31 A: launched area11b (2 workers), avail 37 GB
+2026-12-08 00:35:32 A: launched sp10b_a with 4 workers, avail 42 GB
+2026-12-08 02:25:33 A: launched area12b, avail 37 GB
+2026-12-08 02:51:33 A: launched area13b, avail 22 GB
+2026-12-08 06:03:35 A finished: no-PCA lanes done and tuning ok; avail 249 GB
+2026-12-08 06:03:35 B: mammal no-PCA trees missing: 0
+checked 900 parquet files; unreadable: 0 
+2026-12-08 06:03:39 B: launched post32
+2026-12-08 06:03:59 B: launched nopca_bprobe (one bird tree, timing only)
+2026-12-08 06:03:59 QUEUE PROBLEM: failed lanes: post32

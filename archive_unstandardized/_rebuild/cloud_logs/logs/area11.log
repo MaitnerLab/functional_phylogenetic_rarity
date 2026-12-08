@@ -1,0 +1,65 @@
+START 2026-12-07 17:16:05 Rscript _cloud/11_mammal_unique.R
+Loading required package: iterators
+
+Attaching package: ‘arrow’
+
+The following object is masked from ‘package:utils’:
+
+    timestamp
+
+
+Attaching package: ‘terra’
+
+The following object is masked from ‘package:arrow’:
+
+    buffer
+
+The following objects are masked from ‘package:ape’:
+
+    rotate, trans, zoom
+
+Linking to GEOS 3.10.2, GDAL 3.4.1, PROJ 8.2.1; sf_use_s2() is TRUE
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:terra’:
+
+    intersect, union
+
+The following object is masked from ‘package:ape’:
+
+    where
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+  metric n_replicates mean_surrogacy_time mean_surrogacy_trait
+1   fric          100           0.9381495            0.9435262
+2 occbin          100           0.7767214            0.8670568
+  mean_surrogacy_blend pct_trait_over_blend median_surrogacy_time
+1                   NA                   NA              0.957729
+2                   NA                   NA              0.791786
+  median_surrogacy_trait max_surrogacy_trait pct_trait_better_than_time
+1              0.9630424           0.9890929                         63
+2              0.8837463           0.9724116                         97
+  pct_trait_over_max
+1                  0
+2                  0
+  metric n_replicates mean_surrogacy_time mean_surrogacy_trait
+1   fric          100           0.8497289            0.9322353
+2 occbin          100           0.8722987            0.9169213
+  mean_surrogacy_blend pct_trait_over_blend median_surrogacy_time
+1                   NA                   NA             0.8601766
+2                   NA                   NA             0.8915059
+  median_surrogacy_trait max_surrogacy_trait pct_trait_better_than_time
+1              0.9360725           0.9688120                        100
+2              0.9417455           0.9768729                         92
+  pct_trait_over_max
+1                  0
+2                  0
+EXIT=0 2026-12-07 17:56:00

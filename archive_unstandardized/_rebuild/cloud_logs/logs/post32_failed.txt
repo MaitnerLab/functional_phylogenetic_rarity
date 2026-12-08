@@ -1,0 +1,20 @@
+START 2026-12-08 06:03:39 Rscript 32_posterior_draw_sensitivity.R birds 20 1
+Error in `value[[3L]]()`:
+! Could not find a root 'DESCRIPTION' file that starts with '^Package'
+  in '../traittree'.
+ℹ Are you in your project directory and does your project have a 'DESCRIPTION'
+  file?
+Backtrace:
+    ▆
+ 1. └─pkgload::load_all("../traittree", quiet = TRUE)
+ 2.   └─pkgload::pkg_path(path)
+ 3.     └─base::tryCatch(...)
+ 4.       └─base (local) tryCatchList(expr, classes, parentenv, handlers)
+ 5.         └─base (local) tryCatchOne(expr, names, parentenv, handlers[[1L]])
+ 6.           └─value[[3L]](cond)
+ 7.             └─cli::cli_abort(msg, class = "pkgload_no_desc")
+ 8.               └─rlang::abort(...)
+Warning message:
+In normalizePath(path) : path[1]="../traittree": No such file or directory
+Execution halted
+EXIT=1 2026-12-08 06:03:40

@@ -1,0 +1,105 @@
+missing dependencies:  
+Downloading GitHub repo ericgoolsby/Rphylopars@8536f29e39305274589b03e5fd6285666e790f47
+── R CMD build ─────────────────────────────────────────────────────────────────
+* checking for file ‘/tmp/RtmpsAv2zD/remotes1b435f1cb2b3/ericgoolsby-Rphylopars-8536f29/DESCRIPTION’ ... OK
+* preparing ‘Rphylopars’:
+* checking DESCRIPTION meta-information ... OK
+* cleaning src
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+* building ‘Rphylopars_0.3.11.tar.gz’
+
+Installing package into ‘/usr/local/lib/R/site-library’
+(as ‘lib’ is unspecified)
+* installing *source* package ‘Rphylopars’ ...
+** using staged installation
+** libs
+using C++ compiler: ‘g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0’
+g++ -std=gnu++17 -I"/usr/local/lib/R/include" -DNDEBUG  -I'/usr/local/lib/R/site-library/Rcpp/include' -I'/usr/local/lib/R/site-library/RcppArmadillo/include' -I/usr/local/include    -fpic  -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g   -c RcppExports.cpp -o RcppExports.o
+g++ -std=gnu++17 -I"/usr/local/lib/R/include" -DNDEBUG  -I'/usr/local/lib/R/site-library/Rcpp/include' -I'/usr/local/lib/R/site-library/RcppArmadillo/include' -I/usr/local/include    -fpic  -g -O2 -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -g   -c phylopars_rcpp.cpp -o phylopars_rcpp.o
+'Rcpp:::LdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+'RcppLdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+g++ -std=gnu++17 -shared -L/usr/local/lib/R/lib -L/usr/local/lib -o Rphylopars.so RcppExports.o phylopars_rcpp.o -llapack -lblas -lgfortran -lm -lquadmath -L/usr/local/lib/R/lib -lR
+'Rcpp:::LdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+'RcppLdFlags' has not been needed since 2013 (!!) and may get removed in 2027. Please update your 'Makevars'.
+installing to /usr/local/lib/R/site-library/00LOCK-Rphylopars/00new/Rphylopars/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (Rphylopars)
+Downloading GitHub repo bmaitner/traittree@27bb9bb9382569e970ee1a6d46627512d46bb58a
+── R CMD build ─────────────────────────────────────────────────────────────────
+* checking for file ‘/tmp/RtmpsAv2zD/remotes1b431dc1b0e4/bmaitner-traittree-27bb9bb/DESCRIPTION’ ... OK
+* preparing ‘traittree’:
+* checking DESCRIPTION meta-information ... OK
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+Omitted ‘LazyData’ from DESCRIPTION
+* building ‘traittree_0.0.0.9000.tar.gz’
+
+Installing package into ‘/usr/local/lib/R/site-library’
+(as ‘lib’ is unspecified)
+* installing *source* package ‘traittree’ ...
+** using staged installation
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (traittree)
+ape 5.8-1
+dplyr 1.2.1
+Matrix 1.7-6
+ggplot2 4.0.5
+terra 1.9-60
+sf 1.1-4
+readr 2.2.0
+arrow 26.0.1.1
+scales 1.4.0
+mgcv 1.9-5
+geometry 0.5.2
+foreach 1.5.2
+doParallel 1.0.17
+PhyloMeasures 2.1
+traittree 0.0.0.9000
+patchwork 1.3.2
+tidyr 1.3.2
+caper 1.0.4
+tidyterra 1.3.1
+rnaturalearth 1.2.0
+eulerr 8.4.3
+Rphylopars 0.3.11
+tidyverse 2.0.0
+future 1.83.0
+FNN 1.1.4.1
+funrar 1.5.0
+FD 1.0-12.6
+phytools 2.5-2
+ggforce 0.6.0
+tibble 3.3.1
+rlang 1.3.0
+jsonlite 2.0.0
+ggrepel 0.9.8
+fundiversity 1.1.1
+dbscan 1.3.0
+RANN 2.6.3
+phylolm 2.6.5
+doBy 4.7.2
+Rcpp 1.1.2
+RcppArmadillo 15.8.0-1
+iterators 1.0.14
+geiger 2.0.12
+raster 3.6-32
+BLAS: /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.20.so 
+ R version 4.4.1 (2024-06-14) 
+FIX_DONE

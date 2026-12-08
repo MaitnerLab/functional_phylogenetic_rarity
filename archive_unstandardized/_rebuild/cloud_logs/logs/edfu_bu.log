@@ -1,0 +1,31 @@
+START 2026-12-07 23:46:09 Rscript R/compute_full_edfu.R birds unique
+23:48:11 birds unique rep 1 n= 10048 
+23:50:02 birds unique rep 2 n= 10048 
+23:52:00 birds unique rep 3 n= 10048 
+23:53:51 birds unique rep 4 n= 10048 
+23:55:40 birds unique rep 5 n= 10048 
+23:57:30 birds unique rep 6 n= 10048 
+23:59:20 birds unique rep 7 n= 10048 
+00:01:11 birds unique rep 8 n= 10048 
+00:03:01 birds unique rep 9 n= 10048 
+00:04:51 birds unique rep 10 n= 10048 
+00:06:41 birds unique rep 11 n= 10048 
+00:08:31 birds unique rep 12 n= 10048 
+00:10:22 birds unique rep 13 n= 10048 
+00:12:12 birds unique rep 14 n= 10048 
+00:14:03 birds unique rep 15 n= 10048 
+00:15:53 birds unique rep 16 n= 10048 
+00:17:43 birds unique rep 17 n= 10048 
+00:19:32 birds unique rep 18 n= 10048 
+00:21:21 birds unique rep 19 n= 10048 
+00:23:10 birds unique rep 20 n= 10048 
+replaced rows for birds unique ; other rows kept
+There were 40 warnings (use warnings() to see them)
+wrote tables/full_edfu.csv rows: 31548 
+  trait_set   taxon     n  r_ED r_FU_trait r_FU_time
+1    shared   Birds 10048 0.317      0.288     0.164
+2    shared Mammals  5726 0.350      0.385     0.143
+3    unique   Birds 10048 0.476      0.645     0.392
+4    unique Mammals  5726 0.364      0.764     0.365
+DONE compute_full_edfu
+EXIT=0 2026-12-08 00:23:11

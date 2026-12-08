@@ -1,0 +1,31 @@
+START 2026-12-07 17:16:05 Rscript R/compute_full_edfu.R mammals shared
+17:16:48 mammals shared rep 1 n= 5726 
+17:17:15 mammals shared rep 2 n= 5726 
+17:17:42 mammals shared rep 3 n= 5726 
+17:18:09 mammals shared rep 4 n= 5726 
+17:18:35 mammals shared rep 5 n= 5726 
+17:19:02 mammals shared rep 6 n= 5726 
+17:19:44 mammals shared rep 7 n= 5726 
+17:20:31 mammals shared rep 8 n= 5726 
+17:21:17 mammals shared rep 9 n= 5726 
+17:22:03 mammals shared rep 10 n= 5726 
+17:22:50 mammals shared rep 11 n= 5726 
+17:23:36 mammals shared rep 12 n= 5726 
+17:24:07 mammals shared rep 13 n= 5726 
+17:24:34 mammals shared rep 14 n= 5726 
+17:25:01 mammals shared rep 15 n= 5726 
+17:25:27 mammals shared rep 16 n= 5726 
+17:25:53 mammals shared rep 17 n= 5726 
+17:26:19 mammals shared rep 18 n= 5726 
+17:26:45 mammals shared rep 19 n= 5726 
+17:27:13 mammals shared rep 20 n= 5726 
+replaced rows for mammals shared ; other rows kept
+There were 40 warnings (use warnings() to see them)
+wrote tables/full_edfu.csv rows: 31548 
+  trait_set   taxon     n  r_ED r_FU_trait r_FU_time
+1    shared   Birds 10048 0.317      0.288     0.164
+2    shared Mammals  5726 0.350      0.385     0.143
+3    unique   Birds 10048 0.616      0.693     0.583
+4    unique Mammals  5726 0.364      0.764     0.365
+DONE compute_full_edfu
+EXIT=0 2026-12-07 17:27:13
