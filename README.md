@@ -1,5 +1,7 @@
 # functional_phylogenetic_rarity
 
+[![DOI](https://zenodo.org/badge/github/942813593.svg)](https://doi.org/10.5281/zenodo.24981204)
+
 Analysis code for the manuscript **"Phylogenies capture functional diversity when branch lengths
 measure phenotypic change"**.
 
