@@ -1,53 +1,53 @@
 "taxon","trait_set","metric","Prioritization","mean","sd","n"
-"birds","shared","Dendrogram FD","richness",0.986626587551776,0.00119500001569205,100
-"birds","shared","Dendrogram FD","time",0.982251051656491,0.00159825399244709,100
-"birds","shared","Dendrogram FD","trait",0.818572384024338,0.0155881380213612,100
-"birds","shared","Endemism (hotspot)","richness",0.750216512241402,0.00496807631592178,100
-"birds","shared","Endemism (hotspot)","time",0.972950499030378,0.00151772039058292,100
-"birds","shared","Endemism (hotspot)","trait",0.964211946696366,0.00150783240747354,100
-"birds","shared","Endemism (repr.)","richness",0.974776236353383,0.00134948415167107,100
-"birds","shared","Endemism (repr.)","time",0.970605578350333,0.00173506813432903,100
-"birds","shared","Endemism (repr.)","trait",0.770575340199807,0.0193959219977753,100
-"birds","shared","FRic","time",0.71256129968836,0.208828259376976,100
-"birds","shared","FRic","trait",0.808925446890105,0.134201354378478,100
-"birds","shared","Occbin","time",0.826802341226949,0.0917946482507521,100
-"birds","shared","Occbin","trait",0.844537839738702,0.0789348484076269,100
-"birds","unique","Dendrogram FD","richness",0.994537602616668,0.000498604247285854,100
-"birds","unique","Dendrogram FD","time",0.993600580290027,0.000673664821204795,100
-"birds","unique","Dendrogram FD","trait",0.995930519336472,0.000526174128682234,100
-"birds","unique","Endemism (hotspot)","richness",0.727679901484917,0.00282432193751619,100
-"birds","unique","Endemism (hotspot)","time",0.98751968045275,0.000652376952455024,100
-"birds","unique","Endemism (hotspot)","trait",0.994693531600796,0.000258660395651744,100
-"birds","unique","Endemism (repr.)","richness",0.977714373764537,0.00117452149359104,100
-"birds","unique","Endemism (repr.)","time",0.975958131941636,0.00123165011307538,100
-"birds","unique","Endemism (repr.)","trait",0.980735633132433,0.00107333412333931,100
-"birds","unique","FRic","time",0.944907896754095,0.0353847548807695,100
-"birds","unique","FRic","trait",0.969223120784053,0.0203724511521474,100
-"birds","unique","Occbin","time",0.94021345930707,0.0365750766639841,100
-"birds","unique","Occbin","trait",0.964089006717026,0.0281180564856267,100
-"mammals","shared","Dendrogram FD","richness",0.977308708304247,0.00145734728730167,100
-"mammals","shared","Dendrogram FD","time",0.970583448019933,0.00250240589098226,100
-"mammals","shared","Dendrogram FD","trait",0.662230844888961,0.0255487007952803,100
-"mammals","shared","Endemism (hotspot)","richness",0.716230836540571,0.00851217754918288,100
-"mammals","shared","Endemism (hotspot)","time",0.941094368887631,0.00346947088443555,100
-"mammals","shared","Endemism (hotspot)","trait",0.942739554913019,0.00251582574727351,100
-"mammals","shared","Endemism (repr.)","richness",0.959791523494018,0.00198745818761841,100
-"mammals","shared","Endemism (repr.)","time",0.959780124603048,0.00213701787983947,100
-"mammals","shared","Endemism (repr.)","trait",0.57768138870491,0.0310176430320718,100
-"mammals","shared","FRic","time",0.941152479532043,0.0584638511389044,100
-"mammals","shared","FRic","trait",0.951627700058561,0.0415687264343096,100
-"mammals","shared","Occbin","time",0.788769853220563,0.102879929929162,100
-"mammals","shared","Occbin","trait",0.872253021234446,0.105556423236307,100
-"mammals","unique","Dendrogram FD","richness",0.982983693163507,0.00124408805807118,100
-"mammals","unique","Dendrogram FD","time",0.978076321978806,0.00172335439672087,100
-"mammals","unique","Dendrogram FD","trait",0.780452978941994,0.0154342225751537,100
-"mammals","unique","Endemism (hotspot)","richness",0.674480551136441,0.00539581274140987,100
-"mammals","unique","Endemism (hotspot)","time",0.962967289456395,0.00200873764485439,100
-"mammals","unique","Endemism (hotspot)","trait",0.973808506543811,0.00143982924763804,100
-"mammals","unique","Endemism (repr.)","richness",0.964124894598791,0.00163853255085866,100
-"mammals","unique","Endemism (repr.)","time",0.964159058072104,0.00194595806304286,100
-"mammals","unique","Endemism (repr.)","trait",0.702755398324119,0.0228281685124091,100
-"mammals","unique","FRic","time",0.884348731951444,0.0365130625475799,100
-"mammals","unique","FRic","trait",0.93963061264098,0.0164223640970762,100
-"mammals","unique","Occbin","time",0.909266679513615,0.0502381398435924,100
-"mammals","unique","Occbin","trait",0.914750155269944,0.102431666162724,100
+"birds","shared","Dendrogram FD","richness",0.986296131405276,0.00123839363762352,100
+"birds","shared","Dendrogram FD","time",0.981899825007619,0.00163747284013195,100
+"birds","shared","Dendrogram FD","trait",0.820429874042074,0.0144945216934953,100
+"birds","shared","Endemism (hotspot)","richness",0.75199914527974,0.00517310974088397,100
+"birds","shared","Endemism (hotspot)","time",0.973857319846427,0.00171797240860696,100
+"birds","shared","Endemism (hotspot)","trait",0.965929947570706,0.00143737088207719,100
+"birds","shared","Endemism (repr.)","richness",0.974863087480476,0.00136445267522081,100
+"birds","shared","Endemism (repr.)","time",0.970626775246211,0.00175702831547689,100
+"birds","shared","Endemism (repr.)","trait",0.771680996514684,0.0191170949723379,100
+"birds","shared","FRic","time",0.699178663788069,0.191401912968471,100
+"birds","shared","FRic","trait",0.798724669205712,0.115684712655524,100
+"birds","shared","Occbin","time",0.832764434287118,0.0724389571293776,100
+"birds","shared","Occbin","trait",0.852076478328885,0.0671607726009555,100
+"birds","unique","Dendrogram FD","richness",0.995793812620202,0.000326881942825488,100
+"birds","unique","Dendrogram FD","time",0.99112462302566,0.000709131387184565,100
+"birds","unique","Dendrogram FD","trait",0.988288580803925,0.00140958645282785,100
+"birds","unique","Endemism (hotspot)","richness",0.728185477141734,0.00292444078139714,100
+"birds","unique","Endemism (hotspot)","time",0.985133800701302,0.000895483994766451,100
+"birds","unique","Endemism (hotspot)","trait",0.994473094009497,0.000246277421738331,100
+"birds","unique","Endemism (repr.)","richness",0.977334246429691,0.00144504796716678,100
+"birds","unique","Endemism (repr.)","time",0.973136078424779,0.00159299973745128,100
+"birds","unique","Endemism (repr.)","trait",0.969773942207139,0.00280300690805347,100
+"birds","unique","FRic","time",0.94752625319458,0.0291370395765796,100
+"birds","unique","FRic","trait",0.963353169103471,0.0208317285383746,100
+"birds","unique","Occbin","time",0.95536912058096,0.0244926877947584,100
+"birds","unique","Occbin","trait",0.972137076638614,0.0145586663584068,100
+"mammals","shared","Dendrogram FD","richness",0.977386305615951,0.0014991548280091,100
+"mammals","shared","Dendrogram FD","time",0.970689276739711,0.00240566173194372,100
+"mammals","shared","Dendrogram FD","trait",0.662055704673222,0.0248688689124714,100
+"mammals","shared","Endemism (hotspot)","richness",0.715907513046979,0.00807192487498636,100
+"mammals","shared","Endemism (hotspot)","time",0.940954715630206,0.00334142781613804,100
+"mammals","shared","Endemism (hotspot)","trait",0.942723986062361,0.00245470944221267,100
+"mammals","shared","Endemism (repr.)","richness",0.959765031671361,0.00197589310557551,100
+"mammals","shared","Endemism (repr.)","time",0.95974803972808,0.00213494509444227,100
+"mammals","shared","Endemism (repr.)","trait",0.57759814959429,0.0309781955569181,100
+"mammals","shared","FRic","time",0.938149470369438,0.0501808860173632,100
+"mammals","shared","FRic","trait",0.943526189254662,0.0492974097042552,100
+"mammals","shared","Occbin","time",0.77672136206581,0.0975074916130651,100
+"mammals","shared","Occbin","trait",0.86705684150678,0.0923533520561655,100
+"mammals","unique","Dendrogram FD","richness",0.981853220477917,0.00141178659091968,100
+"mammals","unique","Dendrogram FD","time",0.977735992727884,0.00187242694792348,100
+"mammals","unique","Dendrogram FD","trait",0.781583359363244,0.0147755509894181,100
+"mammals","unique","Endemism (hotspot)","richness",0.673596491593586,0.00597052205824735,100
+"mammals","unique","Endemism (hotspot)","time",0.964388271289229,0.00197422583326798,100
+"mammals","unique","Endemism (hotspot)","trait",0.976662665239567,0.00132608199131071,100
+"mammals","unique","Endemism (repr.)","richness",0.96386787641525,0.0016934672199733,100
+"mammals","unique","Endemism (repr.)","time",0.9640223578751,0.00202246930663064,100
+"mammals","unique","Endemism (repr.)","trait",0.704057919183164,0.0244145441050532,100
+"mammals","unique","FRic","time",0.849728879078113,0.0529620446033748,100
+"mammals","unique","FRic","trait",0.932235288191785,0.0263000834327248,100
+"mammals","unique","Occbin","time",0.872298657754888,0.0782828950701023,100
+"mammals","unique","Occbin","trait",0.916921312875981,0.101353716517717,100

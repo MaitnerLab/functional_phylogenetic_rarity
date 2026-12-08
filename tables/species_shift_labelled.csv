@@ -9,13 +9,14 @@
 "Mammals","Dicrostonyx_hudsonius","Ungava collared lemming","Rodentia","North America",2.10280176238236,1.44348569367628,5078,71,-0.163385848369334,6
 "Mammals","Lavia_frons","yellow-winged bat","Chiroptera","Africa",23.0864349345515,0.40207600987842,60,2408,-1.75904871182805,6
 "Mammals","Solenodon_paradoxus","Hispaniolan solenodon","Soricomorpha","North America",37.5845070301421,0.67027040163414,11,1044,-1.74875881640555,8
-"Birds","Struthio_camelus","common ostrich","Struthioniformes","Africa",67.8538603415254,4.71052484167576,1,1,-1.15850526212359,7
-"Birds","Struthio_molybdophanes","Somali ostrich","Struthioniformes","Africa",67.8538603415254,4.61628951137076,2,2,-1.16728152272534,7
-"Birds","Apteryx_owenii","little spotted kiwi","Apterygiformes","Oceania",20.3989609799412,4.51818819245287,269,3,-0.654643730942226,7
-"Birds","Opisthocomus_hoazin","hoatzin","Opisthocomiformes","South America",62.8751065008236,2.23047377617927,3,35,-1.45008161211304,7
-"Birds","Atlantisia_rogersi","Inaccessible Island rail","Gruiformes","Africa",9.55786473814393,4.00384824748664,1967,5,-0.377883271504846,7
-"Birds","Molothrus_oryzivorus","giant cowbird","Passeriformes","South America",2.96810245422118,1.17212411886606,8448,287,-0.403505285487953,7
-"Birds","Euplectes_progne","long-tailed widowbird","Passeriformes","Africa",2.43750273875935,0.911852945301938,9035,702,-0.427020307119167,7
-"Birds","Vanellus_duvaucelii","river lapwing","Charadriiformes","Asia",22.5905295468891,0.2726387666138,195,7212,-1.91833880298746,7
-"Birds","Gallirex_porphyreolophus","purple-crested turaco",NA,"Africa",29.1098589383886,0.354635670246812,76,5430,-1.91425768490933,7
-"Birds","Caprimulgus_manillensis","Philippine nightjar","Caprimulgiformes","Asia",17.6835165790794,0.240509383150044,440,7968,-1.86643660946973,7
+"Birds","Atlantisia_rogersi","Inaccessible Island rail","Gruiformes","Africa",9.55786473814393,6.31156217326066,1967,1,-0.180224015466772,7
+"Birds","Struthio_camelus","common ostrich","Struthioniformes","Africa",67.8538603415254,4.96943661745797,1,2,-1.13526740480239,7
+"Birds","Apteryx_owenii","little spotted kiwi","Apterygiformes","Oceania",20.3989609799412,4.79952843591255,269,4,-0.62840947812541,7
+"Birds","Opisthocomus_hoazin","hoatzin","Opisthocomiformes","South America",62.8751065008236,2.36632359770061,3,42,-1.42440459902841,7
+"Birds","Leptosomus_discolor","cuckoo roller","Leptosomiformes","Africa",59.7223083648546,1.34013334769857,4,342,-1.6489885713175,7
+"Birds","Horornis_seebohmi","Philippine bush warbler","Passeriformes","Asia",1.12209046274622,1.16160909542179,9902,590,0.0150321328231865,7
+"Birds","Platyspiza_crassirostris","vegetarian finch",NA,"South America",1.38544135823873,1.16228917701491,9786,589,-0.0762739543003726,7
+"Birds","Thaumastura_cora","Peruvian sheartail","Apodiformes","South America",2.40005196411324,1.73447383678378,9072,126,-0.141052891603514,7
+"Birds","Gallirex_porphyreolophus","purple-crested turaco",NA,"Africa",29.1098589383886,0.393275873760454,76,7685,-1.86934279629932,7
+"Birds","Vanellus_duvaucelii","river lapwing","Charadriiformes","Asia",22.5905295468891,0.311609119922839,195,8974,-1.8603162516156,7
+"Birds","Margarobyas_lawrencii","bare-legged owl","Strigiformes","North America",34.3353740660962,0.50654625470401,44,5540,-1.83112267454786,7

@@ -1,10 +1,10 @@
 Class,Traits measured (k),Traits held out,Subsets,Trait-scaled tree,Measured traits,Time-scaled tree,Square-root time-scaled tree,Trait-scaled beats measured traits (%),Trait-scaled beats time-scaled (%)
-Birds,1,6,7,0.28,0.08,0.35,0.33,100,10
-Birds,2,5,21,0.30,0.24,0.33,0.32,100,44
-Birds,3,4,35,0.29,0.32,0.29,0.28,7,56
-Birds,4,3,35,0.26,0.32,0.24,0.24,0,72
-Birds,5,2,21,0.21,0.24,0.17,0.16,11,98
-Birds,6,1,7,0.10,0.08,0.06,0.05,38,81
+Birds,1,6,7,0.29,0.08,0.35,0.33,100,10
+Birds,2,5,21,0.31,0.24,0.33,0.32,100,46
+Birds,3,4,35,0.30,0.32,0.29,0.28,7,56
+Birds,4,3,35,0.27,0.32,0.24,0.24,0,73
+Birds,5,2,21,0.21,0.24,0.17,0.16,13,97
+Birds,6,1,7,0.09,0.08,0.06,0.05,38,81
 Mammals,1,7,8,0.39,0.19,0.43,0.47,100,38
 Mammals,2,6,28,0.44,0.38,0.42,0.46,74,71
 Mammals,3,5,56,0.46,0.51,0.39,0.43,18,93
